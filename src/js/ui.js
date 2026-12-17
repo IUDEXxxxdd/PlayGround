@@ -65,6 +65,7 @@ const UI = {
         <div id="boss-bar" class="hidden"><div class="boss-name" id="boss-name"></div><div class="bar"><i id="boss-fill"></i></div><div class="boss-sub" id="boss-sub"></div></div>
         <div id="tutorial-box"><h4>Tutorial <span id="tut-count">0/5</span></h4><div id="tut-list"></div></div>
         <div id="prompt" class="hidden"></div>
+        <div id="flight-hud" class="hidden"></div>
         <div id="zone-title"><b></b><span></span></div>
         <div id="hotbar"></div>
         <div class="basic-hint" id="basic-hint"><b>Clique</b> atacar · <b>Shift</b> correr · <b>Espaço</b> esquivar</div>
@@ -540,6 +541,19 @@ const UI = {
     mk('interact', 'E', () => interact(), '');
     mk('eat', '✚', () => p.usePotion(), '');
     mk('med', '♞', () => p.toggleMount(), '');
+    this.flyBtns = {};
+    const flyBtn = (cls, icon, label, onDown, onUp) => {
+      const b = document.createElement('div');
+      b.className = 'mbtn ' + cls + ' hidden';
+      b.innerHTML = `<span style="font-size:20px;display:grid;place-items:center;height:100%">${icon}</span><span class="mk">${label}</span>`;
+      b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); onDown(); });
+      const up = e => { e.preventDefault(); if (onUp) onUp(); };
+      b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up);
+      wrap.appendChild(b); return b;
+    };
+    this.flyBtns.up = flyBtn('fly-up', '↑', 'Subir', () => { Input.flyUp = true; }, () => { Input.flyUp = false; });
+    this.flyBtns.down = flyBtn('fly-down', '↓', 'Descer', () => { Input.flyDown = true; }, () => { Input.flyDown = false; });
+    this.flyBtns.fire = flyBtn('fly-fire', '🔥', 'Fogo', () => p.dragonBreath(), null);
     this.bindTouch();
   },
   bindTouch() {
@@ -628,6 +642,13 @@ const UI = {
         h.num.textContent = cd > 0 ? cd.toFixed(1) : '';
       }
     }
+    const flying = !!(p.mounted && p.activeMount && MOUNTS[p.activeMount]?.flying);
+    const fh = document.getElementById('flight-hud');
+    if (fh) {
+      fh.classList.toggle('hidden', !flying);
+      if (flying) fh.innerHTML = `🐉 ${(p.mountAltitude || 0).toFixed(1)}m · <b>Espaço</b> sobe · <b>C/Shift</b> desce · <b>Q</b> fogo`;
+    }
+    if (this.flyBtns) for (const k in this.flyBtns) this.flyBtns[k].classList.toggle('hidden', !flying);
   },
   refreshQuests() {
     const p = gameState.player; if (!p) return;

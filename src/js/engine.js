@@ -214,7 +214,7 @@ const ENGINE = {
       onKeyDown(e);
     });
     document.addEventListener('keyup', e => { Input.keys[e.code] = false; });
-    addEventListener('blur', () => { Input.keys = {}; Input.joy.x = 0; Input.joy.y = 0; });
+    addEventListener('blur', () => { Input.keys = {}; Input.joy.x = 0; Input.joy.y = 0; Input.flyUp = false; Input.flyDown = false; });
   },
   rotate(dx, dy) {
     const s = (gameState.settings.sensitivity || 1) * .0032;
@@ -291,7 +291,7 @@ const ENGINE = {
 };
 
 const Input = {
-  keys: {}, joy: { x: 0, y: 0 }, joyActive: false,
+  keys: {}, joy: { x: 0, y: 0 }, joyActive: false, flyUp: false, flyDown: false,
   axis() {
     let x = 0, y = 0;
     if (this.keys.KeyW || this.keys.ArrowUp) y += 1;

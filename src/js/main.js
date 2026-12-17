@@ -53,13 +53,13 @@ function onKeyDown(e) {
   switch (e.code) {
     case 'Space': p.dodge(); break;
     case 'KeyE': interact(); break;
-    case 'KeyQ': p.usePotion(); break;
+    case 'KeyQ': if (p.isFlyingMount()) p.dragonBreath(); else p.usePotion(); break;
     case 'KeyH': p.toggleMount(); break;
     case 'Digit1': case 'Numpad1': p.useSkill(0); break;
     case 'Digit2': case 'Numpad2': p.useSkill(1); break;
     case 'Digit3': case 'Numpad3': p.useSkill(2); break;
     case 'Digit4': case 'Numpad4': p.useSkill(3); break;
-    case 'KeyC': UI.openMenu('char'); break;
+    case 'KeyC': if (p.isFlyingMount()) break; UI.openMenu('char'); break;
     case 'KeyI': UI.openMenu('inv'); break;
     case 'KeyJ': UI.openDiary(); break;
     case 'KeyK': UI.openMenu('quests'); break;
