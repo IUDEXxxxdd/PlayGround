@@ -386,7 +386,7 @@ const WORLD = {
   },
   buildMapMarkers() {
     for (const v of Object.values(VILLAGES)) this.markers.push({ type: 'village', id: v.id, name: v.name, x: v.pos[0], z: v.pos[1], color: '#ffe08a', region: v.region });
-    for (const p of Object.values(POIS)) this.markers.push({ type: 'poi', id: p.id, name: p.name, x: p.pos[0], z: p.pos[1], color: p.boss === 'dragao_cinza' ? '#ff8a4f' : p.boss === 'guardiao_cristal' ? '#8fe9ff' : '#c3b6ff', region: p.boss === 'dragao_cinza' ? 'cinzas' : p.boss === 'guardiao_cristal' ? 'cristal' : 'sussurro', poi: p });
+    for (const p of Object.values(POIS)) this.markers.push({ type: 'poi', id: p.id, name: p.name, x: p.pos[0], z: p.pos[1], color: poiColor(p), region: regionAt(p.pos[0], p.pos[1]).id, poi: p });
   },
   nearestInteractable(pos) {
     let best = null, bd = 1e9;
@@ -449,7 +449,7 @@ const WORLD = {
     if (this.fireflies) this.fireflies.material.opacity = .5 + Math.sin(t * 1.2) * .2;
     if (this.waypointMesh) this.waypointMesh.children[1].rotation.z += dt * .8;
     const pl = gameState.player;
-    if (pl) {
+    if (pl && !(typeof LIVING !== 'undefined' && LIVING.ready)) {
       const r = regionAt(pl.pos.x, pl.pos.z);
       const fog = new THREE.Color(r.fog);
       ENGINE.scene.fog.color.lerp(fog, 1 - Math.exp(-dt * .8));

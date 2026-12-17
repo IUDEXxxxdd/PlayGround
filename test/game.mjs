@@ -231,8 +231,20 @@ const MATS = [
   ['poeira_estelar', 'Poeira Estelar', '✦', '#c3b6ff', 20], ['reliquia_astral', 'Relíquia Astral', '☼', '#ffe08a', 55],
   ['couro_bruto', 'Couro Selvagem', '◒', '#b08a68', 7], ['pena_tempestade', 'Pena da Tempestade', '≋', '#bfe6ff', 12],
   ['essencia_espectral', 'Essência Espectral', '✦', '#b9a6ff', 15], ['chave_tesouro', 'Chave de Tesouro', '⚿', '#ffe08a', 45],
+  ['erva_lunar', 'Erva Lunar', '☘', '#8fe0a8', 9], ['erva_solar', 'Erva Solar', '✿', '#ffd27a', 11],
+  ['flor_eclipse', 'Flor do Eclipse', '✺', '#c3b6ff', 18],
 ];
 for (const [id, name, icon, color, price] of MATS) defItem(id, { name, type: 'material', icon, color, price, stack: true, desc: 'Material de artesanato e trocas.' });
+
+const RARITIES = {
+  common: { name: 'Comum', color: '#d8deec' },
+  uncommon: { name: 'Incomum', color: '#8fe0a8' },
+  rare: { name: 'Raro', color: '#8fd4ff' },
+  epic: { name: 'Épico', color: '#c3a6ff' },
+  legendary: { name: 'Lendário', color: '#ffcf6a' },
+};
+function rarityName(it) { return (RARITIES[it?.rarity || 'common'] || RARITIES.common).name; }
+function rarityColor(it) { return (RARITIES[it?.rarity || 'common'] || RARITIES.common).color; }
 
 defItem('pocao_vida', { name: 'Poção de Vida', type: 'consumable', icon: '✚', color: '#ff6f7d', price: 16, stack: true, use: { hp: 80 }, desc: 'Restaura 80 de HP.' });
 defItem('pocao_mana', { name: 'Poção de Mana', type: 'consumable', icon: '◈', color: '#6ab8ff', price: 16, stack: true, use: { mp: 60 }, desc: 'Restaura 60 de MP.' });
@@ -245,19 +257,22 @@ const WEAPON_NAMES = {
   arma_cristal: { espadachim: 'Espada de Cristal', arcanista: 'Cajado de Cristal', arqueira: 'Arco de Cristal', cleriga: 'Cetro de Cristal' },
   arma_eclipse: { espadachim: 'Lâmina do Eclipse', arcanista: 'Cajado do Eclipse', arqueira: 'Arco do Eclipse', cleriga: 'Cetro do Eclipse' },
 };
-defItem('arma_aprendiz', { name: 'Arma de Aprendiz', type: 'weapon', slot: 'weapon', icon: '⚔', color: '#c9b18b', price: 0, stats: { atk: 4 }, desc: 'Sua primeira arma. Simples, mas confiável.' });
-defItem('arma_ferro', { name: 'Arma de Ferro Estelar', type: 'weapon', slot: 'weapon', icon: '⚔', color: '#b8c6d8', price: 120, reqLevel: 3, shop: true, stats: { atk: 11, hp: 8 }, desc: 'Forjada com ferro caído das estrelas.' });
-defItem('arma_cristal', { name: 'Arma de Cristal', type: 'weapon', slot: 'weapon', icon: '⚔', color: '#9fe8ff', price: 340, reqLevel: 8, shop: true, stats: { atk: 21, crit: .04 }, desc: 'O cristal canta quando encontra um inimigo.' });
-defItem('arma_eclipse', { name: 'Arma do Eclipse', type: 'weapon', slot: 'weapon', icon: '⚔', color: '#c3a6ff', price: 760, reqLevel: 13, shop: true, stats: { atk: 37, crit: .06, atkPct: .06, skillPct: .08 }, desc: 'Uma arma lendária forjada durante o último eclipse.' });
-defItem('armadura_viagem', { name: 'Roupas de Viagem', type: 'armor', slot: 'armor', icon: '⛨', color: '#9a8d75', price: 30, stats: { def: 3, hp: 12 }, desc: 'Proteção leve para quem segue estradas.' });
-defItem('armadura_ferro', { name: 'Armadura de Ferro', type: 'armor', slot: 'armor', icon: '⛨', color: '#9aa9b8', price: 180, reqLevel: 4, shop: true, stats: { def: 8, hp: 30 }, desc: 'Placas resistentes, quentes sob o sol.' });
-defItem('armadura_cristal', { name: 'Armadura de Cristal', type: 'armor', slot: 'armor', icon: '⛨', color: '#8fd9ff', price: 420, reqLevel: 9, shop: true, stats: { def: 15, hp: 62, mp: 22 }, desc: 'Cristais vivos absorvem parte da dor.' });
-defItem('anel_lunar', { name: 'Anel Lunar', type: 'ring', slot: 'ring', icon: '○', color: '#c3b6ff', price: 200, reqLevel: 5, shop: true, stats: { crit: .06, mp: 22 }, desc: 'Um anel frio que pulsa com a lua.' });
-defItem('anel_igneo', { name: 'Anel Ígneo', type: 'ring', slot: 'ring', icon: '○', color: '#ff9b6a', price: 240, reqLevel: 7, shop: true, stats: { atk: 6, def: 3 }, desc: 'A brasa nunca se apaga.' });
-defItem('anel_tempestade', { name: 'Anel da Tempestade', type: 'ring', slot: 'ring', icon: '○', color: '#9fd8ff', price: 500, reqLevel: 12, stats: { atk: 10, crit: .07, speed: .35 }, desc: 'Forjado com penas da tempestade e essência espectral. Pulsa como um trovão distante.' });
-defItem('reliquia_astral', { name: 'Relíquia Astral', type: 'ring', slot: 'ring', icon: '☼', color: '#ffe08a', price: 380, guild: 'astral', reqRep: 30, stats: { hp: 40, mp: 40, skillPct: .1, healPct: .1 }, desc: 'Exclusiva da Ordem Astral. +10% dano de habilidades e cura.' });
-defItem('martelo_ferro', { name: 'Martelo da Irmandade', type: 'weapon', slot: 'weapon', icon: '⚒', color: '#ffb36b', price: 380, guild: 'ferro', reqRep: 30, stats: { atk: 18, hp: 30, atkPct: .08 }, desc: 'Exclusivo da Irmandade do Ferro. Um símbolo de força.' });
-defItem('manto_veu', { name: 'Manto do Véu', type: 'armor', slot: 'armor', icon: '☾', color: '#c39bff', price: 380, guild: 'veu', reqRep: 30, stats: { def: 9, hp: 24, crit: .08, speed: .25 }, desc: 'Exclusivo do Clã do Véu. Tecido com sombras.' });
+defItem('arma_aprendiz', { name: 'Arma de Aprendiz', type: 'weapon', slot: 'weapon', icon: '⚔', color: '#c9b18b', price: 0, rarity: 'common', stats: { atk: 4 }, desc: 'Sua primeira arma. Simples, mas confiável.' });
+defItem('arma_ferro', { name: 'Arma de Ferro Estelar', type: 'weapon', slot: 'weapon', icon: '⚔', color: '#b8c6d8', price: 120, reqLevel: 3, shop: true, rarity: 'uncommon', stats: { atk: 11, hp: 8 }, desc: 'Forjada com ferro caído das estrelas.' });
+defItem('arma_cristal', { name: 'Arma de Cristal', type: 'weapon', slot: 'weapon', icon: '⚔', color: '#9fe8ff', price: 340, reqLevel: 8, shop: true, rarity: 'rare', stats: { atk: 21, crit: .04 }, desc: 'O cristal canta quando encontra um inimigo.' });
+defItem('arma_eclipse', { name: 'Arma do Eclipse', type: 'weapon', slot: 'weapon', icon: '⚔', color: '#c3a6ff', price: 760, reqLevel: 13, shop: true, rarity: 'legendary', stats: { atk: 37, crit: .06, atkPct: .06, skillPct: .08 }, desc: 'Uma arma lendária forjada durante o último eclipse.' });
+defItem('armadura_viagem', { name: 'Roupas de Viagem', type: 'armor', slot: 'armor', icon: '⛨', color: '#9a8d75', price: 30, rarity: 'common', stats: { def: 3, hp: 12 }, desc: 'Proteção leve para quem segue estradas.' });
+defItem('armadura_ferro', { name: 'Armadura de Ferro', type: 'armor', slot: 'armor', icon: '⛨', color: '#9aa9b8', price: 180, reqLevel: 4, shop: true, rarity: 'uncommon', stats: { def: 8, hp: 30 }, desc: 'Placas resistentes, quentes sob o sol.' });
+defItem('armadura_cristal', { name: 'Armadura de Cristal', type: 'armor', slot: 'armor', icon: '⛨', color: '#8fd9ff', price: 420, reqLevel: 9, shop: true, rarity: 'rare', stats: { def: 15, hp: 62, mp: 22 }, desc: 'Cristais vivos absorvem parte da dor.' });
+defItem('anel_lunar', { name: 'Anel Lunar', type: 'ring', slot: 'ring', icon: '○', color: '#c3b6ff', price: 200, reqLevel: 5, shop: true, rarity: 'rare', stats: { crit: .06, mp: 22 }, desc: 'Um anel frio que pulsa com a lua.' });
+defItem('anel_igneo', { name: 'Anel Ígneo', type: 'ring', slot: 'ring', icon: '○', color: '#ff9b6a', price: 240, reqLevel: 7, shop: true, rarity: 'rare', stats: { atk: 6, def: 3 }, desc: 'A brasa nunca se apaga.' });
+defItem('anel_tempestade', { name: 'Anel da Tempestade', type: 'ring', slot: 'ring', icon: '○', color: '#9fd8ff', price: 500, reqLevel: 12, rarity: 'epic', stats: { atk: 10, crit: .07, speed: .35 }, desc: 'Forjado com penas da tempestade e essência espectral. Pulsa como um trovão distante.' });
+defItem('lamina_goblin', { name: 'Lâmina do Chefe Goblin', type: 'weapon', slot: 'weapon', icon: '⚔', color: '#8fe0a8', price: 320, reqLevel: 6, rarity: 'rare', stats: { atk: 16, crit: .03, speed: .15 }, desc: 'Uma lâmina dentada tomada do chefe goblin. Rápida e cruel.' });
+defItem('coroa_goblin', { name: 'Coroa de Ossos Goblins', type: 'ring', slot: 'ring', icon: '♛', color: '#b8e08a', price: 280, reqLevel: 6, rarity: 'rare', stats: { hp: 34, def: 4, crit: .02 }, desc: 'O troféu do acampamento goblin. Ainda cheira a fumaça.' });
+defItem('amuleto_anciao', { name: 'Amuleto do Dragão Ancião', type: 'ring', slot: 'ring', icon: '⬟', color: '#ffcf6a', price: 900, reqLevel: 16, rarity: 'legendary', stats: { atk: 14, hp: 80, crit: .08, skillPct: .12 }, desc: 'Escamas fundidas no coração de um dragão que viu o primeiro eclipse.' });
+defItem('reliquia_astral', { name: 'Relíquia Astral', type: 'ring', slot: 'ring', icon: '☼', color: '#ffe08a', price: 380, guild: 'astral', reqRep: 30, rarity: 'epic', stats: { hp: 40, mp: 40, skillPct: .1, healPct: .1 }, desc: 'Exclusiva da Ordem Astral. +10% dano de habilidades e cura.' });
+defItem('martelo_ferro', { name: 'Martelo da Irmandade', type: 'weapon', slot: 'weapon', icon: '⚒', color: '#ffb36b', price: 380, guild: 'ferro', reqRep: 30, rarity: 'epic', stats: { atk: 18, hp: 30, atkPct: .08 }, desc: 'Exclusivo da Irmandade do Ferro. Um símbolo de força.' });
+defItem('manto_veu', { name: 'Manto do Véu', type: 'armor', slot: 'armor', icon: '☾', color: '#c39bff', price: 380, guild: 'veu', reqRep: 30, rarity: 'epic', stats: { def: 9, hp: 24, crit: .08, speed: .25 }, desc: 'Exclusivo do Clã do Véu. Tecido com sombras.' });
 
 const SHOP_GOODS = ['pocao_vida', 'pocao_maior', 'pocao_mana', 'elixir', 'arma_ferro', 'arma_cristal', 'arma_eclipse', 'armadura_viagem', 'armadura_ferro', 'armadura_cristal', 'anel_lunar', 'anel_igneo'];
 const GUILD_GOODS = { astral: 'reliquia_astral', ferro: 'martelo_ferro', veu: 'manto_veu' };
@@ -308,8 +323,10 @@ const POIS = {
   caldeira: { id: 'caldeira', name: 'Caldeira de Cinzas', icon: '✹', pos: [190, 292], r: 19, boss: 'dragao_cinza', level: 16, desc: 'O chão racha e exala fumaça. Um dragão antigo guarda o coração do vulcão.' },
   covil: { id: 'covil', name: 'Covil da Tecelã', icon: '✺', pos: [-262, -166], r: 18, boss: 'rainha_aranha', level: 10, desc: 'Fios prateados cobrem as árvores retorcidas. Aracne tece armadilhas para os incautos.' },
   penhasco: { id: 'penhasco', name: 'Ninho da Tempestade', icon: '≋', pos: [126, -198], r: 18, boss: 'wyvern', level: 13, desc: 'Ventos uivam entre pináculos de gelo. Zephyros, a tempestade alada, guarda seu ninho.' },
+  acampamento: { id: 'acampamento', name: 'Acampamento Goblin', icon: '⚑', pos: [-66, 26], r: 16, boss: 'goblin_chefe', level: 6, desc: 'Fogueiras, totens e gritos. O Chefe Goblin comanda a horda que desce sobre o vale.' },
+  ninho_anciao: { id: 'ninho_anciao', name: 'Ninho do Dragão Ancião', icon: '⬟', pos: [298, 302], r: 20, boss: 'dragao_anciao', level: 18, desc: 'Ossos de gigantes cobrem a cratera. Um dragão que viu o primeiro eclipse ainda respira aqui.' },
 };
-const POI_COLORS = { dragao_cinza: '#ff8a4f', guardiao_cristal: '#8fe9ff', rainha_aranha: '#b08cff', wyvern: '#9fd8ff', lobo_alfa: '#c3b6ff', rei_espectro: '#c3b6ff' };
+const POI_COLORS = { dragao_cinza: '#ff8a4f', guardiao_cristal: '#8fe9ff', rainha_aranha: '#b08cff', wyvern: '#9fd8ff', lobo_alfa: '#c3b6ff', rei_espectro: '#c3b6ff', goblin_chefe: '#8fe0a8', dragao_anciao: '#ffcf6a' };
 function poiColor(p) { return POI_COLORS[p.boss] || '#c3b6ff'; }
 const POI_IDS = Object.keys(POIS);
 
@@ -332,11 +349,13 @@ const MONSTERS = {
 };
 const BOSSES = {
   lobo_alfa: { key: 'lobo_alfa', name: 'Fenrir, o Alfa da Névoa', model: 'wolf', boss: true, hp: 520, dmg: 18, speed: 5, range: 2.6, aggro: 26, atkCd: 1.4, xp: 280, gold: [90, 120], scale: 1.9, loot: [['wolf_pelt', 1, 2, 3], ['poeira_estelar', .5, 1, 1]], patterns: ['charge', 'howl'], color: '#4f5f78', level: 7 },
-  rei_espectro: { key: 'rei_espectro', name: 'Mordred, o Rei Espectro', model: 'skeleton', boss: true, hp: 760, dmg: 22, speed: 3.6, range: 12, aggro: 28, atkCd: 1.8, xp: 520, gold: [140, 190], scale: 1.9, loot: [['osso_antigo', 1, 2, 3], ['poeira_estelar', .7, 1, 2]], undead: true, floats: true, keepDist: 9, projectile: 'wraith', patterns: ['fan', 'teleport', 'summon'], summonType: 'skeleton', color: '#d8d2c2', level: 10 },
+  rei_espectro: { key: 'rei_espectro', name: 'Mordred, o Rei Esqueleto', model: 'skeleton', boss: true, hp: 760, dmg: 22, speed: 3.6, range: 12, aggro: 28, atkCd: 1.8, xp: 520, gold: [140, 190], scale: 1.9, loot: [['osso_antigo', 1, 2, 3], ['poeira_estelar', .7, 1, 2]], undead: true, floats: true, keepDist: 9, projectile: 'wraith', patterns: ['fan', 'teleport', 'summon'], summonType: 'skeleton', color: '#d8d2c2', level: 10 },
   guardiao_cristal: { key: 'guardiao_cristal', name: 'Aurelion, Guardião de Cristal', model: 'golem', boss: true, hp: 980, dmg: 26, speed: 2.8, range: 3.2, aggro: 28, atkCd: 1.9, xp: 760, gold: [200, 260], scale: 2.2, loot: [['cristal_gelido', 1, 2, 3], ['nucleo_de_pedra', 1, 1, 2]], heavy: true, patterns: ['slam', 'breath', 'summon'], summonType: 'ice_wisp', color: '#9fe8ff', level: 12 },
   dragao_cinza: { key: 'dragao_cinza', name: 'Vermithor, o Dragão de Cinzas', model: 'dragon', boss: true, hp: 1450, dmg: 32, speed: 4, range: 3.4, aggro: 30, atkCd: 1.8, xp: 1300, gold: [320, 420], scale: 2.3, loot: [['escama_dragao', 1, 2, 3], ['brasa_cultista', 1, 2, 2]], heavy: true, patterns: ['slam', 'breath', 'charge'], element: 'fire', color: '#b4472f', level: 16 },
   rainha_aranha: { key: 'rainha_aranha', name: 'Aracne, a Tecelã Sombria', model: 'spider_queen', boss: true, hp: 900, dmg: 23, speed: 4.4, range: 3.2, aggro: 28, atkCd: 1.5, xp: 660, gold: [170, 230], scale: 1.9, loot: [['seda_sombria', 1, 2, 3], ['essencia_espectral', .7, 1, 2], ['chave_tesouro', .35, 1, 1]], poison: true, patterns: ['web', 'summon', 'teleport'], summonType: 'spider', color: '#8a64c8', level: 10 },
   wyvern: { key: 'wyvern', name: 'Zephyros, a Tempestade Alada', model: 'wyvern', boss: true, hp: 1050, dmg: 25, speed: 5, range: 11, aggro: 30, atkCd: 1.7, xp: 820, gold: [210, 280], scale: 1.85, loot: [['pena_tempestade', 1, 2, 3], ['cristal_gelido', .8, 1, 3], ['chave_tesouro', .35, 1, 1]], floats: true, floatHeight: 2.8, keepDist: 8, projectile: 'ice', element: 'ice', patterns: ['fan', 'cyclone', 'charge'], color: '#9fd8ff', level: 13 },
+  goblin_chefe: { key: 'goblin_chefe', name: 'Grubnak, o Chefe Goblin', model: 'goblin', boss: true, hp: 640, dmg: 20, speed: 4.4, range: 2.6, aggro: 28, atkCd: 1.3, xp: 380, gold: [120, 160], scale: 1.65, loot: [['presa_goblin', 1, 2, 3], ['couro_bruto', .8, 1, 2], ['lamina_goblin', .35, 1, 1], ['coroa_goblin', .3, 1, 1]], patterns: ['charge', 'summon', 'slam'], summonType: 'goblin', color: '#7bab58', level: 6 },
+  dragao_anciao: { key: 'dragao_anciao', name: 'Eldrakor, o Dragão Ancião', model: 'dragon', boss: true, hp: 1900, dmg: 38, speed: 4.3, range: 3.6, aggro: 32, atkCd: 1.7, xp: 1900, gold: [440, 600], scale: 2.6, loot: [['escama_dragao', 1, 3, 4], ['brasa_cultista', 1, 2, 3], ['amuleto_anciao', .28, 1, 1]], heavy: true, patterns: ['slam', 'breath', 'charge', 'summon'], summonType: 'dragon_whelp', element: 'fire', color: '#ffcf6a', level: 18 },
 };
 function getMobDef(key) { return MONSTERS[key] || BOSSES[key]; }
 
@@ -358,8 +377,8 @@ const QUEST_POOLS = {
 const QUEST_TYPES = { kill: 'Caçada', collect: 'Coleta', boss: 'Chefe', visit: 'Exploração' };
 // ---------- MERCADORES VIAJANTES, BAÚS E CLIMA ----------
 const TRAVELER_DATA = [
-  { id: 'tobias', name: 'Tobias, o Mascate', title: 'Mercador Viajante', color: '#ffd27a', route: ['lumen', 'sussurro', 'cristal', 'cinzas'], startIdx: 0, angleShift: 0, flavor: '“Estradas mudam, o lucro permanece. Tenho relíquias que nem as vilas sonham em ver.”' },
-  { id: 'yara', name: 'Yara, a Boticária', title: 'Boticária Viajante', color: '#8fe0a8', route: ['cinzas', 'cristal', 'lumen', 'sussurro'], startIdx: 2, angleShift: 1.15, flavor: '“Ervas raras, cristais e elixires. Viajo atrás do que a aurora deixa para trás.”' },
+  { id: 'tobias', name: 'Tobias, o Mascate', title: 'Mercador Viajante', color: '#ffd27a', route: ['lumen', 'sylva', 'glacier', 'ember'], startIdx: 0, angleShift: 0, flavor: '“Estradas mudam, o lucro permanece. Tenho relíquias que nem as vilas sonham em ver.”' },
+  { id: 'yara', name: 'Yara, a Boticária', title: 'Boticária Viajante', color: '#8fe0a8', route: ['ember', 'glacier', 'lumen', 'sylva'], startIdx: 2, angleShift: 1.15, flavor: '“Ervas raras, cristais e elixires. Viajo atrás do que a aurora deixa para trás.”' },
 ];
 const TRAVELER_BASE_GOODS = ['chave_tesouro', 'pocao_maior', 'elixir', 'pena_tempestade', 'essencia_espectral'];
 const TRAVELER_ROTATING = ['arma_cristal', 'armadura_cristal', 'anel_lunar', 'anel_igneo', 'pocao_vida', 'pocao_mana', 'armadura_ferro', 'arma_ferro'];
@@ -1300,18 +1319,54 @@ function makeDragon(color = '#c9643d', scale = 1) {
   g.userData.height = 2.7 * scale; g.userData.radius = 1.1 * scale;
   return g;
 }
+// Espectro: manto flutuante com núcleo brilhante (mob e chefe).
+function makeSpecter(color = '#bfe6ff') {
+  const g = new THREE.Group();
+  const body = coneM(.42, 1.3, color, 0, 1.05, 0, 8);
+  body.material = new THREE.MeshToonMaterial({ color, gradientMap: TOON_GRAD, transparent: true, opacity: .82 });
+  const head = sphM(.28, '#eaf7ff', 0, 1.65, 0);
+  head.material = new THREE.MeshBasicMaterial({ color: 0xeaf7ff, transparent: true, opacity: .9 });
+  const core = sphM(.16, color, 0, 1.1, .18);
+  core.material = new THREE.MeshBasicMaterial({ color });
+  const glow = glowSprite(color, 2.4, .7); glow.position.y = 1.25;
+  const eyes = [sphM(.045, '#1a2230', -.1, 1.7, .24), sphM(.045, '#1a2230', .1, 1.7, .24)];
+  g.add(body, head, core, glow, ...eyes);
+  g.userData.rig = 'wisp'; g.userData.parts = { orb: head, rings: [] };
+  g.userData.height = 2; g.userData.radius = .55;
+  return g;
+}
+// Saqueador humanoide de estrada.
+function makeBandit(color = '#5a4636') {
+  const g = buildHumanoid({ skin: '#d8b49a', hair: '#2a2030', cloth: color, cloth2: '#3a2c22', accent: '#b08a68', boot: '#2c2018', hood: true, weapon: 'dagger', weaponColor: '#cfd8e6' });
+  g.userData.height = 1.9; g.userData.radius = .5;
+  return g;
+}
+// Golem de obsidiana com coração ígneo.
+function makeObsidian(color = '#3d3548') {
+  const g = makeGolem(color);
+  const p = g.userData.parts;
+  if (p.core) { p.core.material = new THREE.MeshBasicMaterial({ color: 0xff8a4f }); p.core.position.y = 1.35; }
+  if (p.head) p.head.scale.set(1.05, .9, 1);
+  g.add((() => { const gl = glowSprite('#ff8a4f', 1.8, .65); gl.position.y = 1.4; return gl; })());
+  return g;
+}
 function makeEnemyModel(modelKey, color) {
   switch (modelKey) {
     case 'slime': return makeSlime(color);
     case 'wolf': return makeWolf(color);
     case 'goblin': return makeGoblin(color);
     case 'spider': return makeSpider(color);
+    case 'spider_queen': return makeSpider(color);
     case 'skeleton': return makeSkeleton(color);
     case 'golem': return makeGolem(color);
+    case 'obsidian': return makeObsidian(color);
     case 'wisp': return makeWisp(color);
+    case 'specter': return makeSpecter(color);
     case 'scorpion': return makeScorpion(color);
     case 'cultist': return makeCultist(color);
+    case 'bandit': return makeBandit(color);
     case 'dragon': return makeDragon(color);
+    case 'wyvern': return makeDragon(color, 1.15);
     default: return makeSlime(color);
   }
 }
@@ -1827,7 +1882,7 @@ const WORLD = {
   },
   buildMapMarkers() {
     for (const v of Object.values(VILLAGES)) this.markers.push({ type: 'village', id: v.id, name: v.name, x: v.pos[0], z: v.pos[1], color: '#ffe08a', region: v.region });
-    for (const p of Object.values(POIS)) this.markers.push({ type: 'poi', id: p.id, name: p.name, x: p.pos[0], z: p.pos[1], color: p.boss === 'dragao_cinza' ? '#ff8a4f' : p.boss === 'guardiao_cristal' ? '#8fe9ff' : '#c3b6ff', region: p.boss === 'dragao_cinza' ? 'cinzas' : p.boss === 'guardiao_cristal' ? 'cristal' : 'sussurro', poi: p });
+    for (const p of Object.values(POIS)) this.markers.push({ type: 'poi', id: p.id, name: p.name, x: p.pos[0], z: p.pos[1], color: poiColor(p), region: regionAt(p.pos[0], p.pos[1]).id, poi: p });
   },
   nearestInteractable(pos) {
     let best = null, bd = 1e9;
@@ -1890,7 +1945,7 @@ const WORLD = {
     if (this.fireflies) this.fireflies.material.opacity = .5 + Math.sin(t * 1.2) * .2;
     if (this.waypointMesh) this.waypointMesh.children[1].rotation.z += dt * .8;
     const pl = gameState.player;
-    if (pl) {
+    if (pl && !(typeof LIVING !== 'undefined' && LIVING.ready)) {
       const r = regionAt(pl.pos.x, pl.pos.z);
       const fog = new THREE.Color(r.fog);
       ENGINE.scene.fog.color.lerp(fog, 1 - Math.exp(-dt * .8));
@@ -3059,12 +3114,12 @@ const Enemies = {
     const pl = gameState.player;
     if (!pl) return;
     for (const poi of Object.values(POIS)) {
+      if (dist2D(pl.pos.x, pl.pos.z, poi.pos[0], poi.pos[1]) >= 40) continue;
+      if (typeof LIVING !== 'undefined') LIVING.onVisit(poi.id);
       if (pl.discovered[poi.id]) continue;
-      if (dist2D(pl.pos.x, pl.pos.z, poi.pos[0], poi.pos[1]) < 40) {
-        pl.discovered[poi.id] = true;
-        UI.toast(`Descoberto: <b>${poi.name}</b> — ${poi.desc}`, 'quest');
-        SFX.play('quest');
-      }
+      pl.discovered[poi.id] = true;
+      UI.toast(`Descoberto: <b>${poi.name}</b> — ${poi.desc}`, 'quest');
+      SFX.play('quest');
     }
   },
   populateStart() {
@@ -3118,6 +3173,7 @@ const SYS = {
     gameState.player.model.position.copy(gameState.player.pos);
     WORLD.setWaypoint(null);
     Enemies.populateStart();
+    if (typeof LIVING !== 'undefined' && LIVING.ready) LIVING.reset(false);
     ENGINE.yaw = Math.PI; ENGINE.pitch = .36; ENGINE.dist = ENGINE.targetDist = 7.4;
     ENGINE.camPos.set(0, 0, 0);
     ENGINE.updateCamera(0, true);
@@ -3189,6 +3245,7 @@ const SYS = {
         UI.refreshHUD();
       }
     }
+    if (typeof LIVING !== 'undefined') LIVING.onKill(key);
   },
   onCollect(id, qty) {
     const p = gameState.player; if (!p) return;
@@ -3200,6 +3257,7 @@ const SYS = {
         UI.refreshHUD();
       }
     }
+    if (typeof LIVING !== 'undefined') LIVING.onCollect(id, qty);
   },
   turnIn(q) {
     const p = gameState.player;
@@ -3251,19 +3309,21 @@ const SYS = {
       UI.toast(`+20 reputação com ${GUILDS[p.guild].name}.`, 'good');
     }
     p.addItem('poeira_estelar', 2);
+    if (typeof LIVING !== 'undefined') LIVING.onBoss(key);
     UI.refreshHUD();
   },
 
   // ---------- LOJA / OFICINA ----------
-  buyItem(id) {
+  buyItem(id, priceOverride = null) {
     const p = gameState.player; const it = ITEMS[id];
     if (!it) return false;
     if (it.guild && p.guild !== it.guild) { UI.toast('Exclusivo da guilda ' + GUILDS[it.guild].short + '.', 'bad'); return false; }
     if (it.guild && (p.rep[it.guild] || 0) < (it.reqRep || 0)) { UI.toast(`Requer ${it.reqRep} de reputação.`, 'bad'); return false; }
     if (it.reqLevel && p.level < it.reqLevel) { UI.toast(`Requer nível ${it.reqLevel}.`, 'bad'); return false; }
-    if (!p.spendGold(it.price)) { UI.toast('Ouro insuficiente.', 'bad'); SFX.play('blocked'); return false; }
+    const price = priceOverride != null ? Math.max(1, Math.round(priceOverride)) : it.price;
+    if (!p.spendGold(price)) { UI.toast('Ouro insuficiente.', 'bad'); SFX.play('blocked'); return false; }
     p.addItem(id, 1);
-    UI.toast(`Comprou ${it.name}.`, 'good');
+    UI.toast(`Comprou ${it.name} por ${price} ◈.`, 'good');
     SFX.play('coin');
     return true;
   },
@@ -3289,6 +3349,7 @@ const SYS = {
     for (const [id, qty] of Object.entries(r.mats)) p.removeItem(id, qty);
     p.spendGold(r.gold || 0);
     p.addItem(r.out, r.qty || 1);
+    if (typeof LIVING !== 'undefined') LIVING.onCraft();
     UI.toast(`Criou ${r.qty || 1}x ${ITEMS[r.out].name}.`, 'good');
     SFX.play('coin');
     return true;
@@ -3327,6 +3388,7 @@ const SYS = {
         discovered: p.discovered, bossesDefeated: p.bossesDefeated, stats: p.stats,
         pos: { x: p.pos.x, z: p.pos.z }, settings: gameState.settings, tutorial: gameState.tutorial,
         waypoint: WORLD.waypoint, time: gameState.time,
+        living: typeof LIVING !== 'undefined' ? LIVING.saveData() : null,
       };
       localStorage.setItem(SAVE_KEY, JSON.stringify(data));
       if (!silent) UI.toast('Jogo salvo.', 'good');
@@ -3368,6 +3430,7 @@ const SYS = {
       gameState.phase = 'play'; gameState.started = true; gameState.paused = false;
       ENGINE.yaw = Math.PI; ENGINE.pitch = .36;
       if (data.waypoint) WORLD.setWaypoint(data.waypoint.x, data.waypoint.z);
+      if (typeof LIVING !== 'undefined' && LIVING.ready) LIVING.restore(data.living);
       ENGINE.updateCamera(0, true);
       Enemies.populateStart();
       gameState.lastSave = gameState.time;
@@ -3375,6 +3438,556 @@ const SYS = {
     } catch (e) { console.warn('Falha ao carregar save', e); return false; }
   },
   deleteSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { } },
+};
+
+
+// ===== MÓDULO: LIVING =====
+// ===== ECLIPSE: VIDA DO MUNDO — CLIMA, DIA/NOITE, DIÁRIO, VIAJANTES E BAÚS =====
+// Este módulo adiciona a camada "viva" da Etapa 3 sem tocar no que já funcionava:
+// ciclo de clima, eventos noturnos, tarefas diárias, mercadores em rota e baús sazonais.
+
+const DAILY_BONUS = { xp: 320, gold: 220, item: 'chave_tesouro' };
+const DAILY_TYPES = { kill: 'Caçada', collect: 'Coleta', chest: 'Baús', visit: 'Exploração', trade: 'Mercado', craft: 'Ofício', boss: 'Chefe' };
+const CHEST_RARE = ['arma_cristal', 'armadura_cristal', 'anel_lunar', 'anel_igneo', 'lamina_goblin', 'coroa_goblin'];
+const KILL_TARGETS = [
+  ['slime', 1], ['wolf', 1], ['goblin', 2], ['bandido', 2], ['spider', 4], ['skeleton', 4],
+  ['golem', 8], ['ice_wisp', 8], ['espectro_gelo', 8], ['scorpion', 12], ['cultist', 12],
+  ['dragon_whelp', 12], ['golem_obsidiana', 12],
+];
+const COLLECT_TARGETS = [
+  ['slime_gel', 1], ['wolf_pelt', 1], ['presa_goblin', 2], ['osso_antigo', 4], ['seda_sombria', 4],
+  ['cristal_gelido', 8], ['ferrao_igneo', 12], ['brasa_cultista', 12], ['erva_lunar', 1],
+  ['erva_solar', 1], ['flor_eclipse', 4], ['poeira_estelar', 8],
+];
+
+const LIVING = {
+  ready: false,
+  weather: { id: 'clear', timer: 95, flash: 0, nextFlash: 0 },
+  daily: { day: -1, tasks: [], bonusClaimed: false },
+  chests: {},
+  chestMeshes: [],
+  travelers: [],
+  rain: null,
+  events: { nightDay: -1, invasion: false, nightMarket: false, lastWave: 0 },
+  _c1: null, _c2: null, _c3: null,
+
+  // ---------- TEMPO ----------
+  dayIndex() { return Math.floor(gameState.time / DAY_LENGTH); },
+  dayPhase() { return ((gameState.time / DAY_LENGTH) + .30) % 1; },
+  daylight() {
+    const s = Math.sin((this.dayPhase() - .25) * TAU);
+    return clamp(s * 1.35 + .10, 0, 1);
+  },
+  isNight() { return this.daylight() < .22; },
+  clock() {
+    const h = (this.dayPhase() * 24) % 24;
+    const hh = Math.floor(h), mm = Math.floor((h - hh) * 60);
+    return String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+  },
+  timeLabel() {
+    if (this.daylight() < .18) return 'Noite';
+    if (this.daylight() < .45) return this.dayPhase() < .5 ? 'Amanhecer' : 'Crepúsculo';
+    return 'Dia';
+  },
+  weatherDef() { return WEATHERS[this.weather.id] || WEATHERS.clear; },
+  nightMarketDiscount() { return this.events.nightMarket && this.isNight() ? .15 : 0; },
+
+  // ---------- INICIALIZAÇÃO / SAVE ----------
+  init() {
+    this.ready = true;
+    this._c1 = new THREE.Color(); this._c2 = new THREE.Color(); this._c3 = new THREE.Color();
+    this.buildWeatherFX();
+    this.buildChests();
+    this.buildTravelers();
+    this.reset(false);
+  },
+  reset(showToast = true) {
+    this.chests = {};
+    this.weather = { id: 'clear', timer: 80 + Math.random() * 40, flash: 0, nextFlash: 0 };
+    this.events = { nightDay: -1, invasion: false, nightMarket: false, lastWave: 0 };
+    this.daily = { day: -1, tasks: [], bonusClaimed: false };
+    this.rollDaily(this.dayIndex());
+    this.refreshChestVisuals();
+    if (showToast && gameState.player) UI.toast('Um novo dia começa em Aurélia. Confira o <b>Diário (J)</b>.', 'quest');
+  },
+  saveData() {
+    return {
+      weather: { id: this.weather.id, timer: this.weather.timer },
+      daily: JSON.parse(JSON.stringify(this.daily)),
+      chests: Object.assign({}, this.chests),
+      events: { nightDay: this.events.nightDay },
+    };
+  },
+  restore(data) {
+    if (!data) { this.reset(false); return; }
+    if (data.chests && typeof data.chests === 'object') this.chests = data.chests;
+    if (data.weather && WEATHERS[data.weather.id]) {
+      this.weather.id = data.weather.id;
+      this.weather.timer = Math.max(8, +data.weather.timer || 70);
+    }
+    if (data.daily && Array.isArray(data.daily.tasks)) {
+      this.daily = data.daily;
+      if (this.daily.day !== this.dayIndex() || !this.daily.tasks.length) this.rollDaily(this.dayIndex());
+    } else {
+      this.rollDaily(this.dayIndex());
+    }
+    if (data.events && Number.isFinite(data.events.nightDay)) this.events.nightDay = data.events.nightDay;
+    this.refreshChestVisuals();
+  },
+
+  // ---------- DIÁRIO / MISSÕES DIÁRIAS ----------
+  rollDaily(day = this.dayIndex()) {
+    const p = gameState.player;
+    const level = p?.level || 1;
+    const rnd = rng((day + 1) * 7919 + level * 131 + 17);
+    const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const eligibleKills = KILL_TARGETS.filter(([, min]) => min <= level + 3);
+    const eligibleCollect = COLLECT_TARGETS.filter(([, min]) => min <= level + 3);
+    const kill = pick(eligibleKills.length ? eligibleKills : KILL_TARGETS, rnd);
+    const collect = pick(eligibleCollect.length ? eligibleCollect : COLLECT_TARGETS, rnd);
+    const pois = Object.values(POIS);
+    const poi = pick(pois, rnd);
+    const bosses = Object.values(BOSSES).filter(b => (b.level || 1) <= level + 3);
+    const boss = bosses.length ? pick(bosses, rnd) : null;
+    const make = (i, o) => Object.assign({ id: 'd' + day + '_' + i, have: 0, claimed: false }, o);
+    const templates = [
+      () => {
+        const def = getMobDef(kill[0]);
+        const need = Math.max(4, Math.round(5 + level * .25 + rnd() * 3));
+        return make(0, { type: 'kill', target: kill[0], need, title: 'Caçada diária: ' + def.name, desc: 'A guilda paga por abates limpos. Cace ' + def.name + ' pelas estradas de Aurélia.', rewards: { xp: 70 + level * 18 + need * 5, gold: 35 + level * 6 + need * 3 } });
+      },
+      () => {
+        const item = ITEMS[collect[0]];
+        const need = Math.max(3, Math.round(3 + level * .18 + rnd() * 3));
+        return make(1, { type: 'collect', target: collect[0], need, title: 'Coleta: ' + item.name, desc: 'Reúna ' + item.name + ' para os artesãos e alquimistas do continente.', rewards: { xp: 65 + level * 15 + need * 6, gold: 30 + level * 5 + need * 4 } });
+      },
+      () => make(2, { type: 'chest', target: 'chest', need: 2, title: 'Baús do dia', desc: 'Abra baús espalhados pelo mapa. Baús trancados exigem uma Chave de Tesouro.', rewards: { xp: 90 + level * 18, gold: 55 + level * 8 } }),
+      () => make(3, { type: 'visit', target: poi.id, need: 1, title: 'Explorar: ' + poi.name, desc: poi.desc, rewards: { xp: 80 + level * 20, gold: 45 + level * 7 } }),
+      () => make(4, { type: 'trade', target: 'traveler', need: 1, title: 'Mercado viajante', desc: 'Compre ou venda com um mercador viajante nas estradas.', rewards: { xp: 60 + level * 14, gold: 40 + level * 6 } }),
+      () => make(5, { type: 'craft', target: 'craft', need: 1, title: 'Artesão do dia', desc: 'Forje qualquer receita na bigorna de um ferreiro.', rewards: { xp: 70 + level * 16, gold: 35 + level * 6 } }),
+    ];
+    if (boss) templates.push(() => make(6, { type: 'boss', target: boss.key, need: 1, title: 'Chefe: ' + boss.name, desc: 'Enfrente o chefe de uma região e sobreviva para contar a história.', rewards: { xp: 180 + level * 26, gold: 120 + level * 12 } }));
+    const chosen = shuffle(templates).slice(0, 3).map(fn => fn());
+    this.daily = { day, tasks: chosen, bonusClaimed: false };
+    if (this.ready && gameState.player) UI.toast('Novas tarefas no <b>Diário (J)</b>.', 'quest');
+  },
+  dailyReadyCount() { return this.daily.tasks.filter(t => t.have >= t.need).length; },
+  allClaimed() { return this.daily.tasks.length > 0 && this.daily.tasks.every(t => t.claimed); },
+  taskTargetName(t) {
+    if (!t) return '';
+    if (t.type === 'kill') return getMobDef(t.target)?.name || t.target;
+    if (t.type === 'collect') return ITEMS[t.target]?.name || t.target;
+    if (t.type === 'chest') return 'Baús abertos hoje';
+    if (t.type === 'visit') return POIS[t.target]?.name || t.target;
+    if (t.type === 'trade') return 'Negociar com um mercador viajante';
+    if (t.type === 'craft') return 'Forjar uma receita na bigorna';
+    if (t.type === 'boss') return BOSSES[t.target]?.name || getMobDef(t.target)?.name || t.target;
+    return t.target || '';
+  },
+  claimDaily(i) {
+    const t = this.daily.tasks[i]; if (!t) return false;
+    if (t.claimed) { UI.toast('Esta tarefa já foi resgatada.', 'bad'); return false; }
+    if (t.have < t.need) { UI.toast('A tarefa ainda não foi concluída.', 'bad'); return false; }
+    t.claimed = true;
+    const p = gameState.player;
+    p.addXP(t.rewards.xp);
+    p.addGold(t.rewards.gold);
+    UI.toast(`Diário: <b>${esc(t.title)}</b> +${t.rewards.gold} ouro +${t.rewards.xp} XP.`, 'good');
+    SFX.play('quest');
+    if (this.allClaimed() && !this.daily.bonusClaimed) {
+      this.daily.bonusClaimed = true;
+      p.addXP(DAILY_BONUS.xp); p.addGold(DAILY_BONUS.gold);
+      p.addItem(DAILY_BONUS.item, 1);
+      UI.toast(`Bônus diário completo! +${DAILY_BONUS.gold} ouro, +${DAILY_BONUS.xp} XP e 1 Chave de Tesouro.`, 'good');
+      SFX.play('level');
+      FX.pillar(p.pos, '#ffe08a', 12, 1.2, 1.2);
+    }
+    UI.refreshHUD();
+    return true;
+  },
+  onKill(key) {
+    if (!this.ready || !gameState.player) return;
+    for (const t of this.daily.tasks) {
+      if (t.type !== 'kill' || t.claimed || t.have >= t.need) continue;
+      if (t.target === key) {
+        t.have++;
+        if (t.have >= t.need) UI.toast(`Diário pronto: <b>${esc(t.title)}</b>.`, 'quest');
+      }
+    }
+  },
+  onCollect(id, qty = 1) {
+    if (!this.ready || !gameState.player) return;
+    for (const t of this.daily.tasks) {
+      if (t.type !== 'collect' || t.claimed || t.have >= t.need) continue;
+      if (t.target === id) t.have = Math.min(t.need, t.have + qty);
+    }
+  },
+  onChest() {
+    if (!this.ready) return;
+    for (const t of this.daily.tasks) {
+      if (t.type === 'chest' && !t.claimed && t.have < t.need) t.have++;
+    }
+  },
+  onVisit(poiId) {
+    if (!this.ready) return;
+    for (const t of this.daily.tasks) {
+      if (t.type === 'visit' && !t.claimed && t.target === poiId) t.have = t.need;
+    }
+  },
+  onTrade() {
+    if (!this.ready) return;
+    for (const t of this.daily.tasks) if (t.type === 'trade' && !t.claimed) t.have = t.need;
+  },
+  onCraft() {
+    if (!this.ready) return;
+    for (const t of this.daily.tasks) if (t.type === 'craft' && !t.claimed) t.have = t.need;
+  },
+  onBoss(key) {
+    if (!this.ready) return;
+    for (const t of this.daily.tasks) {
+      if (t.type === 'boss' && !t.claimed && t.target === key) t.have = t.need;
+    }
+  },
+
+  // ---------- CLIMA ----------
+  changeWeather() {
+    const r = gameState.player ? regionAt(gameState.player.pos.x, gameState.player.pos.z) : REGIONS.aurora;
+    const bag = r.id === 'cinzas' ? ['ash', 'clear', 'cloudy', 'ash', 'storm']
+      : r.id === 'cristal' ? ['fog', 'clear', 'cloudy', 'fog', 'rain']
+        : r.id === 'sussurro' ? ['fog', 'rain', 'cloudy', 'clear', 'fog']
+          : ['clear', 'clear', 'cloudy', 'rain', 'fog'];
+    let id = pick(bag);
+    if (id === this.weather.id) id = pick(bag.filter(x => x !== id).length ? bag.filter(x => x !== id) : bag);
+    this.weather.id = id;
+    this.weather.timer = 65 + Math.random() * 75;
+    const w = this.weatherDef();
+    if (gameState.player) UI.toast(`Clima: <b>${w.icon} ${w.name}</b> — ${w.desc}`, '');
+    SFX.play(id === 'storm' ? 'roar' : 'wind');
+  },
+  updateWeather(dt) {
+    this.weather.timer -= dt;
+    if (this.weather.timer <= 0) this.changeWeather();
+    if (this.weather.flash > 0) this.weather.flash -= dt;
+    if (this.weather.id === 'storm') {
+      this.weather.nextFlash -= dt;
+      if (this.weather.nextFlash <= 0) {
+        this.weather.nextFlash = 3 + Math.random() * 6;
+        this.weather.flash = .14;
+        if (gameState.player) SFX.play('roar');
+      }
+    }
+  },
+  buildWeatherFX() {
+    const N = 650;
+    const arr = new Float32Array(N * 3);
+    for (let i = 0; i < N; i++) {
+      arr[i * 3] = (Math.random() - .5) * 60;
+      arr[i * 3 + 1] = Math.random() * 34;
+      arr[i * 3 + 2] = (Math.random() - .5) * 60;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+    const mat = new THREE.PointsMaterial({ color: 0xbfe6ff, size: .13, transparent: true, opacity: .62, depthWrite: false, sizeAttenuation: true });
+    this.rain = new THREE.Points(geo, mat);
+    this.rain.frustumCulled = false;
+    this.rain.visible = false;
+    ENGINE.scene.add(this.rain);
+  },
+  updateWeatherFX(dt) {
+    if (!this.rain) return;
+    const w = this.weatherDef();
+    const active = w.rain > 0;
+    this.rain.visible = active;
+    if (!active) return;
+    const p = gameState.player;
+    if (p) this.rain.position.set(p.pos.x, p.pos.y, p.pos.z);
+    this.rain.material.color.set(w.id === 'ash' ? '#d8a57a' : '#bfe6ff');
+    this.rain.material.size = w.id === 'ash' ? .1 : .13;
+    this.rain.material.opacity = w.id === 'ash' ? .42 : .58;
+    const pos = this.rain.geometry.attributes.position;
+    const speed = w.id === 'ash' ? 2.2 : 19;
+    for (let i = 0; i < pos.count; i++) {
+      let y = pos.getY(i) - speed * dt;
+      let x = pos.getX(i) + (w.id === 'ash' ? Math.sin(gameState.time * .7 + i) * .08 : .3) * dt;
+      if (y < -2) { y = 30 + Math.random() * 6; x = (Math.random() - .5) * 60; pos.setZ(i, (Math.random() - .5) * 60); }
+      pos.setY(i, y); pos.setX(i, x);
+    }
+    pos.needsUpdate = true;
+  },
+  applyEnvironment(dt) {
+    if (!this.ready || !ENGINE.scene) return;
+    const w = this.weatherDef();
+    const day = this.daylight();
+    const night = 1 - day;
+    const p = gameState.player;
+    const region = p ? regionAt(p.pos.x, p.pos.z) : REGIONS.aurora;
+    const k = 1 - Math.exp(-dt * 1.4);
+
+    // Cor do horizonte/neblina: bioma + clima + noite.
+    const regionColor = this._c1.set(region.fog);
+    const weatherColor = this._c2.set(w.color);
+    regionColor.lerp(weatherColor, w.rain > 0 ? .55 : .28);
+    const nightColor = this._c3.set('#0a1024');
+    regionColor.lerp(nightColor, night * .62);
+    if (ENGINE.scene.fog) {
+      ENGINE.scene.fog.color.lerp(regionColor, k);
+      ENGINE.scene.fog.near = lerp(ENGINE.scene.fog.near, w.fog[0], k);
+      ENGINE.scene.fog.far = lerp(ENGINE.scene.fog.far, w.fog[1] * (.72 + .28 * day), k);
+    }
+    if (ENGINE.scene.background) ENGINE.scene.background.lerp(regionColor, k * .8);
+
+    // Céu: azul de dia, violeta profundo à noite.
+    if (ENGINE.sky) {
+      const top = this._c1.set('#4d8fc4').lerp(this._c2.set('#0b1026'), night * .88);
+      top.lerp(this._c3.set(w.color), .18);
+      const bottom = this._c1.set('#ffe0b3').lerp(this._c2.set('#1a2440'), night * .9);
+      bottom.lerp(this._c3.set(w.color), .25);
+      ENGINE.sky.material.uniforms.top.value.lerp(top, k * .7);
+      ENGINE.sky.material.uniforms.bottom.value.lerp(bottom, k * .7);
+    }
+
+    // Luzes.
+    const flash = this.weather.flash > 0 ? .8 : 0;
+    if (ENGINE.sun) {
+      ENGINE.sun.intensity = lerp(ENGINE.sun.intensity, (2.15 * w.light) * (.22 + .78 * day) + flash, k * 2);
+      const sunCol = this._c1.set('#8ea7ff').lerp(this._c2.set('#fff1cf'), day);
+      ENGINE.sun.color.lerp(sunCol, k);
+    }
+    if (ENGINE.hemi) ENGINE.hemi.intensity = lerp(ENGINE.hemi.intensity, (.38 + 1.25 * day) * w.light + flash * .5, k * 2);
+    if (ENGINE.ambient) ENGINE.ambient.intensity = lerp(ENGINE.ambient.intensity, .12 + .2 * day + flash * .4, k * 2);
+    if (ENGINE.stars) ENGINE.stars.material.opacity = lerp(ENGINE.stars.material.opacity, night * .85 * (w.rain > 0 ? .25 : 1), k * 2);
+    if (ENGINE.renderer) ENGINE.renderer.toneMappingExposure = lerp(ENGINE.renderer.toneMappingExposure, .92 + day * .22 + flash * .25, k * 2);
+    for (const c of ENGINE.clouds) c.material.opacity = lerp(c.material.opacity, .16 + w.rain * .2 + night * .08, k);
+  },
+
+  // ---------- EVENTOS NOTURNOS ----------
+  updateNightEvents() {
+    const night = this.isNight();
+    const day = this.dayIndex();
+    if (night && this.events.nightDay !== day) {
+      this.events.nightDay = day;
+      const market = day % 2 === 0;
+      this.events.nightMarket = market;
+      this.events.invasion = !market;
+      if (market) {
+        UI.toast('<b>Mercado Noturno</b> — mercadores viajantes oferecem 15% de desconto enquanto a noite durar.', 'quest');
+        SFX.play('quest');
+      } else {
+        UI.toast('<b>Invasão Noturna!</b> Criaturas sombrias avançam sobre as estradas.', 'bad');
+        SFX.play('roar');
+        this.spawnInvasion();
+      }
+    }
+    if (!night) { this.events.nightMarket = false; this.events.invasion = false; }
+  },
+  spawnInvasion() {
+    const p = gameState.player; if (!p) return;
+    const region = regionAt(p.pos.x, p.pos.z);
+    let spawned = 0;
+    for (let i = 0; i < 5; i++) {
+      let pos = null;
+      for (let tries = 0; tries < 10; tries++) {
+        const a = Math.random() * TAU, r = 17 + Math.random() * 15;
+        const x = p.pos.x + Math.cos(a) * r, z = p.pos.z + Math.sin(a) * r;
+        if (Math.hypot(x, z) > 442 || WORLD.nearPlace(x, z, 8)) continue;
+        pos = { x, z }; break;
+      }
+      if (!pos) continue;
+      const key = pick(region.monsters);
+      const e = Enemies.spawn(key, region.level[1] + 2, pos);
+      if (e) { spawned++; FX.runeCircle(new THREE.Vector3(pos.x, terrainHeight(pos.x, pos.z), pos.z), '#c3b6ff', 2.4, .8); }
+    }
+    if (spawned) UI.toast(`${spawned} criaturas invadiram a região.`, 'bad');
+  },
+
+  // ---------- BAÚS ----------
+  buildChests() {
+    for (const spot of CHEST_SPOTS) {
+      const x = spot.pos[0], z = spot.pos[1];
+      const y = terrainHeight(x, z);
+      const g = new THREE.Group();
+      g.position.set(x, y, z);
+      g.rotation.y = Math.atan2(-x, -z);
+      const base = boxM(1.15, .62, .78, '#6b4a2a', 0, .31, 0); g.add(base);
+      const trim = boxM(1.22, .12, .84, '#b08a58', 0, .58, 0); g.add(trim);
+      const lid = new THREE.Group(); lid.position.set(0, .62, -.39); g.add(lid);
+      const lidMesh = boxM(1.18, .32, .8, '#8a5a32', 0, .16, .4); lid.add(lidMesh);
+      const band = boxM(1.24, .06, .84, '#d9b45c', 0, .3, .4); lid.add(band);
+      const lock = boxM(.2, .24, .1, '#ffd27a', 0, .52, .82); g.add(lock);
+      const glow = glowSprite('#ffd27a', 2.2, .55); glow.position.y = .95; g.add(glow);
+      WORLD.group.add(g);
+      const it = {
+        type: 'chest', name: spot.name, sub: 'Baú ' + (spot.locked ? 'trancado' : 'perdido') + ' · ' + (REGIONS[spot.region]?.name || 'Aurélia'),
+        pos: new THREE.Vector3(x, y, z), radius: 2.9, chest: spot, model: g, lid, glow, baseY: y,
+      };
+      WORLD.interactables.push(it);
+      this.chestMeshes.push(it);
+      WORLD.colliders.push({ x, z, r: .8 });
+    }
+    this.refreshChestVisuals();
+  },
+  chestOpenedToday(it) { return this.chests[it.chest.id] === this.dayIndex(); },
+  refreshChestVisuals() {
+    for (const it of this.chestMeshes) {
+      const opened = this.chestOpenedToday(it);
+      it.opened = opened;
+      if (it.lid) it.lid.rotation.x = opened ? -1.12 : 0;
+      if (it.glow) { it.glow.visible = !opened; it.glow.material.opacity = opened ? 0 : .55; }
+      it.sub = 'Baú ' + (it.chest.locked ? 'trancado' : 'perdido') + ' · ' + (REGIONS[it.chest.region]?.name || 'Aurélia') + (opened ? ' · saqueado hoje' : '');
+    }
+  },
+  openChest(it) {
+    const p = gameState.player; if (!p || !it?.chest) return false;
+    if (this.chestOpenedToday(it)) { UI.toast('Este baú já foi saqueado hoje. Volte amanhã.', ''); SFX.play('blocked'); return false; }
+    if (it.chest.locked) {
+      if (!p.hasItem('chave_tesouro')) { UI.toast('Baú trancado: requer <b>Chave de Tesouro</b>.', 'bad'); SFX.play('blocked'); return false; }
+      p.removeItem('chave_tesouro', 1);
+      UI.toast('A Chave de Tesouro range na fechadura.', '');
+    }
+    const tier = it.chest.tier || 1;
+    const gold = Math.round((26 + tier * 26) * (1 + Math.random() * .6) * (1 + p.level * .05));
+    p.addGold(gold);
+    const loot = CHEST_LOOT[tier] || CHEST_LOOT[1];
+    const picks = 2 + tier;
+    for (let i = 0; i < picks; i++) {
+      const id = pick(loot);
+      const qty = ITEMS[id]?.stack ? 1 + Math.floor(Math.random() * (1 + tier)) : 1;
+      p.addItem(id, qty);
+    }
+    if (Math.random() < .06 + tier * .05) {
+      const rare = pick(CHEST_RARE);
+      p.addItem(rare, 1);
+      UI.toast(`Item raro do baú: <b style="color:${rarityColor(ITEMS[rare])}">${esc(ITEMS[rare].name)}</b>!`, 'good');
+      SFX.play('level');
+    }
+    this.chests[it.chest.id] = this.dayIndex();
+    this.refreshChestVisuals();
+    FX.burst(it.pos.clone().add(new THREE.Vector3(0, 1, 0)), '#ffd27a', 22, 5, .14, .9, -2);
+    FX.pillar(it.pos, '#ffd27a', 6, .7, .6);
+    SFX.play('coin');
+    UI.toast(`Baú aberto: +${gold} ouro e ${picks} itens.`, 'good');
+    this.onChest();
+    UI.refreshHUD();
+    return true;
+  },
+  nearestChest() {
+    const p = gameState.player; if (!p) return null;
+    let best = null, bd = Infinity;
+    for (const it of this.chestMeshes) {
+      const d = dist2D(p.pos.x, p.pos.z, it.pos.x, it.pos.z);
+      if (d < bd) { bd = d; best = it; }
+    }
+    return best ? { chest: best, dist: bd } : null;
+  },
+
+  // ---------- MERCADORES VIAJANTES ----------
+  buildTravelers() {
+    for (const t of TRAVELER_DATA) {
+      const model = makeNPCModel('merchant', t.color);
+      const glow = glowSprite(t.color, 2.6, .45); glow.position.y = 2.2; model.add(glow);
+      WORLD.group.add(model);
+      const npc = {
+        type: 'traveler', name: t.name, sub: t.title, role: 'merchant', traveler: t,
+        pos: new THREE.Vector3(), model, height: model.userData.height || 1.9, radius: 3.4,
+        label: t.name, village: VILLAGES[t.route[0]],
+      };
+      this.travelers.push(npc);
+      WORLD.interactables.push(npc);
+      WORLD.npcs.push(npc);
+      this.placeTraveler(npc, gameState.time);
+    }
+  },
+  placeTraveler(npc, time) {
+    const t = npc.traveler;
+    const route = t.route;
+    const segDur = 38, dwell = 20;
+    const total = route.length * (segDur + dwell);
+    let phase = (time + (t.startIdx || 0) * (segDur + dwell) + (t.angleShift || 0) * 7) % total;
+    if (phase < 0) phase += total;
+    const idx = Math.floor(phase / (segDur + dwell));
+    const local = phase % (segDur + dwell);
+    const a = VILLAGES[route[idx]];
+    const b = VILLAGES[route[(idx + 1) % route.length]];
+    let x, z, traveling = false, village = a;
+    if (local < segDur) {
+      const k = smoothstep(0, 1, local / segDur);
+      x = lerp(a.pos[0], b.pos[0], k);
+      z = lerp(a.pos[1], b.pos[1], k);
+      const dx = b.pos[0] - a.pos[0], dz = b.pos[1] - a.pos[1], len = Math.hypot(dx, dz) || 1;
+      const off = 3.2 + (t.angleShift || 0) * 1.6;
+      x += -dz / len * off; z += dx / len * off;
+      traveling = true;
+      village = k < .5 ? a : b;
+    } else {
+      const ang = idx * 2.1 + (t.angleShift || 0);
+      x = b.pos[0] + Math.cos(ang) * 7.5;
+      z = b.pos[1] + Math.sin(ang) * 7.5;
+      village = b;
+    }
+    const y = terrainHeight(x, z);
+    npc.pos.set(x, y, z);
+    npc.model.position.set(x, y, z);
+    npc.village = village;
+    npc.traveling = traveling;
+    npc.sub = t.title + (traveling ? ' · em viagem' : ' · ' + village.name);
+    return { x, z, traveling, village };
+  },
+  updateTravelers(dt) {
+    const p = gameState.player;
+    for (const npc of this.travelers) {
+      this.placeTraveler(npc, gameState.time);
+      if (p && !p.dead) {
+        const d = dist2D(p.pos.x, p.pos.z, npc.pos.x, npc.pos.z);
+        if (d < 8) {
+          const want = Math.atan2(p.pos.x - npc.pos.x, p.pos.z - npc.pos.z);
+          npc.model.rotation.y = angleLerp(npc.model.rotation.y, want, 1 - Math.exp(-dt * 3));
+        } else if (npc.traveling) {
+          npc.model.rotation.y = angleLerp(npc.model.rotation.y, Math.atan2(npc.pos.x, npc.pos.z), 1 - Math.exp(-dt * 2));
+        }
+      }
+      animateModel(npc.model, gameState.time, npc.traveling ? 3 : 0, 0);
+    }
+  },
+  travelerStock(t) {
+    const rnd = rng(this.dayIndex() * 97 + t.id.length * 31 + (t.startIdx || 0) * 13 + 5);
+    const rotating = TRAVELER_ROTATING.slice();
+    for (let i = rotating.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [rotating[i], rotating[j]] = [rotating[j], rotating[i]]; }
+    const ids = TRAVELER_BASE_GOODS.concat(rotating.slice(0, 3));
+    return ids.filter((id, i) => ids.indexOf(id) === i && ITEMS[id]);
+  },
+  travelerPrice(t, itemId) {
+    const it = ITEMS[itemId]; if (!it) return 0;
+    const discount = this.nightMarketDiscount();
+    return Math.max(1, Math.round((it.price || 5) * (1 - discount)));
+  },
+  nearestTraveler() {
+    const p = gameState.player; if (!p) return null;
+    let best = null, bd = Infinity;
+    for (const t of this.travelers) {
+      const d = dist2D(p.pos.x, p.pos.z, t.pos.x, t.pos.z);
+      if (d < bd) { bd = d; best = t; }
+    }
+    return best ? { traveler: best, dist: bd } : null;
+  },
+
+  // ---------- LOOP ----------
+  update(dt) {
+    if (!this.ready || !gameState.player) return;
+    const day = this.dayIndex();
+    if (this.daily.day !== day) {
+      this.rollDaily(day);
+      this.refreshChestVisuals();
+    }
+    this.updateWeather(dt);
+    this.updateNightEvents();
+    this.updateTravelers(dt);
+    this.updateWeatherFX(dt);
+    this.applyEnvironment(dt);
+    // brilho suave dos baús fechados
+    for (const it of this.chestMeshes) {
+      if (!it.opened && it.glow) it.glow.material.opacity = .42 + Math.sin(gameState.time * 2 + it.pos.x) * .16;
+    }
+  },
 };
 
 
@@ -3430,7 +4043,8 @@ const UI = {
             <span class="chip gold" id="gold-chip">0 ◈</span>
             <button class="icon-btn" data-menu="char" title="Personagem (C)">C</button>
             <button class="icon-btn" data-menu="inv" title="Inventário (I)">I</button>
-            <button class="icon-btn" data-menu="quests" title="Missões (J)">J</button>
+            <button class="icon-btn" data-menu="diary" title="Diário (J)">J</button>
+            <button class="icon-btn" data-menu="quests" title="Missões (K)">K</button>
             <button class="icon-btn" data-menu="map" title="Mapa (M)">M</button>
           </div>
           <div class="tr-row">
@@ -3497,7 +4111,10 @@ const UI = {
       if (gameState.settings.audio) SFX.play('ui');
     });
     this.root.querySelectorAll('[data-menu]').forEach(b => {
-      b.addEventListener('click', () => this.openMenu(b.dataset.menu));
+      b.addEventListener('click', () => {
+        if (b.dataset.menu === 'diary') this.openDiary();
+        else this.openMenu(b.dataset.menu);
+      });
     });
     addEventListener('resize', () => { if (this.modalKind === 'menu' && this.modalTab === 'map') this.drawBigMap(); });
   },
@@ -3797,7 +4414,7 @@ const UI = {
     const it = WORLD.nearestInteractable(p.pos);
     const prompt = document.getElementById('prompt');
     if (!it) { prompt.classList.add('hidden'); return; }
-    const action = it.type === 'shrine' ? 'Descansar' : it.type === 'questboard' ? 'Ver contratos' : it.type === 'merchant' ? 'Negociar' : it.type === 'blacksmith' ? 'Forjar' : it.type === 'stable' ? 'Montarias' : it.type === 'guild' ? 'Guilda' : it.type === 'healer' ? 'Falar' : 'Falar';
+    const action = it.type === 'shrine' ? 'Descansar' : it.type === 'questboard' ? 'Ver contratos' : it.type === 'merchant' ? 'Negociar' : it.type === 'blacksmith' ? 'Forjar' : it.type === 'stable' ? 'Montarias' : it.type === 'guild' ? 'Guilda' : it.type === 'healer' ? 'Falar' : it.type === 'chest' ? 'Abrir baú' : it.type === 'traveler' ? 'Negociar' : 'Falar';
     prompt.innerHTML = `<kbd>E</kbd><span>${action} · <b>${esc(it.name)}</b></span>`;
     prompt.classList.remove('hidden');
   },
@@ -3939,6 +4556,7 @@ Object.assign(UI, {
   refreshModal() {
     switch (this.modalKind) {
       case 'menu': this.openMenu(this.modalTab); break;
+      case 'diary': this.openDiary(); break;
       case 'shop': this.openShop(this.modalPayload.mode || 'buy', this.modalPayload.village); break;
       case 'craft': this.openCraft(this.modalPayload.village); break;
       case 'stables': this.openStables(this.modalPayload.village); break;
@@ -4017,7 +4635,7 @@ Object.assign(UI, {
         <div class="kv"><span>Guilda</span><b>${p.guild ? esc(GUILDS[p.guild].perk) : 'Entre em uma guilda para ganhar bônus.'}</b></div>
         <div class="kv"><span>Despertar</span><b>${Math.floor(p.awakening)}% — tecla 4</b></div>
         <div class="kv"><span>Missões</span><b>Quadros de contratos nas 4 vilas</b></div>
-        <div class="kv"><span>Chefes</span><b>${Object.keys(p.bossesDefeated).length} / 4 derrotados</b></div>
+        <div class="kv"><span>Chefes</span><b>${Object.keys(p.bossesDefeated).length} / ${Object.keys(BOSSES).length} derrotados</b></div>
         <p class="small muted" style="margin:9px 0 0">Equipamentos de guilda exigem 30 de reputação. Contratos rendem ouro, XP e reputação.</p>
       </div>
     </div>`;
@@ -4142,8 +4760,8 @@ Object.assign(UI, {
         <div class="kv"><span>Floresta dos Sussurros</span><b>Nv 4–8 · Sylva</b></div>
         <div class="kv"><span>Pico de Cristal</span><b>Nv 8–12 · Glacial</b></div>
         <div class="kv"><span>Terras de Cinza</span><b>Nv 12–16 · Brasa</b></div>
-        <p class="small muted">Cada região tem um chefe em um ponto de interesse. Derrote os quatro para completar a jornada.</p>
-        <div class="kv"><span>Chefes derrotados</span><b>${Object.keys(gameState.player?.bossesDefeated || {}).length} / 4</b></div>
+        <p class="small muted">Explore os pontos de interesse e derrote os chefes de cada região para completar a jornada.</p>
+        <div class="kv"><span>Chefes derrotados</span><b>${Object.keys(gameState.player?.bossesDefeated || {}).length} / ${Object.keys(BOSSES).length}</b></div>
       </div></div>`;
   },
   panelSettings() {
@@ -4160,7 +4778,7 @@ Object.assign(UI, {
         <div class="kv"><span>Tempo de jogo</span><b>${Math.floor(gameState.time / 60)} min</b></div>
         <div class="kv"><span>Abates</span><b>${gameState.player?.stats.kills || 0}</b></div>
         <div class="kv"><span>Missões</span><b>${gameState.player?.stats.quests || 0}</b></div>
-        <div class="kv"><span>Chefes</span><b>${Object.keys(gameState.player?.bossesDefeated || {}).length} / 4</b></div>
+        <div class="kv"><span>Chefes</span><b>${Object.keys(gameState.player?.bossesDefeated || {}).length} / ${Object.keys(BOSSES).length}</b></div>
         <p class="small muted">O jogo salva automaticamente a cada 30 segundos. Use o botão abaixo para salvar agora.</p>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
           <button class="btn small primary" data-act="save">Salvar agora</button>
@@ -4173,7 +4791,7 @@ Object.assign(UI, {
   panelMap() {
     return `<div class="map-layout"><div><canvas id="big-map" width="640" height="640"></canvas><div class="small muted" style="margin-top:5px">Clique no mapa para marcar um destino. A bússola e o minimapa mostram a distância.</div></div>
       <div><div class="panel"><h3>Legenda</h3><div class="map-legend">
-        <span><i style="background:#ffe08a"></i>Vilas</span><span><i style="background:#c3b6ff"></i>Chefes</span><span><i style="background:#8fe9ff"></i>Destino</span><span><i style="background:#ff6158"></i>Inimigos</span>
+        <span><i style="background:#ffe08a"></i>Vilas</span><span><i style="background:#c3b6ff"></i>Chefes</span><span><i style="background:#8fe9ff"></i>Destino</span><span><i style="background:#ff6158"></i>Inimigos</span><span><i style="background:#ffe9a8"></i>Baús</span><span><i style="background:#8fe0a8"></i>Viajantes</span>
       </div></div>
       <div class="panel" style="margin-top:9px"><h3>Regiões</h3>
         ${Object.values(REGIONS).map(r => `<div class="kv"><span style="color:${r.colors[1]}">${esc(r.name)}</span><b>Nv ${r.level[0]}–${r.level[1]}</b></div>`).join('')}
@@ -4188,21 +4806,24 @@ Object.assign(UI, {
 // ===== MÓDULO: UI3 =====
 // ===== ECLIPSE: LOJAS, OFICINA, ESTABULÁRIO, CONTRATOS E DIÁLOGOS =====
 Object.assign(UI, {
-  openShop(mode = 'buy', village = null) {
+  openShop(mode = 'buy', village = null, travelerNpc = null) {
     const p = gameState.player;
-    this.modalKind = 'shop'; this.modalPayload = { mode, village }; this.shopMode = mode;
+    this.modalKind = 'shop'; this.modalPayload = { mode, village, traveler: travelerNpc }; this.shopMode = mode;
     const vname = village ? ' — ' + village.name : '';
     let list = '';
     if (mode === 'buy') {
-      for (const id of SHOP_GOODS) {
+      const ids = travelerNpc && typeof LIVING !== 'undefined' ? LIVING.travelerStock(travelerNpc.traveler) : SHOP_GOODS;
+      for (const id of ids) {
         const it = ITEMS[id]; if (!it) continue;
         const name = this.itemName(it);
         const locked = (it.reqLevel && p.level < it.reqLevel) || (it.guild && p.guild !== it.guild);
+        const price = travelerNpc && typeof LIVING !== 'undefined' ? LIVING.travelerPrice(travelerNpc.traveler, id) : it.price;
+        const disc = travelerNpc && price < it.price;
         list += `<div class="shop-item">
           <span class="si-ico ${it.type}">${it.icon}</span>
-          <div class="si-info"><b>${esc(name)}</b><small>${esc(it.desc || '')}${it.reqLevel ? ' · Nv ' + it.reqLevel : ''}</small></div>
-          <div class="si-price"><b>${it.price} ◈</b>${locked ? '<s>bloqueado</s>' : ''}</div>
-          <button class="si-buy" data-act="buy" data-id="${id}" ${locked || p.gold < it.price ? 'disabled' : ''}>Comprar</button>
+          <div class="si-info"><b style="color:${rarityColor(it)}">${esc(name)}</b><small>${rarityName(it)} · ${esc(it.desc || '')}${it.reqLevel ? ' · Nv ' + it.reqLevel : ''}</small></div>
+          <div class="si-price"><b>${price} ◈</b>${disc ? `<s>${it.price} ◈</s>` : ''}${locked ? '<s>bloqueado</s>' : ''}</div>
+          <button class="si-buy" data-act="buy" data-id="${id}" ${locked || p.gold < price ? 'disabled' : ''}>Comprar</button>
         </div>`;
       }
     } else {
@@ -4212,19 +4833,28 @@ Object.assign(UI, {
         const price = Math.max(1, Math.floor((it.price || 5) * .35));
         list += `<div class="shop-item">
           <span class="si-ico ${it.type}">${it.icon}</span>
-          <div class="si-info"><b>${esc(this.itemName(it))}</b><small>${entry.qty}x · ${esc(it.desc || '')}</small></div>
+          <div class="si-info"><b style="color:${rarityColor(it)}">${esc(this.itemName(it))}</b><small>${rarityName(it)} · ${entry.qty}x · ${esc(it.desc || '')}</small></div>
           <div class="si-price"><b>${price} ◈</b><s>por unidade</s></div>
           <button class="si-buy" data-act="sell" data-id="${entry.id}">Vender</button>
         </div>`;
       }
     }
+    const title = travelerNpc
+      ? `<h2>Mercado Viajante</h2><span class="sub">${esc(travelerNpc.name)} · ${p.gold} ◈ disponíveis</span>`
+      : `<h2>Mercado${vname}</h2><span class="sub">${p.gold} ◈ disponíveis</span>`;
+    const advice = travelerNpc
+      ? `<p class="small muted">${esc(travelerNpc.traveler.flavor || 'Mercadorias raras das estradas de Aurélia.')}</p>
+          <div class="kv"><span>Rota</span><b>${esc(travelerNpc.sub || 'em viagem')}</b></div>
+          <div class="kv"><span>Desconto noturno</span><b>${typeof LIVING !== 'undefined' && LIVING.nightMarketDiscount() ? '15% ativo' : '—'}</b></div>
+          <div class="kv"><span>Estoque</span><b>renova a cada dia</b></div>`
+      : '<p class="small muted">“Poções salvam vidas. Equipamentos salvam viagens. Não economize antes de enfrentar um chefe.”</p>';
     this.setModalHTML(`<div class="modal mid">
-      <div class="modal-head"><h2>Mercado${vname}</h2><span class="sub">${p.gold} ◈ disponíveis</span><button class="modal-close" data-act="close">✕</button></div>
+      <div class="modal-head">${title}<button class="modal-close" data-act="close">✕</button></div>
       <div class="tabs"><button class="tab ${mode === 'buy' ? 'on' : ''}" data-act="shopmode" data-mode="buy">Comprar</button><button class="tab ${mode === 'sell' ? 'on' : ''}" data-act="shopmode" data-mode="sell">Vender</button></div>
       <div class="modal-body"><div class="shop-layout">
         <div class="shop-list">${list}</div>
         <div><div class="panel"><h3>Conselhos do mercador</h3>
-          <p class="small muted">“Poções salvam vidas. Equipamentos salvam viagens. Não economize antes de enfrentar um chefe.”</p>
+          ${advice}
           <div class="kv"><span>Poções de vida</span><b>${p.countItem('pocao_vida')}</b></div>
           <div class="kv"><span>Poções de mana</span><b>${p.countItem('pocao_mana')}</b></div>
           <div class="kv"><span>Elixires</span><b>${p.countItem('elixir')}</b></div>
@@ -4330,9 +4960,25 @@ Object.assign(UI, {
     if (opts.npc) SYS.flag('talk');
   },
 
+  travelerDialog(npc) {
+    const t = npc.traveler;
+    this.openDialog({
+      who: npc.name, sub: t.title + ' · ' + (npc.traveling ? 'em viagem' : (npc.village?.name || 'Aurélia')), npc,
+      icon: { shape: 'coin', color: t.color || '#ffd27a', color2: '#fff3d0' },
+      text: t.flavor || '“Mercadorias raras das estradas de Aurélia.”',
+      options: [
+        { label: 'Ver mercadorias', sub: 'Estoque rotativo do dia', act: 'dlgtravelerbuy', special: true },
+        { label: 'Vender itens', sub: 'Mercado', act: 'dlgtravelersell' },
+        { label: 'Perguntar sobre as estradas', sub: 'Conversa', act: 'flavor', id: 'traveler' },
+        { label: 'Adeus', act: 'dlgclose' },
+      ]
+    });
+  },
+
   npcDialog(npc) {
     const p = gameState.player;
     const village = npc.village;
+    if (npc.type === 'traveler') { this.travelerDialog(npc); return; }
     if (npc.type === 'merchant') {
       this.openDialog({
         who: npc.name, sub: 'Comerciante · ' + village.name, npc,
@@ -4413,6 +5059,7 @@ Object.assign(UI, {
       guild: '“Contratos rendem reputação. Com 30, os equipamentos exclusivos da guilda se abrem para você.”',
       healer: '“O santuário de cada vila restaura sua vida e mana de graça. Use-o sempre que passar.”',
       guard: '“Clareira Lunar a oeste, Ruínas ao sul, Altar de Cristal ao nordeste e a Caldeira ao sudeste. Não vá sozinho.”',
+      traveler: '“Sigo entre as quatro vilas. Meu estoque muda a cada dia e, à noite, o mercado viajante oferece 15% de desconto.”',
     };
     this.toast(lines[id] || '“Que a aurora ilumine seu caminho.”', 'quest');
   },
@@ -4444,6 +5091,29 @@ Object.assign(UI, {
       case 'tab': this.openMenu(d.tab); break;
       case 'menu': this.openMenu(d.menu || 'char'); break;
       case 'help': this.openHelp(); break;
+      case 'diary': this.openDiary(); break;
+      case 'diaryclaim':
+        if (p && typeof LIVING !== 'undefined' && LIVING.claimDaily(+d.i)) this.openDiary();
+        break;
+      case 'diarytrack': {
+        let pos = null, label = '';
+        if (typeof LIVING !== 'undefined') {
+          if (d.kind === 'traveler') {
+            const t = LIVING.travelers.find(x => x.traveler.id === d.id);
+            if (t) { pos = t.pos; label = t.name; }
+          } else if (d.kind === 'chest') {
+            const c = LIVING.chestMeshes.find(x => x.chest.id === d.id);
+            if (c) { pos = c.pos; label = c.name; }
+          }
+        }
+        if (pos) {
+          WORLD.setWaypoint(pos.x, pos.z);
+          SFX.play('ui');
+          this.toast(`Destino marcado: <b>${esc(label)}</b>.`, 'good');
+          this.openMenu('map');
+        }
+        break;
+      }
       case 'save': if (SYS.save()) { if (this.modalKind === 'menu') this.openMenu(this.modalTab); } break;
       case 'deletesave': if (confirm('Apagar o save e recomeçar?')) { SYS.deleteSave(); location.reload(); } break;
       case 'exit': if (confirm('Salvar e voltar ao título?')) { SYS.save(true); location.reload(); } break;
@@ -4453,16 +5123,23 @@ Object.assign(UI, {
       case 'unequip': if (p) { p.unequip(d.slot); this.openMenu(this.modalTab); } break;
       case 'useitem': if (p) { p.useItem(d.id); this.openMenu('inv'); } break;
       case 'drop': if (p && confirm('Descartar este item?')) { p.removeItem(d.id, 1); this.selectedItem = null; this.openMenu('inv'); } break;
-      case 'buy':
-        if (SYS.buyItem(d.id)) {
-          if (this.modalKind === 'shop') this.openShop(this.modalPayload.mode, this.modalPayload.village);
+      case 'buy': {
+        const tr = this.modalPayload.traveler || null;
+        const price = tr && typeof LIVING !== 'undefined' ? LIVING.travelerPrice(tr.traveler, d.id) : null;
+        if (SYS.buyItem(d.id, price)) {
+          if (tr && typeof LIVING !== 'undefined') LIVING.onTrade();
+          if (this.modalKind === 'shop') this.openShop(this.modalPayload.mode, this.modalPayload.village, tr);
           else if (this.modalKind === 'menu') this.openMenu(this.modalTab);
         }
         break;
+      }
       case 'sell':
-        if (SYS.sellItem(d.id)) this.openShop('sell', this.modalPayload.village);
+        if (SYS.sellItem(d.id)) {
+          if (this.modalPayload.traveler && typeof LIVING !== 'undefined') LIVING.onTrade();
+          this.openShop('sell', this.modalPayload.village, this.modalPayload.traveler);
+        }
         break;
-      case 'shopmode': this.openShop(d.mode, this.modalPayload.village); break;
+      case 'shopmode': this.openShop(d.mode, this.modalPayload.village, this.modalPayload.traveler); break;
       case 'craft': {
         const r = RECIPES.find(x => x.id === d.id);
         if (r && SYS.craft(r)) this.openCraft(this.modalPayload.village);
@@ -4504,6 +5181,8 @@ Object.assign(UI, {
       case 'dlgguild': this.openMenu('guild'); break;
       case 'dlgshop': this.openShop('buy', this.modalPayload.npc?.village); break;
       case 'dlgsell': this.openShop('sell', this.modalPayload.npc?.village); break;
+      case 'dlgtravelerbuy': this.openShop('buy', this.modalPayload.npc?.village, this.modalPayload.npc); break;
+      case 'dlgtravelersell': this.openShop('sell', this.modalPayload.npc?.village, this.modalPayload.npc); break;
       case 'dlgcraft': this.openCraft(this.modalPayload.npc?.village); break;
       case 'dlgstables': this.openStables(this.modalPayload.npc?.village); break;
       case 'dlgboard': this.openBoard(this.modalPayload.npc?.village); break;
@@ -4721,7 +5400,7 @@ Object.assign(UI, {
       const done = p.bossesDefeated[poi.boss];
       g.save();
       g.translate(q.x, q.y);
-      g.fillStyle = done ? 'rgba(140,150,170,.85)' : (poi.boss === 'dragao_cinza' ? '#ff8a4f' : poi.boss === 'guardiao_cristal' ? '#8fe9ff' : '#c3b6ff');
+      g.fillStyle = done ? 'rgba(140,150,170,.85)' : poiColor(poi);
       g.beginPath(); g.moveTo(0, -6); g.lineTo(6, 0); g.lineTo(0, 6); g.lineTo(-6, 0); g.closePath(); g.fill();
       g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 1.5; g.stroke();
       g.restore();
@@ -4745,6 +5424,24 @@ Object.assign(UI, {
       if (Math.hypot(q.x - C, q.y - C) > R - 3) continue;
       g.fillStyle = e.isBoss ? '#ff5a4f' : 'rgba(255,110,90,.8)';
       g.beginPath(); g.arc(q.x, q.y, e.isBoss ? 3.6 : 1.8, 0, TAU); g.fill();
+    }
+    // baús e mercadores viajantes
+    if (typeof LIVING !== 'undefined' && LIVING.ready) {
+      for (const it of LIVING.chestMeshes) {
+        if (it.opened) continue;
+        const q = toMap(it.pos.x, it.pos.z);
+        if (Math.hypot(q.x - C, q.y - C) > R - 4) continue;
+        g.fillStyle = it.chest.locked ? '#ffd27a' : '#ffe9a8';
+        g.fillRect(q.x - 2.2, q.y - 2.2, 4.4, 4.4);
+        g.strokeStyle = 'rgba(50,30,5,.85)'; g.lineWidth = 1; g.strokeRect(q.x - 2.2, q.y - 2.2, 4.4, 4.4);
+      }
+      for (const t of LIVING.travelers) {
+        const q = toMap(t.pos.x, t.pos.z);
+        if (Math.hypot(q.x - C, q.y - C) > R - 4) continue;
+        g.fillStyle = t.traveler.color || '#8fe0a8';
+        g.beginPath(); g.arc(q.x, q.y, 2.8, 0, TAU); g.fill();
+        g.strokeStyle = 'rgba(0,0,0,.75)'; g.lineWidth = 1.2; g.stroke();
+      }
     }
     // waypoint
     if (WORLD.waypoint) {
@@ -4800,7 +5497,7 @@ Object.assign(UI, {
     for (const poi of Object.values(POIS)) {
       const q = toMap(poi.pos[0], poi.pos[1]);
       const done = p?.bossesDefeated[poi.boss];
-      const col = done ? '#9aa6ba' : (poi.boss === 'dragao_cinza' ? '#ff8a4f' : poi.boss === 'guardiao_cristal' ? '#8fe9ff' : '#c3b6ff');
+      const col = done ? '#9aa6ba' : poiColor(poi);
       g.save(); g.translate(q.x, q.y);
       g.fillStyle = col;
       g.beginPath(); g.moveTo(0, -9); g.lineTo(9, 0); g.lineTo(0, 9); g.lineTo(-9, 0); g.closePath(); g.fill();
@@ -4822,6 +5519,22 @@ Object.assign(UI, {
       g.shadowColor = '#000'; g.shadowBlur = 5;
       g.fillText(v.name, q.x, q.y - 12);
       g.shadowBlur = 0;
+    }
+    // baús e mercadores viajantes
+    if (typeof LIVING !== 'undefined' && LIVING.ready) {
+      for (const it of LIVING.chestMeshes) {
+        if (it.opened) continue;
+        const q = toMap(it.pos.x, it.pos.z);
+        g.fillStyle = it.chest.locked ? '#ffd27a' : '#ffe9a8';
+        g.fillRect(q.x - 4, q.y - 4, 8, 8);
+        g.strokeStyle = 'rgba(50,30,5,.9)'; g.lineWidth = 1.6; g.strokeRect(q.x - 4, q.y - 4, 8, 8);
+      }
+      for (const t of LIVING.travelers) {
+        const q = toMap(t.pos.x, t.pos.z);
+        g.fillStyle = t.traveler.color || '#8fe0a8';
+        g.beginPath(); g.arc(q.x, q.y, 5, 0, TAU); g.fill();
+        g.strokeStyle = 'rgba(0,0,0,.8)'; g.lineWidth = 1.8; g.stroke();
+      }
     }
     // waypoint
     if (WORLD.waypoint) {
@@ -4869,6 +5582,91 @@ Object.assign(UI, {
     if (info) info.textContent = 'Destino marcado. Siga a estrela no minimapa.';
   },
 
+  // ---------- DIÁRIO (J) ----------
+  openDiary() {
+    const p = gameState.player;
+    if (!p || typeof LIVING === 'undefined') return;
+    this.modalKind = 'diary'; this.modalPayload = {};
+    const w = LIVING.weatherDef();
+    const r = regionAt(p.pos.x, p.pos.z);
+    const tasks = LIVING.daily.tasks || [];
+    const readyCount = LIVING.dailyReadyCount();
+    const claimedCount = tasks.filter(t => t.claimed).length;
+    const typeCls = t => (t.type === 'kill' || t.type === 'boss') ? 'kill'
+      : (t.type === 'collect' || t.type === 'chest' || t.type === 'trade' || t.type === 'craft') ? 'collect' : 'escort';
+    let tasksHTML = '';
+    for (let i = 0; i < tasks.length; i++) {
+      const t = tasks[i];
+      const prog = Math.round(clamp(t.have / t.need, 0, 1) * 100);
+      tasksHTML += `<div class="quest-card ${t.claimed ? 'off' : ''}">
+        <div class="qh"><b>${esc(t.title)}</b><span class="qtype ${typeCls(t)}">${esc(DAILY_TYPES[t.type] || t.type)}</span></div>
+        <p>${esc(t.desc)}</p>
+        <div class="qprog"><i style="width:${prog}%"></i></div>
+        <div class="qt-obj"><span>${esc(LIVING.taskTargetName(t))}</span><b>${Math.min(t.have, t.need)}/${t.need}</b></div>
+        <div class="qrewards"><span>+${t.rewards.xp} XP</span><span>+${t.rewards.gold} ◈</span></div>
+        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+          <button class="btn small primary" data-act="diaryclaim" data-i="${i}" ${t.claimed || t.have < t.need ? 'disabled' : ''}>${t.claimed ? 'Resgatada' : t.have >= t.need ? 'Resgatar' : 'Em andamento'}</button>
+        </div>
+      </div>`;
+    }
+    if (!tasks.length) tasksHTML = '<div class="panel muted">Nenhuma tarefa disponível hoje.</div>';
+
+    let travHTML = '';
+    for (const t of LIVING.travelers) {
+      const d = Math.round(dist2D(p.pos.x, p.pos.z, t.pos.x, t.pos.z));
+      travHTML += `<div class="kv"><span style="color:${esc(t.traveler.color || '#ffd27a')}">${esc(t.name)}</span><b>${d} m</b></div>
+        <div class="small muted" style="margin:-2px 0 6px">${esc(t.sub || '')} <button class="btn small ghost" style="padding:2px 7px;margin-left:5px" data-act="diarytrack" data-kind="traveler" data-id="${t.traveler.id}">Marcar</button></div>`;
+    }
+    if (!travHTML) travHTML = '<div class="muted small">Nenhum mercador em rota.</div>';
+
+    const chestList = LIVING.chestMeshes.map(it => ({ it, d: dist2D(p.pos.x, p.pos.z, it.pos.x, it.pos.z) })).sort((a, b) => a.d - b.d);
+    const openedCount = LIVING.chestMeshes.filter(it => it.opened).length;
+    let chestHTML = '';
+    for (const { it, d } of chestList.slice(0, 4)) {
+      const st = it.opened ? 'saqueado hoje' : it.chest.locked ? 'trancado · Chave de Tesouro' : 'disponível';
+      chestHTML += `<div class="kv"><span>${it.opened ? '▣' : '▢'} ${esc(it.name)}</span><b>${Math.round(d)} m</b></div>
+        <div class="small muted" style="margin:-2px 0 6px">${esc(st)}${it.opened ? '' : ` <button class="btn small ghost" style="padding:2px 7px;margin-left:5px" data-act="diarytrack" data-kind="chest" data-id="${it.chest.id}">Marcar</button>`}</div>`;
+    }
+    if (!chestHTML) chestHTML = '<div class="muted small">Nenhum baú encontrado.</div>';
+
+    const nightLabel = LIVING.isNight()
+      ? (LIVING.events.nightMarket ? 'Mercado Noturno (-15%)' : LIVING.events.invasion ? 'Invasão noturna em curso' : 'Noite')
+      : 'Eventos noturnos surgem após o crepúsculo';
+    const bonusDone = LIVING.daily.bonusClaimed;
+    const bonusOk = LIVING.allClaimed();
+    const bonusState = bonusDone ? 'Bônus resgatado hoje.' : bonusOk ? 'Todas resgatadas! Bônus concedido.' : `Resgate as tarefas restantes (${claimedCount}/${tasks.length} resgatadas).`;
+    this.setModalHTML(`<div class="modal">
+      <div class="modal-head"><h2>Diário de Aurélia</h2><span class="sub">Dia ${LIVING.dayIndex() + 1} · ${LIVING.clock()} · ${esc(LIVING.timeLabel())}</span><button class="modal-close" data-act="close">✕</button></div>
+      <div class="modal-body"><div class="grid2">
+        <div>
+          <h3 style="font-family:var(--serif);font-size:18px;margin:0 0 8px">Tarefas do dia <span class="muted small">(${readyCount}/${tasks.length} prontas)</span></h3>
+          ${tasksHTML}
+          <div class="panel" style="margin-top:4px">
+            <h3>Bônus diário</h3>
+            <div class="small muted">Resgate todas as ${tasks.length} tarefas para receber:</div>
+            <div class="qrewards" style="margin-top:7px"><span>+${DAILY_BONUS.xp} XP</span><span>+${DAILY_BONUS.gold} ◈</span><span>+1 ${esc(ITEMS[DAILY_BONUS.item]?.name || 'Chave de Tesouro')}</span></div>
+            <div class="small" style="margin-top:7px;color:${bonusDone ? 'var(--green)' : bonusOk ? 'var(--gold)' : 'var(--muted)'}">${esc(bonusState)}</div>
+          </div>
+        </div>
+        <div>
+          <div class="panel"><h3>Aurélia agora</h3>
+            <div class="kv"><span>Região</span><b>${esc(r.name)}</b></div>
+            <div class="kv"><span>Clima</span><b>${w.icon} ${esc(w.name)}</b></div>
+            <div class="small muted" style="margin:-2px 0 7px">${esc(w.desc)}</div>
+            <div class="kv"><span>Horário</span><b>${LIVING.clock()} · ${esc(LIVING.timeLabel())}</b></div>
+            <div class="kv"><span>Evento</span><b>${esc(nightLabel)}</b></div>
+            <div class="kv"><span>Baús abertos hoje</span><b>${openedCount}/${LIVING.chestMeshes.length}</b></div>
+          </div>
+          <div class="panel" style="margin-top:9px"><h3>Mercadores viajantes</h3>${travHTML}
+            <div class="small muted" style="margin-top:6px">O estoque de cada viajante muda a cada dia. À noite, alguns montam o Mercado Noturno com 15% de desconto.</div></div>
+          <div class="panel" style="margin-top:9px"><h3>Baús próximos</h3>${chestHTML}
+            <div class="small muted" style="margin-top:6px">Baús rendem ouro, materiais e às vezes equipamentos raros; os trancados pedem uma Chave de Tesouro. Eles renascem todo dia.</div></div>
+        </div>
+      </div></div>
+      <div class="modal-foot"><span class="chip gold">${p.gold} ◈</span><span class="small muted">Diário: <b>J</b> · Missões: <b>K</b></span><span style="flex:1"></span><button class="btn small ghost" data-act="close">Fechar</button></div>
+    </div>`);
+  },
+
   openHelp() {
     if (!gameState.player) {
       this.modalKind = 'help-title';
@@ -4891,7 +5689,7 @@ Object.assign(UI, {
       <div style="padding:26px 22px 12px">
         <div style="font-size:44px;filter:drop-shadow(0 0 24px rgba(255,207,106,.8))">✦</div>
         <h2 style="font-family:var(--serif);font-size:30px;margin:8px 0 4px;color:#ffe08a">O Eclipse se rompe</h2>
-        <p class="muted" style="margin:0 0 14px">Os quatro guardiões caíram. A luz volta a correr por Aurélia — e seu nome será lembrado.</p>
+        <p class="muted" style="margin:0 0 14px">Os guardiões caíram. A luz volta a correr por Aurélia — e seu nome será lembrado.</p>
         <div class="grid3" style="margin:0 auto 14px">
           <div class="panel"><div class="muted tiny">Nível</div><b>${p.level}</b></div>
           <div class="panel"><div class="muted tiny">Abates</div><b>${p.stats.kills}</b></div>
@@ -4937,6 +5735,8 @@ function interact() {
     return;
   }
   if (it.type === 'questboard') { UI.openBoard(it.village); return; }
+  if (it.type === 'chest') { LIVING.openChest(it); return; }
+  if (it.type === 'traveler') { UI.travelerDialog(it); return; }
   UI.npcDialog(it);
 }
 
@@ -4968,7 +5768,8 @@ function onKeyDown(e) {
     case 'Digit4': case 'Numpad4': p.useSkill(3); break;
     case 'KeyC': UI.openMenu('char'); break;
     case 'KeyI': UI.openMenu('inv'); break;
-    case 'KeyJ': UI.openMenu('quests'); break;
+    case 'KeyJ': UI.openDiary(); break;
+    case 'KeyK': UI.openMenu('quests'); break;
     case 'KeyM': UI.openMenu('map'); break;
     case 'KeyG': UI.openMenu('guild'); break;
     case 'F1': e.preventDefault(); UI.openHelp(); break;
@@ -5014,6 +5815,7 @@ function updateGame(dt) {
     SYS.autosave(dt);
     UI.update(dt);
     WORLD.update(dt);
+    LIVING.update(dt);
     checkVictory();
   } else if (gameState.phase === 'play') {
     // menus abertos: mantém a interface mínima e a câmera parada
@@ -5037,6 +5839,7 @@ async function boot() {
     WORLD.init();
     UI.setLoading('Acordando monstros e mercadores…', 72);
     await nextFrame();
+    LIVING.init();
     UI.worldMapCanvas();
     UI.setLoading('Tecendo o mapa do eclipse…', 92);
     await nextFrame();
@@ -5060,7 +5863,7 @@ async function boot() {
 // expõe para depuração e testes automatizados
 window.ECLIPSE = {
   get gameState() { return gameState; },
-  ENGINE, WORLD, Enemies, Projectiles, UI, SYS, FX, Timers, SFX,
+  ENGINE, WORLD, Enemies, Projectiles, UI, SYS, FX, Timers, SFX, LIVING,
   get Player() { return gameState.player; },
   PlayerClass: Player, EnemyClass: Enemy,
   CLASSES, ITEMS, MONSTERS, BOSSES, GUILDS, MOUNTS, POIS, VILLAGES, REGIONS, RECIPES,

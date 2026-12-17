@@ -28,6 +28,8 @@ function interact() {
     return;
   }
   if (it.type === 'questboard') { UI.openBoard(it.village); return; }
+  if (it.type === 'chest') { LIVING.openChest(it); return; }
+  if (it.type === 'traveler') { UI.travelerDialog(it); return; }
   UI.npcDialog(it);
 }
 
@@ -59,7 +61,8 @@ function onKeyDown(e) {
     case 'Digit4': case 'Numpad4': p.useSkill(3); break;
     case 'KeyC': UI.openMenu('char'); break;
     case 'KeyI': UI.openMenu('inv'); break;
-    case 'KeyJ': UI.openMenu('quests'); break;
+    case 'KeyJ': UI.openDiary(); break;
+    case 'KeyK': UI.openMenu('quests'); break;
     case 'KeyM': UI.openMenu('map'); break;
     case 'KeyG': UI.openMenu('guild'); break;
     case 'F1': e.preventDefault(); UI.openHelp(); break;
@@ -105,6 +108,7 @@ function updateGame(dt) {
     SYS.autosave(dt);
     UI.update(dt);
     WORLD.update(dt);
+    LIVING.update(dt);
     checkVictory();
   } else if (gameState.phase === 'play') {
     // menus abertos: mantém a interface mínima e a câmera parada
@@ -128,6 +132,7 @@ async function boot() {
     WORLD.init();
     UI.setLoading('Acordando monstros e mercadores…', 72);
     await nextFrame();
+    LIVING.init();
     UI.worldMapCanvas();
     UI.setLoading('Tecendo o mapa do eclipse…', 92);
     await nextFrame();
@@ -151,7 +156,7 @@ async function boot() {
 // expõe para depuração e testes automatizados
 window.ECLIPSE = {
   get gameState() { return gameState; },
-  ENGINE, WORLD, Enemies, Projectiles, UI, SYS, FX, Timers, SFX,
+  ENGINE, WORLD, Enemies, Projectiles, UI, SYS, FX, Timers, SFX, LIVING,
   get Player() { return gameState.player; },
   PlayerClass: Player, EnemyClass: Enemy,
   CLASSES, ITEMS, MONSTERS, BOSSES, GUILDS, MOUNTS, POIS, VILLAGES, REGIONS, RECIPES,

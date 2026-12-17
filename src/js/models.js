@@ -339,18 +339,54 @@ function makeDragon(color = '#c9643d', scale = 1) {
   g.userData.height = 2.7 * scale; g.userData.radius = 1.1 * scale;
   return g;
 }
+// Espectro: manto flutuante com núcleo brilhante (mob e chefe).
+function makeSpecter(color = '#bfe6ff') {
+  const g = new THREE.Group();
+  const body = coneM(.42, 1.3, color, 0, 1.05, 0, 8);
+  body.material = new THREE.MeshToonMaterial({ color, gradientMap: TOON_GRAD, transparent: true, opacity: .82 });
+  const head = sphM(.28, '#eaf7ff', 0, 1.65, 0);
+  head.material = new THREE.MeshBasicMaterial({ color: 0xeaf7ff, transparent: true, opacity: .9 });
+  const core = sphM(.16, color, 0, 1.1, .18);
+  core.material = new THREE.MeshBasicMaterial({ color });
+  const glow = glowSprite(color, 2.4, .7); glow.position.y = 1.25;
+  const eyes = [sphM(.045, '#1a2230', -.1, 1.7, .24), sphM(.045, '#1a2230', .1, 1.7, .24)];
+  g.add(body, head, core, glow, ...eyes);
+  g.userData.rig = 'wisp'; g.userData.parts = { orb: head, rings: [] };
+  g.userData.height = 2; g.userData.radius = .55;
+  return g;
+}
+// Saqueador humanoide de estrada.
+function makeBandit(color = '#5a4636') {
+  const g = buildHumanoid({ skin: '#d8b49a', hair: '#2a2030', cloth: color, cloth2: '#3a2c22', accent: '#b08a68', boot: '#2c2018', hood: true, weapon: 'dagger', weaponColor: '#cfd8e6' });
+  g.userData.height = 1.9; g.userData.radius = .5;
+  return g;
+}
+// Golem de obsidiana com coração ígneo.
+function makeObsidian(color = '#3d3548') {
+  const g = makeGolem(color);
+  const p = g.userData.parts;
+  if (p.core) { p.core.material = new THREE.MeshBasicMaterial({ color: 0xff8a4f }); p.core.position.y = 1.35; }
+  if (p.head) p.head.scale.set(1.05, .9, 1);
+  g.add((() => { const gl = glowSprite('#ff8a4f', 1.8, .65); gl.position.y = 1.4; return gl; })());
+  return g;
+}
 function makeEnemyModel(modelKey, color) {
   switch (modelKey) {
     case 'slime': return makeSlime(color);
     case 'wolf': return makeWolf(color);
     case 'goblin': return makeGoblin(color);
     case 'spider': return makeSpider(color);
+    case 'spider_queen': return makeSpider(color);
     case 'skeleton': return makeSkeleton(color);
     case 'golem': return makeGolem(color);
+    case 'obsidian': return makeObsidian(color);
     case 'wisp': return makeWisp(color);
+    case 'specter': return makeSpecter(color);
     case 'scorpion': return makeScorpion(color);
     case 'cultist': return makeCultist(color);
+    case 'bandit': return makeBandit(color);
     case 'dragon': return makeDragon(color);
+    case 'wyvern': return makeDragon(color, 1.15);
     default: return makeSlime(color);
   }
 }

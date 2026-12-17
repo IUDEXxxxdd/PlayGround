@@ -24,6 +24,7 @@ Object.assign(UI, {
   refreshModal() {
     switch (this.modalKind) {
       case 'menu': this.openMenu(this.modalTab); break;
+      case 'diary': this.openDiary(); break;
       case 'shop': this.openShop(this.modalPayload.mode || 'buy', this.modalPayload.village); break;
       case 'craft': this.openCraft(this.modalPayload.village); break;
       case 'stables': this.openStables(this.modalPayload.village); break;
@@ -102,7 +103,7 @@ Object.assign(UI, {
         <div class="kv"><span>Guilda</span><b>${p.guild ? esc(GUILDS[p.guild].perk) : 'Entre em uma guilda para ganhar bônus.'}</b></div>
         <div class="kv"><span>Despertar</span><b>${Math.floor(p.awakening)}% — tecla 4</b></div>
         <div class="kv"><span>Missões</span><b>Quadros de contratos nas 4 vilas</b></div>
-        <div class="kv"><span>Chefes</span><b>${Object.keys(p.bossesDefeated).length} / 4 derrotados</b></div>
+        <div class="kv"><span>Chefes</span><b>${Object.keys(p.bossesDefeated).length} / ${Object.keys(BOSSES).length} derrotados</b></div>
         <p class="small muted" style="margin:9px 0 0">Equipamentos de guilda exigem 30 de reputação. Contratos rendem ouro, XP e reputação.</p>
       </div>
     </div>`;
@@ -227,8 +228,8 @@ Object.assign(UI, {
         <div class="kv"><span>Floresta dos Sussurros</span><b>Nv 4–8 · Sylva</b></div>
         <div class="kv"><span>Pico de Cristal</span><b>Nv 8–12 · Glacial</b></div>
         <div class="kv"><span>Terras de Cinza</span><b>Nv 12–16 · Brasa</b></div>
-        <p class="small muted">Cada região tem um chefe em um ponto de interesse. Derrote os quatro para completar a jornada.</p>
-        <div class="kv"><span>Chefes derrotados</span><b>${Object.keys(gameState.player?.bossesDefeated || {}).length} / 4</b></div>
+        <p class="small muted">Explore os pontos de interesse e derrote os chefes de cada região para completar a jornada.</p>
+        <div class="kv"><span>Chefes derrotados</span><b>${Object.keys(gameState.player?.bossesDefeated || {}).length} / ${Object.keys(BOSSES).length}</b></div>
       </div></div>`;
   },
   panelSettings() {
@@ -245,7 +246,7 @@ Object.assign(UI, {
         <div class="kv"><span>Tempo de jogo</span><b>${Math.floor(gameState.time / 60)} min</b></div>
         <div class="kv"><span>Abates</span><b>${gameState.player?.stats.kills || 0}</b></div>
         <div class="kv"><span>Missões</span><b>${gameState.player?.stats.quests || 0}</b></div>
-        <div class="kv"><span>Chefes</span><b>${Object.keys(gameState.player?.bossesDefeated || {}).length} / 4</b></div>
+        <div class="kv"><span>Chefes</span><b>${Object.keys(gameState.player?.bossesDefeated || {}).length} / ${Object.keys(BOSSES).length}</b></div>
         <p class="small muted">O jogo salva automaticamente a cada 30 segundos. Use o botão abaixo para salvar agora.</p>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
           <button class="btn small primary" data-act="save">Salvar agora</button>
@@ -258,7 +259,7 @@ Object.assign(UI, {
   panelMap() {
     return `<div class="map-layout"><div><canvas id="big-map" width="640" height="640"></canvas><div class="small muted" style="margin-top:5px">Clique no mapa para marcar um destino. A bússola e o minimapa mostram a distância.</div></div>
       <div><div class="panel"><h3>Legenda</h3><div class="map-legend">
-        <span><i style="background:#ffe08a"></i>Vilas</span><span><i style="background:#c3b6ff"></i>Chefes</span><span><i style="background:#8fe9ff"></i>Destino</span><span><i style="background:#ff6158"></i>Inimigos</span>
+        <span><i style="background:#ffe08a"></i>Vilas</span><span><i style="background:#c3b6ff"></i>Chefes</span><span><i style="background:#8fe9ff"></i>Destino</span><span><i style="background:#ff6158"></i>Inimigos</span><span><i style="background:#ffe9a8"></i>Baús</span><span><i style="background:#8fe0a8"></i>Viajantes</span>
       </div></div>
       <div class="panel" style="margin-top:9px"><h3>Regiões</h3>
         ${Object.values(REGIONS).map(r => `<div class="kv"><span style="color:${r.colors[1]}">${esc(r.name)}</span><b>Nv ${r.level[0]}–${r.level[1]}</b></div>`).join('')}

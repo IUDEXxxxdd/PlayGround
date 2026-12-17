@@ -1,20 +1,23 @@
 // ===== ECLIPSE: LOJAS, OFICINA, ESTABULÁRIO, CONTRATOS E DIÁLOGOS =====
 Object.assign(UI, {
-  openShop(mode = 'buy', village = null) {
+  openShop(mode = 'buy', village = null, travelerNpc = null) {
     const p = gameState.player;
-    this.modalKind = 'shop'; this.modalPayload = { mode, village }; this.shopMode = mode;
+    this.modalKind = 'shop'; this.modalPayload = { mode, village, traveler: travelerNpc }; this.shopMode = mode;
     const vname = village ? ' — ' + village.name : '';
     let list = '';
     if (mode === 'buy') {
-      for (const id of SHOP_GOODS) {
+      const ids = travelerNpc && typeof LIVING !== 'undefined' ? LIVING.travelerStock(travelerNpc.traveler) : SHOP_GOODS;
+      for (const id of ids) {
         const it = ITEMS[id]; if (!it) continue;
         const name = this.itemName(it);
         const locked = (it.reqLevel && p.level < it.reqLevel) || (it.guild && p.guild !== it.guild);
+        const price = travelerNpc && typeof LIVING !== 'undefined' ? LIVING.travelerPrice(travelerNpc.traveler, id) : it.price;
+        const disc = travelerNpc && price < it.price;
         list += `<div class="shop-item">
           <span class="si-ico ${it.type}">${it.icon}</span>
-          <div class="si-info"><b>${esc(name)}</b><small>${esc(it.desc || '')}${it.reqLevel ? ' · Nv ' + it.reqLevel : ''}</small></div>
-          <div class="si-price"><b>${it.price} ◈</b>${locked ? '<s>bloqueado</s>' : ''}</div>
-          <button class="si-buy" data-act="buy" data-id="${id}" ${locked || p.gold < it.price ? 'disabled' : ''}>Comprar</button>
+          <div class="si-info"><b style="color:${rarityColor(it)}">${esc(name)}</b><small>${rarityName(it)} · ${esc(it.desc || '')}${it.reqLevel ? ' · Nv ' + it.reqLevel : ''}</small></div>
+          <div class="si-price"><b>${price} ◈</b>${disc ? `<s>${it.price} ◈</s>` : ''}${locked ? '<s>bloqueado</s>' : ''}</div>
+          <button class="si-buy" data-act="buy" data-id="${id}" ${locked || p.gold < price ? 'disabled' : ''}>Comprar</button>
         </div>`;
       }
     } else {
@@ -24,19 +27,28 @@ Object.assign(UI, {
         const price = Math.max(1, Math.floor((it.price || 5) * .35));
         list += `<div class="shop-item">
           <span class="si-ico ${it.type}">${it.icon}</span>
-          <div class="si-info"><b>${esc(this.itemName(it))}</b><small>${entry.qty}x · ${esc(it.desc || '')}</small></div>
+          <div class="si-info"><b style="color:${rarityColor(it)}">${esc(this.itemName(it))}</b><small>${rarityName(it)} · ${entry.qty}x · ${esc(it.desc || '')}</small></div>
           <div class="si-price"><b>${price} ◈</b><s>por unidade</s></div>
           <button class="si-buy" data-act="sell" data-id="${entry.id}">Vender</button>
         </div>`;
       }
     }
+    const title = travelerNpc
+      ? `<h2>Mercado Viajante</h2><span class="sub">${esc(travelerNpc.name)} · ${p.gold} ◈ disponíveis</span>`
+      : `<h2>Mercado${vname}</h2><span class="sub">${p.gold} ◈ disponíveis</span>`;
+    const advice = travelerNpc
+      ? `<p class="small muted">${esc(travelerNpc.traveler.flavor || 'Mercadorias raras das estradas de Aurélia.')}</p>
+          <div class="kv"><span>Rota</span><b>${esc(travelerNpc.sub || 'em viagem')}</b></div>
+          <div class="kv"><span>Desconto noturno</span><b>${typeof LIVING !== 'undefined' && LIVING.nightMarketDiscount() ? '15% ativo' : '—'}</b></div>
+          <div class="kv"><span>Estoque</span><b>renova a cada dia</b></div>`
+      : '<p class="small muted">“Poções salvam vidas. Equipamentos salvam viagens. Não economize antes de enfrentar um chefe.”</p>';
     this.setModalHTML(`<div class="modal mid">
-      <div class="modal-head"><h2>Mercado${vname}</h2><span class="sub">${p.gold} ◈ disponíveis</span><button class="modal-close" data-act="close">✕</button></div>
+      <div class="modal-head">${title}<button class="modal-close" data-act="close">✕</button></div>
       <div class="tabs"><button class="tab ${mode === 'buy' ? 'on' : ''}" data-act="shopmode" data-mode="buy">Comprar</button><button class="tab ${mode === 'sell' ? 'on' : ''}" data-act="shopmode" data-mode="sell">Vender</button></div>
       <div class="modal-body"><div class="shop-layout">
         <div class="shop-list">${list}</div>
         <div><div class="panel"><h3>Conselhos do mercador</h3>
-          <p class="small muted">“Poções salvam vidas. Equipamentos salvam viagens. Não economize antes de enfrentar um chefe.”</p>
+          ${advice}
           <div class="kv"><span>Poções de vida</span><b>${p.countItem('pocao_vida')}</b></div>
           <div class="kv"><span>Poções de mana</span><b>${p.countItem('pocao_mana')}</b></div>
           <div class="kv"><span>Elixires</span><b>${p.countItem('elixir')}</b></div>
@@ -142,9 +154,25 @@ Object.assign(UI, {
     if (opts.npc) SYS.flag('talk');
   },
 
+  travelerDialog(npc) {
+    const t = npc.traveler;
+    this.openDialog({
+      who: npc.name, sub: t.title + ' · ' + (npc.traveling ? 'em viagem' : (npc.village?.name || 'Aurélia')), npc,
+      icon: { shape: 'coin', color: t.color || '#ffd27a', color2: '#fff3d0' },
+      text: t.flavor || '“Mercadorias raras das estradas de Aurélia.”',
+      options: [
+        { label: 'Ver mercadorias', sub: 'Estoque rotativo do dia', act: 'dlgtravelerbuy', special: true },
+        { label: 'Vender itens', sub: 'Mercado', act: 'dlgtravelersell' },
+        { label: 'Perguntar sobre as estradas', sub: 'Conversa', act: 'flavor', id: 'traveler' },
+        { label: 'Adeus', act: 'dlgclose' },
+      ]
+    });
+  },
+
   npcDialog(npc) {
     const p = gameState.player;
     const village = npc.village;
+    if (npc.type === 'traveler') { this.travelerDialog(npc); return; }
     if (npc.type === 'merchant') {
       this.openDialog({
         who: npc.name, sub: 'Comerciante · ' + village.name, npc,
@@ -225,6 +253,7 @@ Object.assign(UI, {
       guild: '“Contratos rendem reputação. Com 30, os equipamentos exclusivos da guilda se abrem para você.”',
       healer: '“O santuário de cada vila restaura sua vida e mana de graça. Use-o sempre que passar.”',
       guard: '“Clareira Lunar a oeste, Ruínas ao sul, Altar de Cristal ao nordeste e a Caldeira ao sudeste. Não vá sozinho.”',
+      traveler: '“Sigo entre as quatro vilas. Meu estoque muda a cada dia e, à noite, o mercado viajante oferece 15% de desconto.”',
     };
     this.toast(lines[id] || '“Que a aurora ilumine seu caminho.”', 'quest');
   },
@@ -256,6 +285,29 @@ Object.assign(UI, {
       case 'tab': this.openMenu(d.tab); break;
       case 'menu': this.openMenu(d.menu || 'char'); break;
       case 'help': this.openHelp(); break;
+      case 'diary': this.openDiary(); break;
+      case 'diaryclaim':
+        if (p && typeof LIVING !== 'undefined' && LIVING.claimDaily(+d.i)) this.openDiary();
+        break;
+      case 'diarytrack': {
+        let pos = null, label = '';
+        if (typeof LIVING !== 'undefined') {
+          if (d.kind === 'traveler') {
+            const t = LIVING.travelers.find(x => x.traveler.id === d.id);
+            if (t) { pos = t.pos; label = t.name; }
+          } else if (d.kind === 'chest') {
+            const c = LIVING.chestMeshes.find(x => x.chest.id === d.id);
+            if (c) { pos = c.pos; label = c.name; }
+          }
+        }
+        if (pos) {
+          WORLD.setWaypoint(pos.x, pos.z);
+          SFX.play('ui');
+          this.toast(`Destino marcado: <b>${esc(label)}</b>.`, 'good');
+          this.openMenu('map');
+        }
+        break;
+      }
       case 'save': if (SYS.save()) { if (this.modalKind === 'menu') this.openMenu(this.modalTab); } break;
       case 'deletesave': if (confirm('Apagar o save e recomeçar?')) { SYS.deleteSave(); location.reload(); } break;
       case 'exit': if (confirm('Salvar e voltar ao título?')) { SYS.save(true); location.reload(); } break;
@@ -265,16 +317,23 @@ Object.assign(UI, {
       case 'unequip': if (p) { p.unequip(d.slot); this.openMenu(this.modalTab); } break;
       case 'useitem': if (p) { p.useItem(d.id); this.openMenu('inv'); } break;
       case 'drop': if (p && confirm('Descartar este item?')) { p.removeItem(d.id, 1); this.selectedItem = null; this.openMenu('inv'); } break;
-      case 'buy':
-        if (SYS.buyItem(d.id)) {
-          if (this.modalKind === 'shop') this.openShop(this.modalPayload.mode, this.modalPayload.village);
+      case 'buy': {
+        const tr = this.modalPayload.traveler || null;
+        const price = tr && typeof LIVING !== 'undefined' ? LIVING.travelerPrice(tr.traveler, d.id) : null;
+        if (SYS.buyItem(d.id, price)) {
+          if (tr && typeof LIVING !== 'undefined') LIVING.onTrade();
+          if (this.modalKind === 'shop') this.openShop(this.modalPayload.mode, this.modalPayload.village, tr);
           else if (this.modalKind === 'menu') this.openMenu(this.modalTab);
         }
         break;
+      }
       case 'sell':
-        if (SYS.sellItem(d.id)) this.openShop('sell', this.modalPayload.village);
+        if (SYS.sellItem(d.id)) {
+          if (this.modalPayload.traveler && typeof LIVING !== 'undefined') LIVING.onTrade();
+          this.openShop('sell', this.modalPayload.village, this.modalPayload.traveler);
+        }
         break;
-      case 'shopmode': this.openShop(d.mode, this.modalPayload.village); break;
+      case 'shopmode': this.openShop(d.mode, this.modalPayload.village, this.modalPayload.traveler); break;
       case 'craft': {
         const r = RECIPES.find(x => x.id === d.id);
         if (r && SYS.craft(r)) this.openCraft(this.modalPayload.village);
@@ -316,6 +375,8 @@ Object.assign(UI, {
       case 'dlgguild': this.openMenu('guild'); break;
       case 'dlgshop': this.openShop('buy', this.modalPayload.npc?.village); break;
       case 'dlgsell': this.openShop('sell', this.modalPayload.npc?.village); break;
+      case 'dlgtravelerbuy': this.openShop('buy', this.modalPayload.npc?.village, this.modalPayload.npc); break;
+      case 'dlgtravelersell': this.openShop('sell', this.modalPayload.npc?.village, this.modalPayload.npc); break;
       case 'dlgcraft': this.openCraft(this.modalPayload.npc?.village); break;
       case 'dlgstables': this.openStables(this.modalPayload.npc?.village); break;
       case 'dlgboard': this.openBoard(this.modalPayload.npc?.village); break;

@@ -22,6 +22,7 @@ const SYS = {
     gameState.player.model.position.copy(gameState.player.pos);
     WORLD.setWaypoint(null);
     Enemies.populateStart();
+    if (typeof LIVING !== 'undefined' && LIVING.ready) LIVING.reset(false);
     ENGINE.yaw = Math.PI; ENGINE.pitch = .36; ENGINE.dist = ENGINE.targetDist = 7.4;
     ENGINE.camPos.set(0, 0, 0);
     ENGINE.updateCamera(0, true);
@@ -93,6 +94,7 @@ const SYS = {
         UI.refreshHUD();
       }
     }
+    if (typeof LIVING !== 'undefined') LIVING.onKill(key);
   },
   onCollect(id, qty) {
     const p = gameState.player; if (!p) return;
@@ -104,6 +106,7 @@ const SYS = {
         UI.refreshHUD();
       }
     }
+    if (typeof LIVING !== 'undefined') LIVING.onCollect(id, qty);
   },
   turnIn(q) {
     const p = gameState.player;
@@ -155,19 +158,21 @@ const SYS = {
       UI.toast(`+20 reputação com ${GUILDS[p.guild].name}.`, 'good');
     }
     p.addItem('poeira_estelar', 2);
+    if (typeof LIVING !== 'undefined') LIVING.onBoss(key);
     UI.refreshHUD();
   },
 
   // ---------- LOJA / OFICINA ----------
-  buyItem(id) {
+  buyItem(id, priceOverride = null) {
     const p = gameState.player; const it = ITEMS[id];
     if (!it) return false;
     if (it.guild && p.guild !== it.guild) { UI.toast('Exclusivo da guilda ' + GUILDS[it.guild].short + '.', 'bad'); return false; }
     if (it.guild && (p.rep[it.guild] || 0) < (it.reqRep || 0)) { UI.toast(`Requer ${it.reqRep} de reputação.`, 'bad'); return false; }
     if (it.reqLevel && p.level < it.reqLevel) { UI.toast(`Requer nível ${it.reqLevel}.`, 'bad'); return false; }
-    if (!p.spendGold(it.price)) { UI.toast('Ouro insuficiente.', 'bad'); SFX.play('blocked'); return false; }
+    const price = priceOverride != null ? Math.max(1, Math.round(priceOverride)) : it.price;
+    if (!p.spendGold(price)) { UI.toast('Ouro insuficiente.', 'bad'); SFX.play('blocked'); return false; }
     p.addItem(id, 1);
-    UI.toast(`Comprou ${it.name}.`, 'good');
+    UI.toast(`Comprou ${it.name} por ${price} ◈.`, 'good');
     SFX.play('coin');
     return true;
   },
@@ -193,6 +198,7 @@ const SYS = {
     for (const [id, qty] of Object.entries(r.mats)) p.removeItem(id, qty);
     p.spendGold(r.gold || 0);
     p.addItem(r.out, r.qty || 1);
+    if (typeof LIVING !== 'undefined') LIVING.onCraft();
     UI.toast(`Criou ${r.qty || 1}x ${ITEMS[r.out].name}.`, 'good');
     SFX.play('coin');
     return true;
@@ -231,6 +237,7 @@ const SYS = {
         discovered: p.discovered, bossesDefeated: p.bossesDefeated, stats: p.stats,
         pos: { x: p.pos.x, z: p.pos.z }, settings: gameState.settings, tutorial: gameState.tutorial,
         waypoint: WORLD.waypoint, time: gameState.time,
+        living: typeof LIVING !== 'undefined' ? LIVING.saveData() : null,
       };
       localStorage.setItem(SAVE_KEY, JSON.stringify(data));
       if (!silent) UI.toast('Jogo salvo.', 'good');
@@ -272,6 +279,7 @@ const SYS = {
       gameState.phase = 'play'; gameState.started = true; gameState.paused = false;
       ENGINE.yaw = Math.PI; ENGINE.pitch = .36;
       if (data.waypoint) WORLD.setWaypoint(data.waypoint.x, data.waypoint.z);
+      if (typeof LIVING !== 'undefined' && LIVING.ready) LIVING.restore(data.living);
       ENGINE.updateCamera(0, true);
       Enemies.populateStart();
       gameState.lastSave = gameState.time;

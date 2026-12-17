@@ -183,7 +183,7 @@ Object.assign(UI, {
       const done = p.bossesDefeated[poi.boss];
       g.save();
       g.translate(q.x, q.y);
-      g.fillStyle = done ? 'rgba(140,150,170,.85)' : (poi.boss === 'dragao_cinza' ? '#ff8a4f' : poi.boss === 'guardiao_cristal' ? '#8fe9ff' : '#c3b6ff');
+      g.fillStyle = done ? 'rgba(140,150,170,.85)' : poiColor(poi);
       g.beginPath(); g.moveTo(0, -6); g.lineTo(6, 0); g.lineTo(0, 6); g.lineTo(-6, 0); g.closePath(); g.fill();
       g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 1.5; g.stroke();
       g.restore();
@@ -207,6 +207,24 @@ Object.assign(UI, {
       if (Math.hypot(q.x - C, q.y - C) > R - 3) continue;
       g.fillStyle = e.isBoss ? '#ff5a4f' : 'rgba(255,110,90,.8)';
       g.beginPath(); g.arc(q.x, q.y, e.isBoss ? 3.6 : 1.8, 0, TAU); g.fill();
+    }
+    // baús e mercadores viajantes
+    if (typeof LIVING !== 'undefined' && LIVING.ready) {
+      for (const it of LIVING.chestMeshes) {
+        if (it.opened) continue;
+        const q = toMap(it.pos.x, it.pos.z);
+        if (Math.hypot(q.x - C, q.y - C) > R - 4) continue;
+        g.fillStyle = it.chest.locked ? '#ffd27a' : '#ffe9a8';
+        g.fillRect(q.x - 2.2, q.y - 2.2, 4.4, 4.4);
+        g.strokeStyle = 'rgba(50,30,5,.85)'; g.lineWidth = 1; g.strokeRect(q.x - 2.2, q.y - 2.2, 4.4, 4.4);
+      }
+      for (const t of LIVING.travelers) {
+        const q = toMap(t.pos.x, t.pos.z);
+        if (Math.hypot(q.x - C, q.y - C) > R - 4) continue;
+        g.fillStyle = t.traveler.color || '#8fe0a8';
+        g.beginPath(); g.arc(q.x, q.y, 2.8, 0, TAU); g.fill();
+        g.strokeStyle = 'rgba(0,0,0,.75)'; g.lineWidth = 1.2; g.stroke();
+      }
     }
     // waypoint
     if (WORLD.waypoint) {
@@ -262,7 +280,7 @@ Object.assign(UI, {
     for (const poi of Object.values(POIS)) {
       const q = toMap(poi.pos[0], poi.pos[1]);
       const done = p?.bossesDefeated[poi.boss];
-      const col = done ? '#9aa6ba' : (poi.boss === 'dragao_cinza' ? '#ff8a4f' : poi.boss === 'guardiao_cristal' ? '#8fe9ff' : '#c3b6ff');
+      const col = done ? '#9aa6ba' : poiColor(poi);
       g.save(); g.translate(q.x, q.y);
       g.fillStyle = col;
       g.beginPath(); g.moveTo(0, -9); g.lineTo(9, 0); g.lineTo(0, 9); g.lineTo(-9, 0); g.closePath(); g.fill();
@@ -284,6 +302,22 @@ Object.assign(UI, {
       g.shadowColor = '#000'; g.shadowBlur = 5;
       g.fillText(v.name, q.x, q.y - 12);
       g.shadowBlur = 0;
+    }
+    // baús e mercadores viajantes
+    if (typeof LIVING !== 'undefined' && LIVING.ready) {
+      for (const it of LIVING.chestMeshes) {
+        if (it.opened) continue;
+        const q = toMap(it.pos.x, it.pos.z);
+        g.fillStyle = it.chest.locked ? '#ffd27a' : '#ffe9a8';
+        g.fillRect(q.x - 4, q.y - 4, 8, 8);
+        g.strokeStyle = 'rgba(50,30,5,.9)'; g.lineWidth = 1.6; g.strokeRect(q.x - 4, q.y - 4, 8, 8);
+      }
+      for (const t of LIVING.travelers) {
+        const q = toMap(t.pos.x, t.pos.z);
+        g.fillStyle = t.traveler.color || '#8fe0a8';
+        g.beginPath(); g.arc(q.x, q.y, 5, 0, TAU); g.fill();
+        g.strokeStyle = 'rgba(0,0,0,.8)'; g.lineWidth = 1.8; g.stroke();
+      }
     }
     // waypoint
     if (WORLD.waypoint) {
@@ -331,6 +365,91 @@ Object.assign(UI, {
     if (info) info.textContent = 'Destino marcado. Siga a estrela no minimapa.';
   },
 
+  // ---------- DIÁRIO (J) ----------
+  openDiary() {
+    const p = gameState.player;
+    if (!p || typeof LIVING === 'undefined') return;
+    this.modalKind = 'diary'; this.modalPayload = {};
+    const w = LIVING.weatherDef();
+    const r = regionAt(p.pos.x, p.pos.z);
+    const tasks = LIVING.daily.tasks || [];
+    const readyCount = LIVING.dailyReadyCount();
+    const claimedCount = tasks.filter(t => t.claimed).length;
+    const typeCls = t => (t.type === 'kill' || t.type === 'boss') ? 'kill'
+      : (t.type === 'collect' || t.type === 'chest' || t.type === 'trade' || t.type === 'craft') ? 'collect' : 'escort';
+    let tasksHTML = '';
+    for (let i = 0; i < tasks.length; i++) {
+      const t = tasks[i];
+      const prog = Math.round(clamp(t.have / t.need, 0, 1) * 100);
+      tasksHTML += `<div class="quest-card ${t.claimed ? 'off' : ''}">
+        <div class="qh"><b>${esc(t.title)}</b><span class="qtype ${typeCls(t)}">${esc(DAILY_TYPES[t.type] || t.type)}</span></div>
+        <p>${esc(t.desc)}</p>
+        <div class="qprog"><i style="width:${prog}%"></i></div>
+        <div class="qt-obj"><span>${esc(LIVING.taskTargetName(t))}</span><b>${Math.min(t.have, t.need)}/${t.need}</b></div>
+        <div class="qrewards"><span>+${t.rewards.xp} XP</span><span>+${t.rewards.gold} ◈</span></div>
+        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+          <button class="btn small primary" data-act="diaryclaim" data-i="${i}" ${t.claimed || t.have < t.need ? 'disabled' : ''}>${t.claimed ? 'Resgatada' : t.have >= t.need ? 'Resgatar' : 'Em andamento'}</button>
+        </div>
+      </div>`;
+    }
+    if (!tasks.length) tasksHTML = '<div class="panel muted">Nenhuma tarefa disponível hoje.</div>';
+
+    let travHTML = '';
+    for (const t of LIVING.travelers) {
+      const d = Math.round(dist2D(p.pos.x, p.pos.z, t.pos.x, t.pos.z));
+      travHTML += `<div class="kv"><span style="color:${esc(t.traveler.color || '#ffd27a')}">${esc(t.name)}</span><b>${d} m</b></div>
+        <div class="small muted" style="margin:-2px 0 6px">${esc(t.sub || '')} <button class="btn small ghost" style="padding:2px 7px;margin-left:5px" data-act="diarytrack" data-kind="traveler" data-id="${t.traveler.id}">Marcar</button></div>`;
+    }
+    if (!travHTML) travHTML = '<div class="muted small">Nenhum mercador em rota.</div>';
+
+    const chestList = LIVING.chestMeshes.map(it => ({ it, d: dist2D(p.pos.x, p.pos.z, it.pos.x, it.pos.z) })).sort((a, b) => a.d - b.d);
+    const openedCount = LIVING.chestMeshes.filter(it => it.opened).length;
+    let chestHTML = '';
+    for (const { it, d } of chestList.slice(0, 4)) {
+      const st = it.opened ? 'saqueado hoje' : it.chest.locked ? 'trancado · Chave de Tesouro' : 'disponível';
+      chestHTML += `<div class="kv"><span>${it.opened ? '▣' : '▢'} ${esc(it.name)}</span><b>${Math.round(d)} m</b></div>
+        <div class="small muted" style="margin:-2px 0 6px">${esc(st)}${it.opened ? '' : ` <button class="btn small ghost" style="padding:2px 7px;margin-left:5px" data-act="diarytrack" data-kind="chest" data-id="${it.chest.id}">Marcar</button>`}</div>`;
+    }
+    if (!chestHTML) chestHTML = '<div class="muted small">Nenhum baú encontrado.</div>';
+
+    const nightLabel = LIVING.isNight()
+      ? (LIVING.events.nightMarket ? 'Mercado Noturno (-15%)' : LIVING.events.invasion ? 'Invasão noturna em curso' : 'Noite')
+      : 'Eventos noturnos surgem após o crepúsculo';
+    const bonusDone = LIVING.daily.bonusClaimed;
+    const bonusOk = LIVING.allClaimed();
+    const bonusState = bonusDone ? 'Bônus resgatado hoje.' : bonusOk ? 'Todas resgatadas! Bônus concedido.' : `Resgate as tarefas restantes (${claimedCount}/${tasks.length} resgatadas).`;
+    this.setModalHTML(`<div class="modal">
+      <div class="modal-head"><h2>Diário de Aurélia</h2><span class="sub">Dia ${LIVING.dayIndex() + 1} · ${LIVING.clock()} · ${esc(LIVING.timeLabel())}</span><button class="modal-close" data-act="close">✕</button></div>
+      <div class="modal-body"><div class="grid2">
+        <div>
+          <h3 style="font-family:var(--serif);font-size:18px;margin:0 0 8px">Tarefas do dia <span class="muted small">(${readyCount}/${tasks.length} prontas)</span></h3>
+          ${tasksHTML}
+          <div class="panel" style="margin-top:4px">
+            <h3>Bônus diário</h3>
+            <div class="small muted">Resgate todas as ${tasks.length} tarefas para receber:</div>
+            <div class="qrewards" style="margin-top:7px"><span>+${DAILY_BONUS.xp} XP</span><span>+${DAILY_BONUS.gold} ◈</span><span>+1 ${esc(ITEMS[DAILY_BONUS.item]?.name || 'Chave de Tesouro')}</span></div>
+            <div class="small" style="margin-top:7px;color:${bonusDone ? 'var(--green)' : bonusOk ? 'var(--gold)' : 'var(--muted)'}">${esc(bonusState)}</div>
+          </div>
+        </div>
+        <div>
+          <div class="panel"><h3>Aurélia agora</h3>
+            <div class="kv"><span>Região</span><b>${esc(r.name)}</b></div>
+            <div class="kv"><span>Clima</span><b>${w.icon} ${esc(w.name)}</b></div>
+            <div class="small muted" style="margin:-2px 0 7px">${esc(w.desc)}</div>
+            <div class="kv"><span>Horário</span><b>${LIVING.clock()} · ${esc(LIVING.timeLabel())}</b></div>
+            <div class="kv"><span>Evento</span><b>${esc(nightLabel)}</b></div>
+            <div class="kv"><span>Baús abertos hoje</span><b>${openedCount}/${LIVING.chestMeshes.length}</b></div>
+          </div>
+          <div class="panel" style="margin-top:9px"><h3>Mercadores viajantes</h3>${travHTML}
+            <div class="small muted" style="margin-top:6px">O estoque de cada viajante muda a cada dia. À noite, alguns montam o Mercado Noturno com 15% de desconto.</div></div>
+          <div class="panel" style="margin-top:9px"><h3>Baús próximos</h3>${chestHTML}
+            <div class="small muted" style="margin-top:6px">Baús rendem ouro, materiais e às vezes equipamentos raros; os trancados pedem uma Chave de Tesouro. Eles renascem todo dia.</div></div>
+        </div>
+      </div></div>
+      <div class="modal-foot"><span class="chip gold">${p.gold} ◈</span><span class="small muted">Diário: <b>J</b> · Missões: <b>K</b></span><span style="flex:1"></span><button class="btn small ghost" data-act="close">Fechar</button></div>
+    </div>`);
+  },
+
   openHelp() {
     if (!gameState.player) {
       this.modalKind = 'help-title';
@@ -353,7 +472,7 @@ Object.assign(UI, {
       <div style="padding:26px 22px 12px">
         <div style="font-size:44px;filter:drop-shadow(0 0 24px rgba(255,207,106,.8))">✦</div>
         <h2 style="font-family:var(--serif);font-size:30px;margin:8px 0 4px;color:#ffe08a">O Eclipse se rompe</h2>
-        <p class="muted" style="margin:0 0 14px">Os quatro guardiões caíram. A luz volta a correr por Aurélia — e seu nome será lembrado.</p>
+        <p class="muted" style="margin:0 0 14px">Os guardiões caíram. A luz volta a correr por Aurélia — e seu nome será lembrado.</p>
         <div class="grid3" style="margin:0 auto 14px">
           <div class="panel"><div class="muted tiny">Nível</div><b>${p.level}</b></div>
           <div class="panel"><div class="muted tiny">Abates</div><b>${p.stats.kills}</b></div>

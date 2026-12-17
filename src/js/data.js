@@ -77,8 +77,20 @@ const MATS = [
   ['poeira_estelar', 'Poeira Estelar', '✦', '#c3b6ff', 20], ['reliquia_astral', 'Relíquia Astral', '☼', '#ffe08a', 55],
   ['couro_bruto', 'Couro Selvagem', '◒', '#b08a68', 7], ['pena_tempestade', 'Pena da Tempestade', '≋', '#bfe6ff', 12],
   ['essencia_espectral', 'Essência Espectral', '✦', '#b9a6ff', 15], ['chave_tesouro', 'Chave de Tesouro', '⚿', '#ffe08a', 45],
+  ['erva_lunar', 'Erva Lunar', '☘', '#8fe0a8', 9], ['erva_solar', 'Erva Solar', '✿', '#ffd27a', 11],
+  ['flor_eclipse', 'Flor do Eclipse', '✺', '#c3b6ff', 18],
 ];
 for (const [id, name, icon, color, price] of MATS) defItem(id, { name, type: 'material', icon, color, price, stack: true, desc: 'Material de artesanato e trocas.' });
+
+const RARITIES = {
+  common: { name: 'Comum', color: '#d8deec' },
+  uncommon: { name: 'Incomum', color: '#8fe0a8' },
+  rare: { name: 'Raro', color: '#8fd4ff' },
+  epic: { name: 'Épico', color: '#c3a6ff' },
+  legendary: { name: 'Lendário', color: '#ffcf6a' },
+};
+function rarityName(it) { return (RARITIES[it?.rarity || 'common'] || RARITIES.common).name; }
+function rarityColor(it) { return (RARITIES[it?.rarity || 'common'] || RARITIES.common).color; }
 
 defItem('pocao_vida', { name: 'Poção de Vida', type: 'consumable', icon: '✚', color: '#ff6f7d', price: 16, stack: true, use: { hp: 80 }, desc: 'Restaura 80 de HP.' });
 defItem('pocao_mana', { name: 'Poção de Mana', type: 'consumable', icon: '◈', color: '#6ab8ff', price: 16, stack: true, use: { mp: 60 }, desc: 'Restaura 60 de MP.' });
@@ -91,19 +103,22 @@ const WEAPON_NAMES = {
   arma_cristal: { espadachim: 'Espada de Cristal', arcanista: 'Cajado de Cristal', arqueira: 'Arco de Cristal', cleriga: 'Cetro de Cristal' },
   arma_eclipse: { espadachim: 'Lâmina do Eclipse', arcanista: 'Cajado do Eclipse', arqueira: 'Arco do Eclipse', cleriga: 'Cetro do Eclipse' },
 };
-defItem('arma_aprendiz', { name: 'Arma de Aprendiz', type: 'weapon', slot: 'weapon', icon: '⚔', color: '#c9b18b', price: 0, stats: { atk: 4 }, desc: 'Sua primeira arma. Simples, mas confiável.' });
-defItem('arma_ferro', { name: 'Arma de Ferro Estelar', type: 'weapon', slot: 'weapon', icon: '⚔', color: '#b8c6d8', price: 120, reqLevel: 3, shop: true, stats: { atk: 11, hp: 8 }, desc: 'Forjada com ferro caído das estrelas.' });
-defItem('arma_cristal', { name: 'Arma de Cristal', type: 'weapon', slot: 'weapon', icon: '⚔', color: '#9fe8ff', price: 340, reqLevel: 8, shop: true, stats: { atk: 21, crit: .04 }, desc: 'O cristal canta quando encontra um inimigo.' });
-defItem('arma_eclipse', { name: 'Arma do Eclipse', type: 'weapon', slot: 'weapon', icon: '⚔', color: '#c3a6ff', price: 760, reqLevel: 13, shop: true, stats: { atk: 37, crit: .06, atkPct: .06, skillPct: .08 }, desc: 'Uma arma lendária forjada durante o último eclipse.' });
-defItem('armadura_viagem', { name: 'Roupas de Viagem', type: 'armor', slot: 'armor', icon: '⛨', color: '#9a8d75', price: 30, stats: { def: 3, hp: 12 }, desc: 'Proteção leve para quem segue estradas.' });
-defItem('armadura_ferro', { name: 'Armadura de Ferro', type: 'armor', slot: 'armor', icon: '⛨', color: '#9aa9b8', price: 180, reqLevel: 4, shop: true, stats: { def: 8, hp: 30 }, desc: 'Placas resistentes, quentes sob o sol.' });
-defItem('armadura_cristal', { name: 'Armadura de Cristal', type: 'armor', slot: 'armor', icon: '⛨', color: '#8fd9ff', price: 420, reqLevel: 9, shop: true, stats: { def: 15, hp: 62, mp: 22 }, desc: 'Cristais vivos absorvem parte da dor.' });
-defItem('anel_lunar', { name: 'Anel Lunar', type: 'ring', slot: 'ring', icon: '○', color: '#c3b6ff', price: 200, reqLevel: 5, shop: true, stats: { crit: .06, mp: 22 }, desc: 'Um anel frio que pulsa com a lua.' });
-defItem('anel_igneo', { name: 'Anel Ígneo', type: 'ring', slot: 'ring', icon: '○', color: '#ff9b6a', price: 240, reqLevel: 7, shop: true, stats: { atk: 6, def: 3 }, desc: 'A brasa nunca se apaga.' });
-defItem('anel_tempestade', { name: 'Anel da Tempestade', type: 'ring', slot: 'ring', icon: '○', color: '#9fd8ff', price: 500, reqLevel: 12, stats: { atk: 10, crit: .07, speed: .35 }, desc: 'Forjado com penas da tempestade e essência espectral. Pulsa como um trovão distante.' });
-defItem('reliquia_astral', { name: 'Relíquia Astral', type: 'ring', slot: 'ring', icon: '☼', color: '#ffe08a', price: 380, guild: 'astral', reqRep: 30, stats: { hp: 40, mp: 40, skillPct: .1, healPct: .1 }, desc: 'Exclusiva da Ordem Astral. +10% dano de habilidades e cura.' });
-defItem('martelo_ferro', { name: 'Martelo da Irmandade', type: 'weapon', slot: 'weapon', icon: '⚒', color: '#ffb36b', price: 380, guild: 'ferro', reqRep: 30, stats: { atk: 18, hp: 30, atkPct: .08 }, desc: 'Exclusivo da Irmandade do Ferro. Um símbolo de força.' });
-defItem('manto_veu', { name: 'Manto do Véu', type: 'armor', slot: 'armor', icon: '☾', color: '#c39bff', price: 380, guild: 'veu', reqRep: 30, stats: { def: 9, hp: 24, crit: .08, speed: .25 }, desc: 'Exclusivo do Clã do Véu. Tecido com sombras.' });
+defItem('arma_aprendiz', { name: 'Arma de Aprendiz', type: 'weapon', slot: 'weapon', icon: '⚔', color: '#c9b18b', price: 0, rarity: 'common', stats: { atk: 4 }, desc: 'Sua primeira arma. Simples, mas confiável.' });
+defItem('arma_ferro', { name: 'Arma de Ferro Estelar', type: 'weapon', slot: 'weapon', icon: '⚔', color: '#b8c6d8', price: 120, reqLevel: 3, shop: true, rarity: 'uncommon', stats: { atk: 11, hp: 8 }, desc: 'Forjada com ferro caído das estrelas.' });
+defItem('arma_cristal', { name: 'Arma de Cristal', type: 'weapon', slot: 'weapon', icon: '⚔', color: '#9fe8ff', price: 340, reqLevel: 8, shop: true, rarity: 'rare', stats: { atk: 21, crit: .04 }, desc: 'O cristal canta quando encontra um inimigo.' });
+defItem('arma_eclipse', { name: 'Arma do Eclipse', type: 'weapon', slot: 'weapon', icon: '⚔', color: '#c3a6ff', price: 760, reqLevel: 13, shop: true, rarity: 'legendary', stats: { atk: 37, crit: .06, atkPct: .06, skillPct: .08 }, desc: 'Uma arma lendária forjada durante o último eclipse.' });
+defItem('armadura_viagem', { name: 'Roupas de Viagem', type: 'armor', slot: 'armor', icon: '⛨', color: '#9a8d75', price: 30, rarity: 'common', stats: { def: 3, hp: 12 }, desc: 'Proteção leve para quem segue estradas.' });
+defItem('armadura_ferro', { name: 'Armadura de Ferro', type: 'armor', slot: 'armor', icon: '⛨', color: '#9aa9b8', price: 180, reqLevel: 4, shop: true, rarity: 'uncommon', stats: { def: 8, hp: 30 }, desc: 'Placas resistentes, quentes sob o sol.' });
+defItem('armadura_cristal', { name: 'Armadura de Cristal', type: 'armor', slot: 'armor', icon: '⛨', color: '#8fd9ff', price: 420, reqLevel: 9, shop: true, rarity: 'rare', stats: { def: 15, hp: 62, mp: 22 }, desc: 'Cristais vivos absorvem parte da dor.' });
+defItem('anel_lunar', { name: 'Anel Lunar', type: 'ring', slot: 'ring', icon: '○', color: '#c3b6ff', price: 200, reqLevel: 5, shop: true, rarity: 'rare', stats: { crit: .06, mp: 22 }, desc: 'Um anel frio que pulsa com a lua.' });
+defItem('anel_igneo', { name: 'Anel Ígneo', type: 'ring', slot: 'ring', icon: '○', color: '#ff9b6a', price: 240, reqLevel: 7, shop: true, rarity: 'rare', stats: { atk: 6, def: 3 }, desc: 'A brasa nunca se apaga.' });
+defItem('anel_tempestade', { name: 'Anel da Tempestade', type: 'ring', slot: 'ring', icon: '○', color: '#9fd8ff', price: 500, reqLevel: 12, rarity: 'epic', stats: { atk: 10, crit: .07, speed: .35 }, desc: 'Forjado com penas da tempestade e essência espectral. Pulsa como um trovão distante.' });
+defItem('lamina_goblin', { name: 'Lâmina do Chefe Goblin', type: 'weapon', slot: 'weapon', icon: '⚔', color: '#8fe0a8', price: 320, reqLevel: 6, rarity: 'rare', stats: { atk: 16, crit: .03, speed: .15 }, desc: 'Uma lâmina dentada tomada do chefe goblin. Rápida e cruel.' });
+defItem('coroa_goblin', { name: 'Coroa de Ossos Goblins', type: 'ring', slot: 'ring', icon: '♛', color: '#b8e08a', price: 280, reqLevel: 6, rarity: 'rare', stats: { hp: 34, def: 4, crit: .02 }, desc: 'O troféu do acampamento goblin. Ainda cheira a fumaça.' });
+defItem('amuleto_anciao', { name: 'Amuleto do Dragão Ancião', type: 'ring', slot: 'ring', icon: '⬟', color: '#ffcf6a', price: 900, reqLevel: 16, rarity: 'legendary', stats: { atk: 14, hp: 80, crit: .08, skillPct: .12 }, desc: 'Escamas fundidas no coração de um dragão que viu o primeiro eclipse.' });
+defItem('reliquia_astral', { name: 'Relíquia Astral', type: 'ring', slot: 'ring', icon: '☼', color: '#ffe08a', price: 380, guild: 'astral', reqRep: 30, rarity: 'epic', stats: { hp: 40, mp: 40, skillPct: .1, healPct: .1 }, desc: 'Exclusiva da Ordem Astral. +10% dano de habilidades e cura.' });
+defItem('martelo_ferro', { name: 'Martelo da Irmandade', type: 'weapon', slot: 'weapon', icon: '⚒', color: '#ffb36b', price: 380, guild: 'ferro', reqRep: 30, rarity: 'epic', stats: { atk: 18, hp: 30, atkPct: .08 }, desc: 'Exclusivo da Irmandade do Ferro. Um símbolo de força.' });
+defItem('manto_veu', { name: 'Manto do Véu', type: 'armor', slot: 'armor', icon: '☾', color: '#c39bff', price: 380, guild: 'veu', reqRep: 30, rarity: 'epic', stats: { def: 9, hp: 24, crit: .08, speed: .25 }, desc: 'Exclusivo do Clã do Véu. Tecido com sombras.' });
 
 const SHOP_GOODS = ['pocao_vida', 'pocao_maior', 'pocao_mana', 'elixir', 'arma_ferro', 'arma_cristal', 'arma_eclipse', 'armadura_viagem', 'armadura_ferro', 'armadura_cristal', 'anel_lunar', 'anel_igneo'];
 const GUILD_GOODS = { astral: 'reliquia_astral', ferro: 'martelo_ferro', veu: 'manto_veu' };
@@ -154,8 +169,10 @@ const POIS = {
   caldeira: { id: 'caldeira', name: 'Caldeira de Cinzas', icon: '✹', pos: [190, 292], r: 19, boss: 'dragao_cinza', level: 16, desc: 'O chão racha e exala fumaça. Um dragão antigo guarda o coração do vulcão.' },
   covil: { id: 'covil', name: 'Covil da Tecelã', icon: '✺', pos: [-262, -166], r: 18, boss: 'rainha_aranha', level: 10, desc: 'Fios prateados cobrem as árvores retorcidas. Aracne tece armadilhas para os incautos.' },
   penhasco: { id: 'penhasco', name: 'Ninho da Tempestade', icon: '≋', pos: [126, -198], r: 18, boss: 'wyvern', level: 13, desc: 'Ventos uivam entre pináculos de gelo. Zephyros, a tempestade alada, guarda seu ninho.' },
+  acampamento: { id: 'acampamento', name: 'Acampamento Goblin', icon: '⚑', pos: [-66, 26], r: 16, boss: 'goblin_chefe', level: 6, desc: 'Fogueiras, totens e gritos. O Chefe Goblin comanda a horda que desce sobre o vale.' },
+  ninho_anciao: { id: 'ninho_anciao', name: 'Ninho do Dragão Ancião', icon: '⬟', pos: [298, 302], r: 20, boss: 'dragao_anciao', level: 18, desc: 'Ossos de gigantes cobrem a cratera. Um dragão que viu o primeiro eclipse ainda respira aqui.' },
 };
-const POI_COLORS = { dragao_cinza: '#ff8a4f', guardiao_cristal: '#8fe9ff', rainha_aranha: '#b08cff', wyvern: '#9fd8ff', lobo_alfa: '#c3b6ff', rei_espectro: '#c3b6ff' };
+const POI_COLORS = { dragao_cinza: '#ff8a4f', guardiao_cristal: '#8fe9ff', rainha_aranha: '#b08cff', wyvern: '#9fd8ff', lobo_alfa: '#c3b6ff', rei_espectro: '#c3b6ff', goblin_chefe: '#8fe0a8', dragao_anciao: '#ffcf6a' };
 function poiColor(p) { return POI_COLORS[p.boss] || '#c3b6ff'; }
 const POI_IDS = Object.keys(POIS);
 
@@ -178,11 +195,13 @@ const MONSTERS = {
 };
 const BOSSES = {
   lobo_alfa: { key: 'lobo_alfa', name: 'Fenrir, o Alfa da Névoa', model: 'wolf', boss: true, hp: 520, dmg: 18, speed: 5, range: 2.6, aggro: 26, atkCd: 1.4, xp: 280, gold: [90, 120], scale: 1.9, loot: [['wolf_pelt', 1, 2, 3], ['poeira_estelar', .5, 1, 1]], patterns: ['charge', 'howl'], color: '#4f5f78', level: 7 },
-  rei_espectro: { key: 'rei_espectro', name: 'Mordred, o Rei Espectro', model: 'skeleton', boss: true, hp: 760, dmg: 22, speed: 3.6, range: 12, aggro: 28, atkCd: 1.8, xp: 520, gold: [140, 190], scale: 1.9, loot: [['osso_antigo', 1, 2, 3], ['poeira_estelar', .7, 1, 2]], undead: true, floats: true, keepDist: 9, projectile: 'wraith', patterns: ['fan', 'teleport', 'summon'], summonType: 'skeleton', color: '#d8d2c2', level: 10 },
+  rei_espectro: { key: 'rei_espectro', name: 'Mordred, o Rei Esqueleto', model: 'skeleton', boss: true, hp: 760, dmg: 22, speed: 3.6, range: 12, aggro: 28, atkCd: 1.8, xp: 520, gold: [140, 190], scale: 1.9, loot: [['osso_antigo', 1, 2, 3], ['poeira_estelar', .7, 1, 2]], undead: true, floats: true, keepDist: 9, projectile: 'wraith', patterns: ['fan', 'teleport', 'summon'], summonType: 'skeleton', color: '#d8d2c2', level: 10 },
   guardiao_cristal: { key: 'guardiao_cristal', name: 'Aurelion, Guardião de Cristal', model: 'golem', boss: true, hp: 980, dmg: 26, speed: 2.8, range: 3.2, aggro: 28, atkCd: 1.9, xp: 760, gold: [200, 260], scale: 2.2, loot: [['cristal_gelido', 1, 2, 3], ['nucleo_de_pedra', 1, 1, 2]], heavy: true, patterns: ['slam', 'breath', 'summon'], summonType: 'ice_wisp', color: '#9fe8ff', level: 12 },
   dragao_cinza: { key: 'dragao_cinza', name: 'Vermithor, o Dragão de Cinzas', model: 'dragon', boss: true, hp: 1450, dmg: 32, speed: 4, range: 3.4, aggro: 30, atkCd: 1.8, xp: 1300, gold: [320, 420], scale: 2.3, loot: [['escama_dragao', 1, 2, 3], ['brasa_cultista', 1, 2, 2]], heavy: true, patterns: ['slam', 'breath', 'charge'], element: 'fire', color: '#b4472f', level: 16 },
   rainha_aranha: { key: 'rainha_aranha', name: 'Aracne, a Tecelã Sombria', model: 'spider_queen', boss: true, hp: 900, dmg: 23, speed: 4.4, range: 3.2, aggro: 28, atkCd: 1.5, xp: 660, gold: [170, 230], scale: 1.9, loot: [['seda_sombria', 1, 2, 3], ['essencia_espectral', .7, 1, 2], ['chave_tesouro', .35, 1, 1]], poison: true, patterns: ['web', 'summon', 'teleport'], summonType: 'spider', color: '#8a64c8', level: 10 },
   wyvern: { key: 'wyvern', name: 'Zephyros, a Tempestade Alada', model: 'wyvern', boss: true, hp: 1050, dmg: 25, speed: 5, range: 11, aggro: 30, atkCd: 1.7, xp: 820, gold: [210, 280], scale: 1.85, loot: [['pena_tempestade', 1, 2, 3], ['cristal_gelido', .8, 1, 3], ['chave_tesouro', .35, 1, 1]], floats: true, floatHeight: 2.8, keepDist: 8, projectile: 'ice', element: 'ice', patterns: ['fan', 'cyclone', 'charge'], color: '#9fd8ff', level: 13 },
+  goblin_chefe: { key: 'goblin_chefe', name: 'Grubnak, o Chefe Goblin', model: 'goblin', boss: true, hp: 640, dmg: 20, speed: 4.4, range: 2.6, aggro: 28, atkCd: 1.3, xp: 380, gold: [120, 160], scale: 1.65, loot: [['presa_goblin', 1, 2, 3], ['couro_bruto', .8, 1, 2], ['lamina_goblin', .35, 1, 1], ['coroa_goblin', .3, 1, 1]], patterns: ['charge', 'summon', 'slam'], summonType: 'goblin', color: '#7bab58', level: 6 },
+  dragao_anciao: { key: 'dragao_anciao', name: 'Eldrakor, o Dragão Ancião', model: 'dragon', boss: true, hp: 1900, dmg: 38, speed: 4.3, range: 3.6, aggro: 32, atkCd: 1.7, xp: 1900, gold: [440, 600], scale: 2.6, loot: [['escama_dragao', 1, 3, 4], ['brasa_cultista', 1, 2, 3], ['amuleto_anciao', .28, 1, 1]], heavy: true, patterns: ['slam', 'breath', 'charge', 'summon'], summonType: 'dragon_whelp', element: 'fire', color: '#ffcf6a', level: 18 },
 };
 function getMobDef(key) { return MONSTERS[key] || BOSSES[key]; }
 
@@ -204,8 +223,8 @@ const QUEST_POOLS = {
 const QUEST_TYPES = { kill: 'Caçada', collect: 'Coleta', boss: 'Chefe', visit: 'Exploração' };
 // ---------- MERCADORES VIAJANTES, BAÚS E CLIMA ----------
 const TRAVELER_DATA = [
-  { id: 'tobias', name: 'Tobias, o Mascate', title: 'Mercador Viajante', color: '#ffd27a', route: ['lumen', 'sussurro', 'cristal', 'cinzas'], startIdx: 0, angleShift: 0, flavor: '“Estradas mudam, o lucro permanece. Tenho relíquias que nem as vilas sonham em ver.”' },
-  { id: 'yara', name: 'Yara, a Boticária', title: 'Boticária Viajante', color: '#8fe0a8', route: ['cinzas', 'cristal', 'lumen', 'sussurro'], startIdx: 2, angleShift: 1.15, flavor: '“Ervas raras, cristais e elixires. Viajo atrás do que a aurora deixa para trás.”' },
+  { id: 'tobias', name: 'Tobias, o Mascate', title: 'Mercador Viajante', color: '#ffd27a', route: ['lumen', 'sylva', 'glacier', 'ember'], startIdx: 0, angleShift: 0, flavor: '“Estradas mudam, o lucro permanece. Tenho relíquias que nem as vilas sonham em ver.”' },
+  { id: 'yara', name: 'Yara, a Boticária', title: 'Boticária Viajante', color: '#8fe0a8', route: ['ember', 'glacier', 'lumen', 'sylva'], startIdx: 2, angleShift: 1.15, flavor: '“Ervas raras, cristais e elixires. Viajo atrás do que a aurora deixa para trás.”' },
 ];
 const TRAVELER_BASE_GOODS = ['chave_tesouro', 'pocao_maior', 'elixir', 'pena_tempestade', 'essencia_espectral'];
 const TRAVELER_ROTATING = ['arma_cristal', 'armadura_cristal', 'anel_lunar', 'anel_igneo', 'pocao_vida', 'pocao_mana', 'armadura_ferro', 'arma_ferro'];

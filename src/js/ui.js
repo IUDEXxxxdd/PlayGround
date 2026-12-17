@@ -49,7 +49,8 @@ const UI = {
             <span class="chip gold" id="gold-chip">0 ◈</span>
             <button class="icon-btn" data-menu="char" title="Personagem (C)">C</button>
             <button class="icon-btn" data-menu="inv" title="Inventário (I)">I</button>
-            <button class="icon-btn" data-menu="quests" title="Missões (J)">J</button>
+            <button class="icon-btn" data-menu="diary" title="Diário (J)">J</button>
+            <button class="icon-btn" data-menu="quests" title="Missões (K)">K</button>
             <button class="icon-btn" data-menu="map" title="Mapa (M)">M</button>
           </div>
           <div class="tr-row">
@@ -116,7 +117,10 @@ const UI = {
       if (gameState.settings.audio) SFX.play('ui');
     });
     this.root.querySelectorAll('[data-menu]').forEach(b => {
-      b.addEventListener('click', () => this.openMenu(b.dataset.menu));
+      b.addEventListener('click', () => {
+        if (b.dataset.menu === 'diary') this.openDiary();
+        else this.openMenu(b.dataset.menu);
+      });
     });
     addEventListener('resize', () => { if (this.modalKind === 'menu' && this.modalTab === 'map') this.drawBigMap(); });
   },
@@ -416,7 +420,7 @@ const UI = {
     const it = WORLD.nearestInteractable(p.pos);
     const prompt = document.getElementById('prompt');
     if (!it) { prompt.classList.add('hidden'); return; }
-    const action = it.type === 'shrine' ? 'Descansar' : it.type === 'questboard' ? 'Ver contratos' : it.type === 'merchant' ? 'Negociar' : it.type === 'blacksmith' ? 'Forjar' : it.type === 'stable' ? 'Montarias' : it.type === 'guild' ? 'Guilda' : it.type === 'healer' ? 'Falar' : 'Falar';
+    const action = it.type === 'shrine' ? 'Descansar' : it.type === 'questboard' ? 'Ver contratos' : it.type === 'merchant' ? 'Negociar' : it.type === 'blacksmith' ? 'Forjar' : it.type === 'stable' ? 'Montarias' : it.type === 'guild' ? 'Guilda' : it.type === 'healer' ? 'Falar' : it.type === 'chest' ? 'Abrir baú' : it.type === 'traveler' ? 'Negociar' : 'Falar';
     prompt.innerHTML = `<kbd>E</kbd><span>${action} · <b>${esc(it.name)}</b></span>`;
     prompt.classList.remove('hidden');
   },

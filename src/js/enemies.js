@@ -424,12 +424,12 @@ const Enemies = {
     const pl = gameState.player;
     if (!pl) return;
     for (const poi of Object.values(POIS)) {
+      if (dist2D(pl.pos.x, pl.pos.z, poi.pos[0], poi.pos[1]) >= 40) continue;
+      if (typeof LIVING !== 'undefined') LIVING.onVisit(poi.id);
       if (pl.discovered[poi.id]) continue;
-      if (dist2D(pl.pos.x, pl.pos.z, poi.pos[0], poi.pos[1]) < 40) {
-        pl.discovered[poi.id] = true;
-        UI.toast(`Descoberto: <b>${poi.name}</b> — ${poi.desc}`, 'quest');
-        SFX.play('quest');
-      }
+      pl.discovered[poi.id] = true;
+      UI.toast(`Descoberto: <b>${poi.name}</b> — ${poi.desc}`, 'quest');
+      SFX.play('quest');
     }
   },
   populateStart() {
