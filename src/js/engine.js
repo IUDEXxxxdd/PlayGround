@@ -98,18 +98,50 @@ const ENGINE = {
     sunCore.position.copy(sun.position);
     this.scene.add(sunCore);
 
-    // eclipse distante — marca do jogo
-    const eclipse = glowSprite('#ffcf6a', 300, .9);
-    eclipse.position.set(-380, 380, 420);
-    this.scene.add(eclipse);
-    const dark = new THREE.Mesh(new THREE.CircleGeometry(42, 40), new THREE.MeshBasicMaterial({ color: 0x0a0b14, transparent: true, opacity: .96 }));
-    dark.position.set(-380, 380, 418);
-    dark.lookAt(this.camera.position);
-    this.scene.add(dark);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(45, 2.4, 8, 48), glowMat('#ffd58a', .95));
-    ring.position.copy(dark.position);
-    this.scene.add(ring);
-    this.eclipse = { dark, ring };
+    // eclipse carmesim — marca do jogo (segue o jogador como corpo celeste distante)
+    const moon = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeEclipseTexture(), transparent: true, depthWrite: false, fog: false }));
+    moon.scale.set(178, 178, 1); moon.renderOrder = 1;
+    const eclipseGlow = glowSprite('#ff4a44', 420, .55);
+    eclipseGlow.material.fog = false; eclipseGlow.renderOrder = 0;
+    moon.position.set(200, 152, 560); eclipseGlow.position.copy(moon.position);
+    this.scene.add(eclipseGlow, moon);
+    this.eclipse = { moon, glow: eclipseGlow };
+
+    // ilhas flutuantes distantes (céu de Aurélia)
+    this.skyIsles = [];
+    const isleRock = flatMat('#252c52', { fog: false }), isleRock2 = flatMat('#181e3c', { fog: false });
+    const isleGrass = flatMat('#2f7a78', { fog: false }), isleRoof = flatMat('#5c2742', { fog: false });
+    const isleWall = flatMat('#3b4a78', { fog: false });
+    const isleWin = new THREE.MeshBasicMaterial({ color: 0x9ff4ff, fog: false });
+    const isleCrystal = new THREE.MeshBasicMaterial({ color: 0x7fe8ff, fog: false });
+    const isleDefs = [
+      { x: -195, z: 430, y: 108, s: 1.2, tower: true },
+      { x: 295, z: 410, y: 86, s: .82, tower: false },
+      { x: -430, z: 70, y: 132, s: 1.0, tower: false },
+      { x: 430, z: 40, y: 120, s: 1.12, tower: true },
+      { x: 60, z: -450, y: 122, s: 1.0, tower: false },
+      { x: -430, z: -280, y: 92, s: .78, tower: true },
+    ];
+    for (const d of isleDefs) {
+      const g = new THREE.Group();
+      const rock = new THREE.Mesh(new THREE.ConeGeometry(9, 17, 6), isleRock); rock.rotation.x = Math.PI; rock.position.y = -5.4; g.add(rock);
+      const top = new THREE.Mesh(new THREE.CylinderGeometry(9.7, 7.4, 3, 7), isleRock2); g.add(top);
+      const grass = new THREE.Mesh(new THREE.CylinderGeometry(9.4, 8.8, 1.4, 7), isleGrass); grass.position.y = 2.1; g.add(grass);
+      if (d.tower) {
+        const tw = new THREE.Mesh(new THREE.BoxGeometry(3.4, 8, 3.4), isleWall); tw.position.y = 6.6; g.add(tw);
+        const rf = new THREE.Mesh(new THREE.ConeGeometry(2.9, 5.4, 4), isleRoof); rf.position.y = 13.3; rf.rotation.y = Math.PI / 4; g.add(rf);
+        const win = new THREE.Mesh(new THREE.BoxGeometry(.9, 1.5, .12), isleWin); win.position.set(0, 7.6, 1.74); g.add(win);
+        const cl = new THREE.Mesh(new THREE.ConeGeometry(2.1, 4.6, 4), isleWall); cl.position.set(-5.6, 4.4, 1.5); g.add(cl);
+      } else {
+        for (let i = 0; i < 3; i++) {
+          const cr = new THREE.Mesh(new THREE.ConeGeometry(1 + i * .25, 4.2 + i * 1.6, 4), isleCrystal);
+          cr.position.set(-3.2 + i * 3.2, 4.9 + i * .9, (i - 1) * 1.9); cr.rotation.z = (i - 1) * .24; g.add(cr);
+        }
+      }
+      g.scale.setScalar(d.s);
+      g.userData = { ox: d.x, oz: d.z, y: d.y, ph: Math.random() * TAU };
+      this.skyIsles.push(g); this.scene.add(g);
+    }
 
     // estrelas
     const pos = [];
@@ -238,10 +270,20 @@ const ENGINE = {
       c.position.x += c.userData.spd * dt;
       if (c.position.x > 650) c.position.x = -650;
     }
+    const pl = gameState.player;
+    const px = pl ? pl.pos.x : 0, pz = pl ? pl.pos.z : 0;
     if (this.eclipse) {
-      this.eclipse.ring.rotation.z += dt * .12;
-      this.eclipse.dark.lookAt(this.camera.position);
-      this.eclipse.ring.lookAt(this.camera.position);
+      const t = gameState.time;
+      const ex = px + 200, ey = 152 + Math.sin(t * .25) * 4, ez = pz + 560;
+      this.eclipse.moon.position.set(ex, ey, ez);
+      this.eclipse.glow.position.set(ex, ey, ez);
+      const sc = 184 + Math.sin(t * .9) * 7;
+      this.eclipse.moon.scale.set(sc, sc, 1);
+      this.eclipse.glow.scale.setScalar(430 + Math.sin(t * .7) * 28);
+    }
+    if (this.skyIsles) for (const g of this.skyIsles) {
+      const u = g.userData;
+      g.position.set(px + u.ox, u.y + Math.sin(gameState.time * .35 + u.ph) * 3.5, pz + u.oz);
     }
     if (this.sun) this.sun.position.set(gameState.player ? gameState.player.pos.x + 90 : 90, 150, gameState.player ? gameState.player.pos.z + 55 : 55);
   },
