@@ -147,6 +147,12 @@ canvas{display:block}
 #tutorial-box .tut-step.cur i{border-color:var(--gold);color:var(--gold)}
 #prompt{position:absolute;left:50%;bottom:132px;transform:translateX(-50%);background:rgba(11,14,23,.9);border:1px solid rgba(255,255,255,.25);padding:7px 14px;border-radius:99px;font-size:12.5px;letter-spacing:.02em;display:flex;align-items:center;gap:8px;text-shadow:none;box-shadow:var(--shadow);white-space:nowrap}
 #prompt kbd{background:var(--gold);color:#241607;font-family:inherit;font-weight:900;font-size:11px;padding:2px 7px;border-radius:5px}
+#flight-hud{position:absolute;left:50%;bottom:88px;transform:translateX(-50%);background:rgba(8,14,30,.84);border:1px solid rgba(127,232,255,.5);border-radius:99px;padding:5px 14px;font-size:11.5px;letter-spacing:.03em;color:#d9f6ff;text-shadow:none;box-shadow:0 6px 18px rgba(0,0,0,.4);white-space:nowrap}
+#flight-hud b{color:#8fefff}
+body.touch #flight-hud{bottom:280px;font-size:10px;padding:4px 10px}
+.mbtn.fly-up{left:-42px;bottom:268px;width:58px;height:58px;background:rgba(14,38,54,.9);border-color:rgba(127,232,255,.6)}
+.mbtn.fly-down{left:24px;bottom:268px;width:58px;height:58px;background:rgba(14,38,54,.9);border-color:rgba(127,232,255,.6)}
+.mbtn.fly-fire{left:94px;bottom:268px;width:64px;height:64px;background:radial-gradient(circle at 35% 30%,#ffb35c,#d6492f 65%,#6d1a1a);border-color:#ffd9a0}
 #charge-wrap{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);width:130px;text-align:center}
 #charge-wrap span{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:#ffe1a8}
 #charge-wrap .bar{height:7px;margin-top:3px}#charge-wrap .bar>i{background:linear-gradient(90deg,#ffd27a,#ff6e4a)}

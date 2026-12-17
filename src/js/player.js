@@ -23,6 +23,7 @@ class Player {
     this.critBuff = 0;
     this.moving = false; this.running = false; this.speedNow = 0;
     this.mounted = false; this.activeMount = null; this.mountModel = null;
+    this.mountAltitude = 0; this.flying = false; this.flyPitch = 0; this.breathCd = 0;
     this.dead = false;
     this.quests = []; this.guild = null;
     this.rep = { astral: 0, ferro: 0, veu: 0 };
@@ -144,6 +145,7 @@ class Player {
       return;
     }
     this.attackCd = Math.max(0, this.attackCd - dt);
+    this.breathCd = Math.max(0, this.breathCd - dt);
     this.dodgeCd = Math.max(0, this.dodgeCd - dt);
     this.invuln = Math.max(0, this.invuln - dt);
     this.counterTimer = Math.max(0, this.counterTimer - dt);
@@ -189,7 +191,9 @@ class Player {
     const hasInput = dir.lengthSq() > .001;
     if (hasInput) dir.normalize();
     this.running = ax.run && hasInput && !this.mounted;
-    let speed = this.speed * (this.mounted ? (MOUNTS[this.activeMount]?.speed || 1.5) : 1) * (this.running ? 1.38 : 1);
+    const mountDef = this.mounted ? MOUNTS[this.activeMount] : null;
+    const flyingMount = !!(mountDef && mountDef.flying);
+    let speed = this.speed * (this.mounted ? (mountDef?.speed || 1.5) : 1) * (this.running ? 1.38 : 1);
     if (this.channel) speed *= .65;
     if (this.slowT > 0) speed *= .55;
     if (this.dodgeT > 0) {
@@ -205,8 +209,23 @@ class Player {
     }
     this.speedNow = hasInput || this.dodgeT > 0 ? speed : 0;
     this.moving = hasInput || this.dodgeT > 0;
-    WORLD.collide(this.pos, .55);
-    this.pos.y = terrainHeight(this.pos.x, this.pos.z);
+    if (flyingMount) {
+      const up = !!(Input.keys.Space || Input.flyUp);
+      const down = !!(Input.keys.KeyC || Input.keys.ShiftLeft || Input.keys.ShiftRight || Input.keys.ControlLeft || Input.flyDown);
+      if (up && !down) this.mountAltitude = Math.min(mountDef.maxAltitude || 16, this.mountAltitude + 9 * dt);
+      else if (down && !up) this.mountAltitude = Math.max(0, this.mountAltitude - 11 * dt);
+      if (this.mountAltitude <= .02) { this.mountAltitude = 0; this.flying = false; } else this.flying = true;
+      if (this.mountAltitude < 1.4) WORLD.collide(this.pos, .55);
+      else { const rr = Math.hypot(this.pos.x, this.pos.z); if (rr > 458) { this.pos.x *= 458 / rr; this.pos.z *= 458 / rr; } }
+      this.pos.y = terrainHeight(this.pos.x, this.pos.z) + this.mountAltitude;
+      const targetPitch = up && !down ? -.16 : down && !up ? .14 : 0;
+      this.flyPitch = lerp(this.flyPitch, targetPitch, 1 - Math.exp(-dt * 6));
+    } else {
+      this.mountAltitude = 0; this.flying = false;
+      this.flyPitch = lerp(this.flyPitch, 0, 1 - Math.exp(-dt * 8));
+      WORLD.collide(this.pos, .55);
+      this.pos.y = terrainHeight(this.pos.x, this.pos.z);
+    }
     // poeira
     if (this.moving && !this.mounted && Math.random() < dt * 8) {
       FX.burst(new THREE.Vector3(this.pos.x, this.pos.y + .12, this.pos.z), this.running ? '#e8dcc1' : '#d9c9a8', 2, 1.4, .1, .45, -2);
@@ -226,8 +245,10 @@ class Player {
         this.mountModel = makeMountModel(this.activeMount || 'corcel');
         ENGINE.scene.add(this.mountModel);
       }
-      this.mountModel.position.copy(this.pos);
+      const bob = this.flying ? Math.sin(gameState.time * 3.2) * .14 : 0;
+      this.mountModel.position.set(this.pos.x, this.pos.y + bob, this.pos.z);
       this.mountModel.rotation.y = this.yaw;
+      this.mountModel.rotation.x = this.flyPitch;
       animateModel(this.mountModel, gameState.time, this.moving ? 6 : 0, 0);
     } else if (this.mountModel) {
       disposeModel(this.mountModel); this.mountModel = null;
@@ -340,7 +361,10 @@ class Player {
 
   dodge() {
     if (this.dead || this.dodgeCd > 0 || gameState.paused) return;
-    if (this.mounted) this.toggleMount();
+    if (this.mounted) {
+      if (this.isFlyingMount()) return; // no dragão, Espaço é usado para subir/descer
+      this.toggleMount();
+    }
     const ax = Input.axis();
     const camYaw = ENGINE.yaw;
     let dir = new THREE.Vector3(-Math.sin(camYaw), 0, -Math.cos(camYaw)).multiplyScalar(ax.y).add(new THREE.Vector3(Math.cos(camYaw), 0, -Math.sin(camYaw)).multiplyScalar(ax.x));
@@ -669,14 +693,51 @@ class Player {
     UI.refreshHUD();
   }
 
+  isFlyingMount() { return !!(this.mounted && this.activeMount && MOUNTS[this.activeMount]?.flying); }
+
+  dragonBreath() {
+    if (this.dead || !this.isFlyingMount() || gameState.paused) return false;
+    if (this.breathCd > 0) return false;
+    this.breathCd = 1.1;
+    this.castAnim = .4;
+    const f = this.forward();
+    const target = this.aimTarget(18, 100);
+    const base = target
+      ? new THREE.Vector3(target.pos.x - this.pos.x, (target.pos.y + 1) - (this.pos.y + 1.8), target.pos.z - this.pos.z)
+      : new THREE.Vector3(f.x, -.16, f.z);
+    base.normalize();
+    const origin = this.pos.clone().add(new THREE.Vector3(0, 1.75, 0)).addScaledVector(f, 1.5);
+    const dmgBase = this.calcDamage(1.6, true);
+    for (let i = -1; i <= 1; i++) {
+      const dir = base.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), i * .2);
+      dir.y -= .04 + Math.abs(i) * .03; dir.normalize();
+      Projectiles.spawn({
+        from: origin.clone(), dir, speed: 26, color: i === 0 ? '#ffb347' : '#ff7a45',
+        dmg: Math.round(dmgBase.dmg * (i === 0 ? 1 : .7)), crit: dmgBase.crit,
+        owner: 'player', element: 'fire', radius: .8, life: 1.35, explode: 3.0, size: .42, skill: true, knock: 2
+      });
+    }
+    FX.burst(origin, '#ffb347', 20, 8, .17, .55);
+    FX.ring(this.pos.clone().add(new THREE.Vector3(0, -.25, 0)), '#ff8a45', 2.2, .35);
+    ENGINE.shake(.14);
+    SFX.play('fire');
+    return true;
+  }
+
   toggleMount() {
     if (this.dead) return;
     if (!this.mounts.length) { UI.toast('Visite o estabulário de uma vila para comprar uma montaria.', 'bad'); return; }
     if (!this.activeMount) this.activeMount = this.mounts[0];
     this.mounted = !this.mounted;
+    this.mountAltitude = 0; this.flying = false; this.flyPitch = 0;
+    Input.flyUp = false; Input.flyDown = false;
+    this.pos.y = terrainHeight(this.pos.x, this.pos.z);
     if (this.mounted) {
       this.channel = null;
-      UI.toast(`${MOUNTS[this.activeMount].name} montado. Pressione H para desmontar.`, 'good');
+      const md = MOUNTS[this.activeMount];
+      UI.toast(md?.flying
+        ? `${md.name} montado. Segure <b>Espaço</b> para subir, <b>C</b>/<b>Shift</b> para descer e <b>Q</b> para cuspir fogo. <b>H</b> desmonta.`
+        : `${md?.name || 'Montaria'} montado. Pressione H para desmontar.`, 'good');
       SFX.play('mount');
       FX.burst(this.pos, '#e8dcc1', 10, 3, .12, .6, -2);
     } else {

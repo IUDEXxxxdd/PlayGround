@@ -144,7 +144,7 @@ const MOUNTS = {
   corcel: { id: 'corcel', name: 'Corcel da Aurora', model: 'horse', kind: 'horse', flying: false, price: 90, speed: 1.55, desc: 'Um cavalo leal criado nos campos de Aurélia. Rápido e resistente.', color: '#e7d4b0' },
   cavalo: { id: 'cavalo', name: 'Cavalo de Guerra', model: 'horse_war', kind: 'horse', flying: false, price: 180, speed: 1.7, desc: 'Um cavalo de guerra treinado em Brasa, com manta reforçada e passada firme.', color: '#a87a52' },
   lobo: { id: 'lobo', name: 'Lobo do Crepúsculo', model: 'wolf_mount', kind: 'beast', flying: false, price: 260, speed: 1.8, desc: 'Um lobo gigante da floresta que aceitou sua liderança.', color: '#6e7c95' },
-  dragao: { id: 'dragao', name: 'Dragão de Cristal Voador', model: 'drake', kind: 'dragon', flying: true, maxAltitude: 16, price: 560, speed: 1.95, desc: 'Um jovem dragão de cristal que corta os céus. Segure Espaço para subir e C para descer.', color: '#9fe8ff' },
+  dragao: { id: 'dragao', name: 'Dragão de Cristal Voador', model: 'drake', kind: 'dragon', flying: true, maxAltitude: 16, price: 560, speed: 1.95, desc: 'Um jovem dragão de cristal que corta os céus. Segure Espaço para subir, C ou Shift para descer e Q para cuspir fogo.', color: '#9fe8ff' },
 };
 const MOUNT_LIST = Object.keys(MOUNTS);
 
@@ -266,7 +266,7 @@ const HELP_HTML = `<div class="help-list">
 <p><b>Objetivo:</b> explore o continente, cace monstros, cumpra contratos e missões diárias, suba de nível, entre em uma guilda e derrote os chefes das regiões para descobrir a verdade do Eclipse.</p>
 <p><b>Desktop:</b> <kbd>W A S D</kbd> mover · <kbd>Shift</kbd> correr · <kbd>Espaço</kbd> esquivar · <kbd>Clique</kbd> atacar · <kbd>1</kbd>–<kbd>3</kbd> habilidades · <kbd>4</kbd> Despertar · <kbd>E</kbd> interagir · <kbd>H</kbd> montaria · <kbd>Q</kbd> poção · <kbd>J</kbd> diário · <kbd>K</kbd> missões · <kbd>Tab</kbd> menu · <kbd>M</kbd> mapa.</p>
 <p><b>Celular:</b> analógico à esquerda, arraste à direita para olhar, botões de ataque, esquiva, habilidades, interagir, montaria e poção. Ao voar, use os botões <b>↑</b>/<b>↓</b>.</p>
-<p><b>Montarias:</b> compre cavalos, lobos ou o dragão voador no estabulário e aperte <kbd>H</kbd> para montar. No dragão, segure <kbd>Espaço</kbd> para subir e <kbd>C</kbd> para descer. Atacar desmonta automaticamente.</p>
+<p><b>Montarias:</b> compre cavalos, lobos ou o dragão voador no estabulário e aperte <kbd>H</kbd> para montar. No dragão, segure <kbd>Espaço</kbd> para subir, <kbd>C</kbd> ou <kbd>Shift</kbd> para descer e <kbd>Q</kbd> para cuspir fogo. Atacar desmonta automaticamente.</p>
 <p><b>Diário (J):</b> três tarefas diárias variadas com recompensas próprias e um bônus por concluir todas. O diário também mostra clima, ciclo do dia, mercadores viajantes e baús.</p>
 <p><b>Mercadores e baús:</b> mercadores viajantes percorrem as estradas entre as vilas com estoque rotativo. Baús espalhados pelo mapa rendem ouro e itens e renascem a cada dia; baús trancados pedem uma Chave de Tesouro.</p>
 <p><b>Guildas e talentos:</b> entre em uma guilda para ganhar bônus e equipamentos exclusivos. Cada nível concede pontos de habilidade e talento no painel de Personagem.</p>
