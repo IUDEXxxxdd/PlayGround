@@ -43,6 +43,26 @@ function makeGlowTexture(color = '#ffd27a') {
   g.fillStyle = grd; g.fillRect(0, 0, 128, 128);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
+// Lua de eclipse carmesim 256px (céu e pôster do título)
+function makeEclipseTexture() {
+  const c = makeCanvas(256, 256), g = c.getContext('2d');
+  g.clearRect(0, 0, 256, 256);
+  const halo = g.createRadialGradient(128, 128, 40, 128, 128, 126);
+  halo.addColorStop(0, 'rgba(255,120,90,.62)'); halo.addColorStop(.42, 'rgba(255,74,70,.3)'); halo.addColorStop(.76, 'rgba(190,30,60,.1)'); halo.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = halo; g.beginPath(); g.arc(128, 128, 126, 0, TAU); g.fill();
+  // raios curtos da coroa
+  g.strokeStyle = 'rgba(255,170,120,.35)'; g.lineWidth = 1.6;
+  for (let i = 0; i < 18; i++) { const a = i / 18 * TAU; g.beginPath(); g.moveTo(128 + Math.cos(a) * 74, 128 + Math.sin(a) * 74); g.lineTo(128 + Math.cos(a) * (88 + (i % 3) * 9), 128 + Math.sin(a) * (88 + (i % 3) * 9)); g.stroke(); }
+  // disco lunar
+  const moon = g.createRadialGradient(112, 108, 8, 128, 128, 72);
+  moon.addColorStop(0, '#fff3d8'); moon.addColorStop(.18, '#ffc08c'); moon.addColorStop(.46, '#ff6f58'); moon.addColorStop(.76, '#d02e42'); moon.addColorStop(1, '#7c1228');
+  g.fillStyle = moon; g.beginPath(); g.arc(128, 128, 70, 0, TAU); g.fill();
+  // crateras suaves
+  g.fillStyle = 'rgba(110,16,38,.32)';
+  for (const [x, y, r] of [[102, 112, 13], [142, 100, 8], [151, 140, 15], [110, 149, 9], [130, 128, 6]]) { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
+  g.strokeStyle = 'rgba(255,224,190,.65)'; g.lineWidth = 2.2; g.beginPath(); g.arc(128, 128, 70, 0, TAU); g.stroke();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
 function makeMagicCircleTexture(color = '#ffcf6a', runes = true) {
   const c = makeCanvas(256, 256), g = c.getContext('2d'); g.clearRect(0, 0, 256, 256);
   g.strokeStyle = color; g.fillStyle = color; g.shadowColor = color; g.shadowBlur = 14;

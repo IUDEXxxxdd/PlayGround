@@ -71,6 +71,17 @@ function buildHumanoid(o = {}) {
   if (o.robe) {
     const skirt = coneM(.46, .8, cloth, 0, -.55, 0, 10); torso.add(skirt);
     const trim = mesh(new THREE.TorusGeometry(.4, .025, 4, 18), toonMat(accent), 0, -.9, 0); trim.rotation.x = Math.PI / 2; torso.add(trim);
+    const waistBand = mesh(new THREE.TorusGeometry(.245, .028, 4, 16), toonMat(accent), 0, -.09, 0);
+    waistBand.rotation.x = Math.PI / 2; waistBand.scale.z = .82; torso.add(waistBand);
+    if (o.trim) {
+      const panel = new THREE.Group(); panel.position.set(0, -.55, .2); panel.rotation.x = -.42; torso.add(panel);
+      panel.add(boxM(.17, .7, .035, cloth2, 0, 0, 0));
+      panel.add(boxM(.024, .72, .045, accent, -.092, 0, .006), boxM(.024, .72, .045, accent, .092, 0, .006));
+    }
+    if (o.jewel) {
+      const brooch = sphM(.055, o.jewel, 0, .19, .235); brooch.material = new THREE.MeshBasicMaterial({ color: o.jewel }); torso.add(brooch);
+      const halo2 = glowSprite(o.jewel, .52, .72); halo2.position.set(0, .19, .25); torso.add(halo2);
+    }
   } else {
     const hipL = boxM(.15, .26, .2, cloth2, -.14, -.25, 0); torso.add(hipL);
     const hipR = boxM(.15, .26, .2, cloth2, .14, -.25, 0); torso.add(hipR);
@@ -83,11 +94,25 @@ function buildHumanoid(o = {}) {
   const headG = new THREE.Group(); headG.position.y = 1.68; g.add(headG);
   const head = sphM(.205, skin, 0, 0, 0, 1, 1.08, 1); headG.add(head);
   const jaw = sphM(.16, skin, 0, -.08, .045, 1, .8, .95); headG.add(jaw);
-  const eyeL = sphM(.028, '#1c2230', -.072, .025, .18); const eyeR = sphM(.028, '#1c2230', .072, .025, .18);
-  headG.add(eyeL, eyeR);
-  const shineL = sphM(.009, '#ffffff', -.065, .04, .2); const shineR = sphM(.009, '#ffffff', .079, .04, .2); headG.add(shineL, shineR);
+  const bigEyes = female || o.longHair || o.anime;
+  const eyeR = bigEyes ? .033 : .028, eyeCol = o.eye || '#241b30';
+  const eyeL = sphM(eyeR, eyeCol, -.07, .022, .176, .85, 1.22, .55);
+  const eyeR2 = sphM(eyeR, eyeCol, .07, .022, .176, .85, 1.22, .55);
+  const shineSize = bigEyes ? .012 : .009;
+  const shineL = sphM(shineSize, '#ffffff', -.062, .038, .195); const shineR = sphM(shineSize, '#ffffff', .078, .038, .195);
+  headG.add(eyeL, eyeR2, shineL, shineR);
+  if (bigEyes) {
+    const browL = boxM(.07, .012, .02, hair, -.07, .095, .18), browR = boxM(.07, .012, .02, hair, .07, .095, .18);
+    browL.rotation.z = -.12; browR.rotation.z = .12; headG.add(browL, browR);
+    const mouth = sphM(.024, '#b85c64', 0, -.082, .187, 1.1, .48, .4); headG.add(mouth);
+  }
   if (o.ears) { const e1 = coneM(.06, .18, skin, -.2, .02, -.02, 5); e1.rotation.z = .6; const e2 = e1.clone(); e2.position.x = .2; e2.rotation.z = -.6; headG.add(e1, e2); }
   if (o.halo) { const halo = mesh(new THREE.TorusGeometry(.22, .018, 4, 20), glowMat(accent, .9), 0, .32, 0); halo.rotation.x = Math.PI / 2; headG.add(halo); }
+  if (o.circlet) {
+    const band = mesh(new THREE.TorusGeometry(.2, .014, 4, 20), toonMat(accent), 0, .1, 0); band.rotation.x = Math.PI / 2; headG.add(band);
+    const gem = sphM(.038, o.jewel || '#8fefff', 0, .1, .201); gem.material = new THREE.MeshBasicMaterial({ color: o.jewel || '#8fefff' }); headG.add(gem);
+    const gemGlow = glowSprite(o.jewel || '#8fefff', .34, .7); gemGlow.position.set(0, .1, .22); headG.add(gemGlow);
+  }
   // cabelo
   const hairM = toonMat(hair);
   if (o.hood) {
@@ -96,7 +121,14 @@ function buildHumanoid(o = {}) {
   } else {
     const top = sphM(.222, hair, 0, .07, -.02, 1, .82, 1.02); headG.add(top);
     if (o.longHair || female) {
-      const back = boxM(.3, .48, .14, hair, 0, -.22, -.14); headG.add(back);
+      const back = boxM(.32, o.longHair ? .7 : .48, .13, hair, 0, o.longHair ? -.42 : -.22, -.15); headG.add(back);
+      if (o.longHair) {
+        const flow = capM(.15, .5, hair, 0, -.74, -.16); flow.rotation.x = .14; headG.add(flow);
+        for (const sd of [-1, 1]) {
+          const lock = capM(.043, .48, hair, sd * .2, -.28, .07); lock.rotation.z = sd * .06; headG.add(lock);
+          const wisp = capM(.03, .3, hair, sd * .22, -.06, .1); wisp.rotation.z = sd * .1; headG.add(wisp);
+        }
+      }
       const tail = capM(.055, .34, hair, .16, -.18, -.1); tail.rotation.z = .25; headG.add(tail);
     }
     if (o.ponytail) { const tail = capM(.06, .3, hair, 0, .03, -.25); tail.rotation.x = -.5; headG.add(tail); }
@@ -141,11 +173,15 @@ function makePlayerModel(classId) {
   if (classId === 'espadachim') {
     m = buildHumanoid({ hair: '#7a3d24', cloth: '#a34a32', cloth2: '#5b3a2a', accent: '#ffcf6b', boot: '#3a241a', cape: '#c95d4b', shoulder: '#8d99ad', weapon: 'sword', weaponColor: '#e9eef8' });
   } else if (classId === 'arcanista') {
-    m = buildHumanoid({ hair: '#c9b6ff', cloth: '#4b3d86', cloth2: '#2b2550', accent: '#b896ff', boot: '#2c2438', robe: true, hood: true, female: true, weapon: 'staff', weaponColor: '#8f7bcf' });
+    m = buildHumanoid({
+      skin: '#f8e4d8', hair: '#1b1626', cloth: '#9c1f36', cloth2: '#211a2c', accent: '#f6c66b', boot: '#1c1626',
+      robe: true, female: true, longHair: true, circlet: true, jewel: '#6fe6ff', cape: '#6e1526', shoulder: '#e0b45c',
+      sleeve: '#8a1a30', trim: true, weapon: 'staff', weaponColor: '#6fe6ff'
+    });
   } else if (classId === 'arqueira') {
-    m = buildHumanoid({ hair: '#8a5a36', cloth: '#3d6b48', cloth2: '#4f3a28', accent: '#9ff07e', boot: '#3b2a1e', hood: false, ponytail: true, female: true, shoulder: '#6b7a4a', weapon: 'bow', weaponColor: '#9ff07e' });
+    m = buildHumanoid({ hair: '#8a5a36', cloth: '#3d6b48', cloth2: '#4f3a28', accent: '#9ff07e', boot: '#3b2a1e', hood: false, ponytail: true, female: true, shoulder: '#6b7a4a', skin: '#f3d3b8', jewel: '#b8ff9a', weapon: 'bow', weaponColor: '#9ff07e' });
   } else {
-    m = buildHumanoid({ hair: '#f2dc9b', cloth: '#e7dcc1', cloth2: '#c9b98f', accent: '#ffe28a', boot: '#8a6a2e', robe: true, female: true, halo: true, weapon: 'scepter', weaponColor: '#ffe28a' });
+    m = buildHumanoid({ hair: '#f2dc9b', skin: '#fbe9dc', cloth: '#efe6d2', cloth2: '#c9b98f', accent: '#f6c66b', boot: '#8a6a2e', robe: true, female: true, longHair: true, halo: true, jewel: '#ffe28a', trim: true, shoulder: '#f6d78c', weapon: 'scepter', weaponColor: '#ffe28a' });
   }
   m.userData.classId = classId;
   return m;

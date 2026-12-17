@@ -14,8 +14,9 @@ const UI = {
         <div style="width:min(340px,70vw);height:5px;margin-top:18px;background:rgba(255,255,255,.1);border-radius:5px;overflow:hidden"><i id="loading-bar" style="display:block;height:100%;width:4%;background:linear-gradient(90deg,#f6c66b,#ff8a4f);transition:width .3s"></i></div>
       </div>
       <div id="title-screen" class="hidden">
+        ${this.titleArtSVG()}
         <div class="title-left">
-          <div class="eyebrow">RPG de mundo aberto · combate em tempo real</div>
+          <div class="title-kicker"><i></i>Entre em Aurélia<i></i></div>
           <h1 class="logo"><span>ECLIPSE</span><em>O Despertar</em><small>dos Mundos</small></h1>
           <p class="tagline">Quando a última luz do sol se apagar, quatro herdeiros escolherão o destino de Aurélia.</p>
           <div class="class-grid" id="class-grid"></div>
@@ -89,6 +90,265 @@ const UI = {
     this.buildClassCards();
     this.selectClass('espadachim');
     if (this.bindModal) this.bindModal();
+  },
+
+  // Pôster anime/isekai da tela inicial: lua de eclipse, castelo, ilhas flutuantes e maga com círculo arcano
+  titleArtSVG() {
+    const stars = [];
+    let seed = 7;
+    for (let i = 0; i < 85; i++) {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      const x = (seed % 1200), y = ((seed >> 9) % 470), r = .5 + ((seed >> 17) % 100) / 70;
+      const o = .25 + ((seed >> 5) % 60) / 100;
+      stars.push(`<circle cx='${x}' cy='${y}' r='${r.toFixed(1)}' fill='#dcecff' opacity='${o.toFixed(2)}' class='t-star' style='animation-delay:-${((seed >> 3) % 40) / 10}s'/>`);
+    }
+    const ticks = [], runes = [], glyphs = ['✦', 'ᚠ', '✧', 'ᚱ', '◈', 'ᛟ', '✦', 'ᛉ', '✧', 'ᚦ'];
+    for (let i = 0; i < 36; i++) {
+      const a = i / 36 * TAU;
+      ticks.push(`<line x1='${(Math.cos(a) * 170).toFixed(1)}' y1='${(Math.sin(a) * 170).toFixed(1)}' x2='${(Math.cos(a) * 186).toFixed(1)}' y2='${(Math.sin(a) * 186).toFixed(1)}'/>`);
+      if (i % 3 === 0) {
+        const gx = Math.cos(a + .1) * 158, gy = Math.sin(a + .1) * 158;
+        runes.push(`<text x='${gx.toFixed(1)}' y='${gy.toFixed(1)}' transform='rotate(${(a * 180 / Math.PI + 90).toFixed(0)} ${gx.toFixed(1)} ${gy.toFixed(1)})'>${glyphs[(i / 3) % glyphs.length]}</text>`);
+      }
+    }
+    const motes = [];
+    for (let i = 0; i < 26; i++) {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      const x = 560 + (seed % 560), y = 150 + ((seed >> 9) % 520);
+      const r = 1 + ((seed >> 17) % 30) / 12;
+      motes.push(`<circle cx='${x}' cy='${y}' r='${r.toFixed(1)}' fill='#9ff4ff' opacity='${(.25 + ((seed >> 5) % 50) / 100).toFixed(2)}' class='t-mote' style='animation-delay:-${((seed >> 3) % 60) / 10}s'/>`);
+    }
+    const hem = [];
+    for (let i = 0; i < 11; i++) {
+      const x = 678 + i * 38;
+      hem.push(`<path d='M${x} 778 l8 -14 l8 14 l-8 14 z' fill='none' stroke='#ffe2a0' stroke-width='2.2'/><circle cx='${x + 8}' cy='778' r='2.2' fill='#ffe2a0'/>`);
+    }
+    const windows = [];
+    const winPos = [[756, 420], [764, 452], [760, 500], [742, 540], [778, 540], [676, 480], [686, 520], [840, 486], [852, 524], [628, 520], [900, 530], [704, 570], [820, 574]];
+    for (const [x, y] of winPos) windows.push(`<rect x='${x}' y='${y}' width='7' height='13' rx='3' fill='#ffd893' opacity='${.55 + ((x + y) % 4) / 10}'/>`);
+    return `<svg class='title-art' viewBox='0 0 1200 800' preserveAspectRatio='xMidYMid slice' aria-hidden='true'>
+      <defs>
+        <linearGradient id='taSky' x1='0' y1='0' x2='0' y2='1'>
+          <stop offset='0' stop-color='#050818'/><stop offset='.42' stop-color='#101b3c'/><stop offset='.72' stop-color='#2e3d6d'/><stop offset='1' stop-color='#4c3d63'/>
+        </linearGradient>
+        <radialGradient id='taMoonGlow' cx='.5' cy='.5' r='.5'>
+          <stop offset='0' stop-color='#ff7a5c' stop-opacity='.78'/><stop offset='.42' stop-color='#ff4a48' stop-opacity='.3'/><stop offset='1' stop-color='#ff4a48' stop-opacity='0'/>
+        </radialGradient>
+        <radialGradient id='taMoon' cx='.42' cy='.4' r='.62'>
+          <stop offset='0' stop-color='#fff0d4'/><stop offset='.22' stop-color='#ffb688'/><stop offset='.5' stop-color='#ff6855'/><stop offset='.78' stop-color='#d02d40'/><stop offset='1' stop-color='#7e1228'/>
+        </radialGradient>
+        <linearGradient id='taCastle' x1='0' y1='0' x2='0' y2='1'>
+          <stop offset='0' stop-color='#20305e'/><stop offset='1' stop-color='#0a1024'/>
+        </linearGradient>
+        <linearGradient id='taRobe' x1='0' y1='0' x2='0' y2='1'>
+          <stop offset='0' stop-color='#c0364c'/><stop offset='.55' stop-color='#96203a'/><stop offset='1' stop-color='#5f1126'/>
+        </linearGradient>
+        <linearGradient id='taHair' x1='0' y1='0' x2='1' y2='1'>
+          <stop offset='0' stop-color='#2a2742'/><stop offset='.45' stop-color='#16131f'/><stop offset='1' stop-color='#0b0912'/>
+        </linearGradient>
+        <linearGradient id='taSkin' x1='0' y1='0' x2='0' y2='1'>
+          <stop offset='0' stop-color='#fdece2'/><stop offset='1' stop-color='#f0c7bb'/>
+        </linearGradient>
+        <linearGradient id='taSilver' x1='0' y1='0' x2='1' y2='1'>
+          <stop offset='0' stop-color='#dfe7f2'/><stop offset='.5' stop-color='#98a6bd'/><stop offset='1' stop-color='#5a6884'/>
+        </linearGradient>
+        <radialGradient id='taIris' cx='.5' cy='.35' r='.7'>
+          <stop offset='0' stop-color='#ffc27a'/><stop offset='.5' stop-color='#d9465a'/><stop offset='1' stop-color='#6d162c'/>
+        </radialGradient>
+        <radialGradient id='taOrb' cx='.5' cy='.5' r='.5'>
+          <stop offset='0' stop-color='#ffffff'/><stop offset='.28' stop-color='#b9f8ff'/><stop offset='.6' stop-color='#4fd8ff' stop-opacity='.55'/><stop offset='1' stop-color='#2a9fff' stop-opacity='0'/>
+        </radialGradient>
+        <radialGradient id='taCircleGlow' cx='.5' cy='.5' r='.5'>
+          <stop offset='0' stop-color='#66dcff' stop-opacity='.3'/><stop offset='.72' stop-color='#3fb6ff' stop-opacity='.1'/><stop offset='1' stop-color='#3fb6ff' stop-opacity='0'/>
+        </radialGradient>
+        <clipPath id='taSkirtClip'><path d='M 832 490 L 928 490 L 1124 830 L 636 830 Z'/></clipPath>
+        <filter id='taGlow' x='-40%' y='-40%' width='180%' height='180%'>
+          <feGaussianBlur stdDeviation='5' result='b'/><feMerge><feMergeNode in='b'/><feMergeNode in='SourceGraphic'/></feMerge>
+        </filter>
+      </defs>
+      <rect width='1200' height='800' fill='url(#taSky)'/>
+      <g>${stars.join('')}</g>
+      <circle cx='762' cy='170' r='236' fill='url(#taMoonGlow)' class='t-moon-glow'/>
+      <circle cx='762' cy='170' r='96' fill='url(#taMoon)'/>
+      <circle cx='762' cy='170' r='96' fill='none' stroke='#ffd9b0' stroke-width='1.5' opacity='.6'/>
+      <g opacity='.42' fill='#86152c'>
+        <circle cx='742' cy='146' r='14'/><circle cx='790' cy='132' r='9'/><circle cx='802' cy='190' r='17'/><circle cx='736' cy='196' r='11'/><circle cx='770' cy='168' r='7'/>
+      </g>
+      <g stroke='#ffd9b8' stroke-width='2' opacity='.5'>
+        <line x1='762' y1='38' x2='762' y2='98'/><line x1='762' y1='242' x2='762' y2='302'/>
+        <line x1='638' y1='170' x2='698' y2='170'/><line x1='826' y1='170' x2='886' y2='170'/>
+      </g>
+      <g fill='#0c1228' opacity='.72'>
+        <path d='M 560 232 C 640 206 720 214 790 226 C 860 238 930 224 1010 240 C 950 262 840 258 760 250 C 690 244 620 252 560 232 Z'/>
+        <path d='M 500 150 C 560 134 620 140 668 150 C 620 164 550 166 500 150 Z' opacity='.7'/>
+        <path d='M 860 112 C 940 96 1010 104 1080 118 C 1000 132 920 130 860 112 Z' opacity='.6'/>
+      </g>
+      <g fill='#3a4d7c' opacity='.28'>
+        <path d='M 590 214 C 690 190 780 198 870 214 C 790 222 680 226 590 214 Z'/>
+        <path d='M 640 286 C 760 266 890 274 1010 292 C 900 306 760 304 640 286 Z'/>
+      </g>
+      <g transform='translate(470 220) scale(1.05)'><g class='t-isle'>
+        <polygon points='-58,0 58,0 40,30 16,56 4,38 -12,64 -34,34' fill='#1d2648'/>
+        <polygon points='-58,0 58,0 44,12 10,8 -18,14 -42,8' fill='#2f3d6a'/>
+        <ellipse cx='0' cy='0' rx='58' ry='11' fill='#274a5c'/>
+        <rect x='-10' y='-42' width='20' height='42' fill='#1c2748'/>
+        <polygon points='-16,-42 0,-66 16,-42' fill='#322a55'/>
+        <rect x='-4' y='-28' width='8' height='12' fill='#8feaff' opacity='.85'/>
+        <circle cx='-32' cy='-6' r='4' fill='#7fe8ff' opacity='.8'/><circle cx='30' cy='-8' r='3' fill='#7fe8ff' opacity='.7'/>
+      </g></g>
+      <g transform='translate(1036 176) scale(1.12)'><g class='t-isle'>
+        <polygon points='-66,0 66,0 46,34 18,64 4,42 -14,72 -38,36' fill='#1b2446'/>
+        <polygon points='-66,0 66,0 48,13 12,9 -20,16 -46,9' fill='#324373'/>
+        <ellipse cx='0' cy='0' rx='66' ry='12' fill='#29566a'/>
+        <rect x='4' y='-48' width='26' height='48' fill='#1b2749'/>
+        <polygon points='-2,-48 17,-78 36,-48' fill='#3a2b58'/>
+        <rect x='12' y='-32' width='9' height='14' rx='4' fill='#ffd893'/>
+        <path d='M 42 4 C 44 22 40 36 42 56' stroke='#8fefff' stroke-width='4' fill='none' opacity='.55' stroke-linecap='round'/>
+        <circle cx='-30' cy='-8' r='5' fill='#7fe8ff' opacity='.7'/>
+      </g></g>
+      <g transform='translate(322 326) scale(.5)'><g class='t-isle'>
+        <polygon points='-42,0 42,0 26,24 6,42 -10,28 -28,40' fill='#1d2648'/>
+        <ellipse cx='0' cy='0' rx='42' ry='9' fill='#274a5c'/>
+        <polygon points='-12,0 -4,-34 6,0' fill='#7fe8ff' opacity='.6'/>
+      </g></g>
+      <g transform='translate(1140 316) scale(.55)'><g class='t-isle'>
+        <polygon points='-46,0 46,0 30,26 8,46 -8,32 -30,44' fill='#1b2446'/>
+        <ellipse cx='0' cy='0' rx='46' ry='10' fill='#29566a'/>
+        <rect x='-8' y='-34' width='16' height='34' fill='#1b2749'/>
+        <polygon points='-12,-34 0,-54 12,-34' fill='#3a2b58'/>
+      </g></g>
+      <g transform='translate(606 118) scale(.36)'><g class='t-isle'>
+        <polygon points='-40,0 40,0 24,22 6,38 -10,26 -26,36' fill='#1d2648'/>
+        <ellipse cx='0' cy='0' rx='40' ry='8' fill='#2c4e60'/>
+        <polygon points='-8,0 -2,-28 6,0' fill='#7fe8ff' opacity='.6'/>
+      </g></g>
+      <path d='M 0 620 L 120 520 L 210 560 L 330 470 L 430 548 L 540 500 L 650 570 L 760 520 L 880 574 L 1000 490 L 1110 550 L 1200 500 L 1200 800 L 0 800 Z' fill='#121a36'/>
+      <path d='M 0 660 L 160 590 L 300 630 L 450 570 L 600 640 L 760 600 L 920 650 L 1080 580 L 1200 620 L 1200 800 L 0 800 Z' fill='#0d1329'/>
+      <g fill='url(#taCastle)' stroke='#2b3a68' stroke-width='1'>
+        <polygon points='648,600 652,470 660,470 676,392 692,470 700,470 704,600'/>
+        <polygon points='820,600 824,470 832,470 848,384 864,470 872,470 876,600'/>
+        <polygon points='598,600 602,506 608,506 620,446 632,506 638,506 642,600'/>
+        <polygon points='884,600 888,508 894,508 906,440 918,508 924,508 928,600'/>
+        <polygon points='692,600 696,430 706,430 720,342 734,430 744,430 780,430 790,430 804,336 818,430 828,430 832,600'/>
+        <polygon points='738,430 742,350 752,350 762,208 772,350 782,350 786,430'/>
+        <polygon points='746,600 750,470 757,470 762,392 767,470 774,470 778,600' opacity='.85'/>
+        <rect x='690' y='540' width='150' height='60'/>
+        <path d='M 632 560 L 692 560 L 692 548 L 700 548 L 700 560 L 820 560 L 820 548 L 828 548 L 828 560 L 894 560 L 894 600 L 632 600 Z'/>
+      </g>
+      ${windows.join('')}
+      <circle cx='762' cy='500' r='10' fill='#9fefff' opacity='.85'/>
+      <circle cx='762' cy='500' r='18' fill='#7fe8ff' opacity='.2' class='t-moon-glow'/>
+      <g fill='#101736' stroke='#26335c' stroke-width='1'>
+        <polygon points='530,600 534,524 542,524 552,478 562,524 570,524 574,600'/>
+        <polygon points='960,600 964,516 972,516 984,462 996,516 1004,516 1008,600'/>
+        <rect x='520' y='566' width='100' height='34'/><rect x='910' y='562' width='110' height='38'/>
+        <rect x='600' y='546' width='70' height='54'/><rect x='860' y='542' width='80' height='58'/>
+      </g>
+      <g fill='#ffd893' opacity='.7'>
+        <rect x='550' y='546' width='6' height='10'/><rect x='982' y='534' width='6' height='10'/><rect x='628' y='562' width='6' height='10'/><rect x='892' y='558' width='6' height='10'/>
+      </g>
+      <path d='M 500 800 L 548 660 L 640 608 L 762 590 L 880 606 L 1000 664 L 1080 800 Z' fill='#0b1026'/>
+      <rect x='0' y='560' width='1200' height='110' fill='#32406e' opacity='.18'/>
+      <g opacity='.9'>
+        <polygon points='1090,800 1112,590 1136,660 1152,540 1178,640 1200,570 1200,800' fill='#4c1c44'/>
+        <polygon points='1128,800 1146,640 1164,700 1184,600 1200,690 1200,800' fill='#7a2a5d'/>
+        <polygon points='1150,800 1170,690 1190,730 1200,680 1200,800' fill='#b8417d' opacity='.65'/>
+        <polygon points='0,800 18,650 44,710 66,600 92,690 118,640 140,800' fill='#202b55' opacity='.9'/>
+      </g>
+      <g fill='#ff9fc6' opacity='.5'><circle cx='1146' cy='620' r='2.5'/><circle cx='1162' cy='674' r='2'/><circle cx='1182' cy='628' r='2'/><circle cx='68' cy='640' r='2'/><circle cx='104' cy='692' r='1.7'/></g>
+      <path d='M 0 760 C 200 720 420 760 620 790 C 820 820 1040 770 1200 740 L 1200 800 L 0 800 Z' fill='#070b18' opacity='.85'/>
+
+      <g transform='translate(782 336) rotate(-14)'>
+        <circle r='300' fill='none' stroke='#6fdcff' stroke-width='1.2' opacity='.2' stroke-dasharray='10 14'/>
+        <circle r='230' fill='url(#taCircleGlow)'/>
+        <g class='t-ring-a' stroke='#9ff2ff' fill='none' filter='url(#taGlow)'>
+          <circle r='190' stroke-width='3.2' opacity='.9'/>
+          <circle r='164' stroke-width='2' opacity='.75'/>
+          <circle r='132' stroke-width='1.6' opacity='.55'/>
+          <circle r='92' stroke-width='2.4' opacity='.8'/>
+          <polygon points='0,-164 142,82 -142,82' stroke-width='1.4' opacity='.45'/>
+          <polygon points='0,164 142,-82 -142,-82' stroke-width='1.4' opacity='.45'/>
+          <g stroke-width='2' opacity='.8'>${ticks.join('')}</g>
+          <g fill='#d8fbff' stroke='none' font-size='15' font-family='Georgia, serif' text-anchor='middle'>${runes.join('')}</g>
+        </g>
+        <g class='t-ring-b' fill='none'>
+          <circle r='178' stroke='#d6fbff' stroke-width='1.5' opacity='.65' stroke-dasharray='4 10'/>
+          <circle r='148' stroke='#7fe8ff' stroke-width='1.8' opacity='.6' stroke-dasharray='26 12 6 12'/>
+          <circle r='112' stroke='#b9f6ff' stroke-width='1.2' opacity='.5' stroke-dasharray='2 8'/>
+        </g>
+      </g>
+
+      <g class='t-hero'>
+        <path d='M 880 162 C 806 156 798 236 790 306 C 776 410 800 520 756 648 C 744 686 742 714 764 738 C 790 704 806 656 816 610 C 830 676 852 720 884 750 C 928 718 954 668 966 606 C 980 662 1000 704 1036 732 C 1046 678 1028 596 1016 532 C 1000 452 994 392 976 308 C 962 226 946 168 880 162 Z' fill='url(#taHair)' stroke='#6ad8ff' stroke-width='2' stroke-opacity='.22'/>
+        <path d='M 832 492 L 928 492 L 1124 830 L 636 830 Z' fill='url(#taRobe)'/>
+        <g clip-path='url(#taSkirtClip)'>
+          <path d='M 646 806 L 1118 806 L 1130 838 L 634 838 Z' fill='#c79549'/>
+          <path d='M 646 806 L 1118 806' stroke='#ffe3a2' stroke-width='2.5' opacity='.8'/>
+          ${hem.join('')}
+          <path d='M 868 498 C 852 590 824 720 790 830' stroke='#5b0f22' stroke-width='9' fill='none' opacity='.38'/>
+          <path d='M 896 498 C 914 592 950 720 986 830' stroke='#5b0f22' stroke-width='9' fill='none' opacity='.38'/>
+          <path d='M 880 498 C 878 620 892 730 904 830' stroke='#1a1420' stroke-width='34' fill='none' opacity='.92'/>
+        </g>
+        <path d='M 880 498 C 877 630 892 738 904 830' stroke='#f6c66b' stroke-width='3' fill='none' opacity='.8'/>
+        <path d='M 904 498 C 922 620 952 738 978 830' stroke='#f6c66b' stroke-width='4' fill='none' opacity='.9'/>
+        <path d='M 856 498 C 840 618 806 736 772 830' stroke='#f6c66b' stroke-width='4' fill='none' opacity='.9'/>
+        <path d='M 828 346 L 932 346 L 930 506 L 830 506 Z' fill='url(#taRobe)'/>
+        <path d='M 862 346 L 898 346 L 904 500 L 858 500 Z' fill='#1f1828'/>
+        <path d='M 852 350 L 872 492' stroke='#f6c66b' stroke-width='4' fill='none'/>
+        <path d='M 908 350 L 888 492' stroke='#f6c66b' stroke-width='4' fill='none'/>
+        <path d='M 880 374 L 894 398 L 880 424 L 866 398 Z' fill='#7fe8ff' stroke='#fff3d0' stroke-width='2.5'/>
+        <circle cx='880' cy='398' r='24' fill='#7fe8ff' opacity='.25' class='t-moon-glow'/>
+        <rect x='822' y='484' width='116' height='17' rx='5' fill='#efc16a' stroke='#8a5f22' stroke-width='2'/>
+        <path d='M 880 476 L 898 492 L 880 508 L 862 492 Z' fill='#8c1e33' stroke='#ffe3a2' stroke-width='3'/>
+        <path d='M 836 344 Q 880 378 924 344' stroke='#f6c66b' stroke-width='7' fill='none' stroke-linecap='round'/>
+        <path d='M 926 366 C 954 392 966 448 958 500 C 954 530 950 548 946 562' stroke='#1f1828' stroke-width='34' fill='none' stroke-linecap='round'/>
+        <path d='M 958 502 L 966 548' stroke='url(#taSilver)' stroke-width='24' stroke-linecap='round'/>
+        <path d='M 950 520 L 972 522 M 952 534 L 974 536' stroke='#ffe3a2' stroke-width='2.5'/>
+        <ellipse cx='946' cy='574' rx='16' ry='20' fill='url(#taSkin)'/>
+        <path d='M 836 366 C 808 380 786 372 778 340 C 774 328 772 318 772 308' stroke='#9c2138' stroke-width='40' fill='none' stroke-linecap='round'/>
+        <path d='M 832 360 C 808 370 790 364 782 338' stroke='#c63d52' stroke-width='10' fill='none' stroke-linecap='round' opacity='.55'/>
+        <ellipse cx='772' cy='304' rx='24' ry='11' fill='#efc16a' stroke='#8a5f22' stroke-width='2' transform='rotate(-26 772 304)'/>
+        <ellipse cx='768' cy='292' rx='17' ry='13' fill='url(#taSkin)' transform='rotate(-18 768 292)'/>
+        <ellipse cx='830' cy='352' rx='28' ry='15' fill='#e7b85c' stroke='#8a5f22' stroke-width='2.5' transform='rotate(-18 830 352)'/>
+        <path d='M 928 344 C 964 342 988 362 988 392 C 988 430 968 458 944 468 C 946 434 938 400 928 344 Z' fill='url(#taSilver)' stroke='#5a687f' stroke-width='2.5'/>
+        <path d='M 936 352 C 964 352 980 368 980 392' stroke='#ffe3a2' stroke-width='3' fill='none' opacity='.8'/>
+        <rect x='866' y='296' width='28' height='40' rx='10' fill='#edc6b8'/>
+        <path d='M 880 188 C 918 188 936 216 934 252 C 932 288 908 314 880 316 C 852 314 828 288 826 252 C 824 216 842 188 880 188 Z' fill='url(#taSkin)'/>
+        <ellipse cx='846' cy='278' rx='11' ry='5.5' fill='#ff8e9c' opacity='.28'/>
+        <ellipse cx='914' cy='278' rx='11' ry='5.5' fill='#ff8e9c' opacity='.28'/>
+        <ellipse cx='858' cy='256' rx='14' ry='12' fill='#fffaf5'/>
+        <ellipse cx='902' cy='256' rx='14' ry='12' fill='#fffaf5'/>
+        <ellipse cx='858' cy='257' rx='9.5' ry='11' fill='url(#taIris)'/>
+        <ellipse cx='902' cy='257' rx='9.5' ry='11' fill='url(#taIris)'/>
+        <ellipse cx='858' cy='257' rx='4.2' ry='5.8' fill='#2a0b16'/>
+        <ellipse cx='902' cy='257' rx='4.2' ry='5.8' fill='#2a0b16'/>
+        <circle cx='854' cy='252' r='3.4' fill='#fff'/><circle cx='898' cy='252' r='3.4' fill='#fff'/>
+        <circle cx='862' cy='262' r='1.8' fill='#fff' opacity='.85'/><circle cx='906' cy='262' r='1.8' fill='#fff' opacity='.85'/>
+        <path d='M 843 251 Q 858 239 873 251' fill='none' stroke='#17121f' stroke-width='5' stroke-linecap='round'/>
+        <path d='M 887 251 Q 902 239 917 251' fill='none' stroke='#17121f' stroke-width='5' stroke-linecap='round'/>
+        <path d='M 844 248 l-6 -4 M 916 248 l6 -4' stroke='#17121f' stroke-width='3.5' stroke-linecap='round'/>
+        <path d='M 845 234 Q 858 227 871 232' fill='none' stroke='#2a2238' stroke-width='2.6' stroke-linecap='round'/>
+        <path d='M 889 232 Q 902 227 915 234' fill='none' stroke='#2a2238' stroke-width='2.6' stroke-linecap='round'/>
+        <path d='M 880 270 l-3 8 l5 1' fill='none' stroke='#cd9384' stroke-width='2' stroke-linecap='round'/>
+        <path d='M 869 290 Q 880 298 891 290' fill='none' stroke='#b65562' stroke-width='3' stroke-linecap='round'/>
+        <path d='M 880 182 C 838 180 822 204 820 244 C 834 226 846 218 856 210 C 852 228 856 242 862 250 C 864 232 872 220 882 212 C 890 226 896 238 902 248 C 904 228 916 214 934 238 C 942 210 924 184 880 182 Z' fill='url(#taHair)'/>
+        <path d='M 842 218 C 824 258 820 332 836 420 C 842 452 852 472 848 492 C 832 460 806 408 812 330 C 814 280 824 240 842 218 Z' fill='#17131f'/>
+        <path d='M 918 218 C 936 258 940 332 924 420 C 918 452 908 472 912 492 C 928 460 954 408 948 330 C 946 280 936 240 918 218 Z' fill='#17131f'/>
+        <path d='M 848 202 Q 880 186 916 202' fill='none' stroke='#6c6692' stroke-width='3' opacity='.55' stroke-linecap='round'/>
+        <path d='M 826 250 C 820 310 824 370 838 420' fill='none' stroke='#7fe8ff' stroke-width='2.4' opacity='.35' stroke-linecap='round'/>
+        <path d='M 936 248 C 940 310 934 372 920 424' fill='none' stroke='#7fe8ff' stroke-width='2.4' opacity='.35' stroke-linecap='round'/>
+        <path d='M 830 220 Q 880 198 930 220' fill='none' stroke='#f6c66b' stroke-width='5' stroke-linecap='round'/>
+        <path d='M 880 198 l11 15 l-11 15 l-11 -15 Z' fill='#7fe8ff' stroke='#fff3d0' stroke-width='2.5'/>
+        <circle cx='880' cy='213' r='15' fill='#7fe8ff' opacity='.28' class='t-moon-glow'/>
+        <circle cx='764' cy='252' r='62' fill='url(#taOrb)' class='t-moon-glow'/>
+        <circle cx='764' cy='252' r='17' fill='#f2feff'/>
+        <circle cx='764' cy='252' r='24' fill='none' stroke='#9ff4ff' stroke-width='2.4' opacity='.8'/>
+        <path d='M 752 252 C 748 226 780 218 794 236 C 806 252 792 276 770 272 C 752 268 742 246 754 226' fill='none' stroke='#b9f8ff' stroke-width='3' stroke-linecap='round' opacity='.85'/>
+        <path d='M 754 246 C 648 160 560 286 612 410 C 654 498 764 534 846 486' fill='none' stroke='#8fefff' stroke-width='2.6' opacity='.45' stroke-linecap='round'/>
+        <path d='M 770 276 C 700 372 790 500 930 470 C 1010 452 1060 380 1050 310' fill='none' stroke='#8fefff' stroke-width='2.2' opacity='.32' stroke-linecap='round'/>
+        <g>${motes.join('')}</g>
+      </g>
+    </svg>`;
   },
 
   detectTouch() {

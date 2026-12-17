@@ -35,8 +35,33 @@ class Player {
     this.model.position.copy(this.pos);
     this.model.rotation.y = this.yaw;
     ENGINE.scene.add(this.model);
+    this._setupAnimeFX();
     this.recalc();
     this.hp = this.maxHp; this.mp = this.maxMp;
+  }
+
+  // Círculo mágico giratório (magia/aura) e orbes arcanos — visual anime/isekai
+  _setupAnimeFX() {
+    const colors = { arcanista: '#7fe8ff', cleriga: '#ffe28a', arqueira: '#9ff07e', espadachim: '#ffd27a' };
+    const color = colors[this.classId] || '#ffd27a';
+    const baseOp = this.classId === 'arcanista' ? .44 : this.classId === 'cleriga' ? .34 : 0;
+    const mat = new THREE.MeshBasicMaterial({
+      map: makeMagicCircleTexture(color), transparent: true, opacity: baseOp,
+      depthWrite: false, side: THREE.DoubleSide
+    });
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(3.5, 3.5), mat);
+    mesh.rotation.x = -Math.PI / 2; mesh.position.y = .07; mesh.renderOrder = 2;
+    this.model.add(mesh);
+    this.magicAura = { mesh, mat, baseOp, color };
+    this.arcaneOrbs = [];
+    if (this.classId === 'arcanista') {
+      for (let i = 0; i < 3; i++) {
+        const orb = new THREE.Mesh(new THREE.SphereGeometry(.05, 8, 6), glowMat('#9ff4ff', .95));
+        orb.userData.ph = i * TAU / 3;
+        this.model.add(orb);
+        this.arcaneOrbs.push(orb);
+      }
+    }
   }
 
   get skills() { return this.cls.skills; }
@@ -206,6 +231,23 @@ class Player {
       animateModel(this.mountModel, gameState.time, this.moving ? 6 : 0, 0);
     } else if (this.mountModel) {
       disposeModel(this.mountModel); this.mountModel = null;
+    }
+    // círculo mágico e orbes arcanos
+    if (this.magicAura) {
+      const m = this.magicAura;
+      const active = this.castAnim > 0 || !!this.channel || this.attackAnimT > 0;
+      const targetOp = active ? .92 : m.baseOp;
+      m.mat.opacity = lerp(m.mat.opacity, targetOp, 1 - Math.exp(-dt * 10));
+      m.mesh.rotation.z += (active ? 2.6 : .55) * dt;
+      const sc = active ? 1.14 : 1;
+      m.mesh.scale.setScalar(lerp(m.mesh.scale.x, sc, 1 - Math.exp(-dt * 9)));
+      m.mesh.visible = !this.mounted && m.mat.opacity > .012;
+    }
+    for (let i = 0; i < this.arcaneOrbs.length; i++) {
+      const orb = this.arcaneOrbs[i], ot = gameState.time * 1.8 + orb.userData.ph;
+      const rad = this.castAnim > 0 ? 1.14 : .9;
+      orb.position.set(Math.cos(ot) * rad, 1.05 + Math.sin(ot * 1.6 + i) * .32, Math.sin(ot) * rad);
+      orb.visible = !this.mounted;
     }
     // interação com santuário próximo (marca)
     this.nearShrine = WORLD.shrines.find(s => dist2D(this.pos.x, this.pos.z, s.pos.x, s.pos.z) < 5) || null;
