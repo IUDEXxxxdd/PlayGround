@@ -679,6 +679,92 @@ const CLASSES = {
 const CLASS_IDS = Object.keys(CLASSES);
 for (const cid of CLASS_IDS) CLASSES[cid].skills.forEach((s, i) => { s.classId = cid; s.index = i; });
 
+// ---------- RAÇAS DE AURÉLIA ----------
+const RACES = {
+  humano: {
+    id: 'humano', name: 'Humano de Aurélia', short: 'Humano', icon: '✦', color: '#f6c66b',
+    desc: 'Versáteis e obstinados, os humanos de Aurélia se adaptam a qualquer caminho e aprendem depressa com cada jornada.',
+    skins: ['#f3d3b8', '#e6b68c', '#c98e62', '#8a5a3a'], hairs: ['#4a3020', '#7a3d24', '#1b1626', '#c8a56a'],
+    mods: { xpPct: .08, hpPct: .03, mpPct: .03 },
+    trait: 'Vontade da Aurora: +8% XP, +3% vida e +3% mana.'
+  },
+  elfo: {
+    id: 'elfo', name: 'Elfo do Crepúsculo', short: 'Elfo', icon: '☾', color: '#b896ff',
+    desc: 'Ouvidos atentos ao vento e pés leves como folhas. Elfos dançam entre golpes e feitiços com graça sobrenatural.',
+    skins: ['#f7e4d5', '#e9cdb8', '#d9b6a0', '#c19a86'], hairs: ['#d9d0e8', '#8a5a36', '#2a2742', '#e8d9a8'],
+    ears: true, longHair: true,
+    mods: { speedPct: .08, crit: .04, mpPct: .08 },
+    trait: 'Sangue do Crepúsculo: +8% velocidade, +4% crítico e +8% mana.'
+  },
+  anao: {
+    id: 'anao', name: 'Anão das Forjas', short: 'Anão', icon: '⛏', color: '#ffb36b',
+    desc: 'Baixos em estatura, gigantes em coragem. Forjados no calor das montanhas, resistem onde outros caem.',
+    skins: ['#e8c1a4', '#c99574', '#9c6a50'], hairs: ['#8a5a36', '#b0703e', '#2a2030'],
+    scale: .88, beard: true,
+    mods: { defPct: .15, hpPct: .12, speedPct: -.03, resist: .06 },
+    trait: 'Forja Ancestral: +15% defesa, +12% vida, +6% resistência e -3% velocidade.'
+  },
+  ogro: {
+    id: 'ogro', name: 'Ogro de Pedra', short: 'Ogro', icon: '⛰', color: '#8fbe62',
+    desc: 'Gigantes de pele grossa e força bruta. Um ogro encara investidas de chefes e continua de pé, pronto para revidar.',
+    skins: ['#9ab06e', '#7fa05a', '#8a8f62', '#b7a878'], hairs: ['#2a2030', '#3a2c1a'],
+    scale: 1.16, tusk: true, bulk: true,
+    mods: { hpPct: .22, atkPct: .08, defPct: .08, resist: .12, speedPct: -.06 },
+    trait: 'Pele de Pedra: +22% vida, +8% ataque/defesa, +12% resistência e -6% velocidade.'
+  },
+  felina: {
+    id: 'felina', name: 'Felino de Lua', short: 'Felino', icon: '❂', color: '#ff9ec8',
+    desc: 'Ágeis caçadores das colinas e telhados. Seus reflexos felinos tornam cada esquiva uma oportunidade de abate.',
+    skins: ['#f1d3b0', '#d9aa7c', '#b98962', '#8a6248'], hairs: ['#e8d7b6', '#3a2c22', '#a8643c', '#6e4a70'],
+    scale: .96, catEars: true, tail: true,
+    mods: { speedPct: .1, crit: .05, hpPct: -.02 },
+    trait: 'Reflexos Felinos: +10% velocidade, +5% crítico e -2% vida.'
+  },
+  silfide: {
+    id: 'silfide', name: 'Sílfide da Aurora', short: 'Sílfide', icon: '✺', color: '#8fe9ff',
+    desc: 'Espíritos leves tecidos de luz e orvalho. Frágeis no corpo, mas seu domínio elemental e sua cura são lendários.',
+    skins: ['#e8f4ff', '#cfe8f7', '#f5e6ff', '#d8f5ea'], hairs: ['#8fe9ff', '#d8c4ff', '#f6ecd7', '#a8f0c8'],
+    scale: .92, ears: true, glow: true,
+    mods: { mpPct: .2, skillPct: .1, healPct: .1, hpPct: -.06, speedPct: .05 },
+    trait: 'Essência Etérea: +20% mana, +10% dano de habilidade/cura, +5% velocidade e -6% vida.'
+  }
+};
+const RACE_IDS = Object.keys(RACES);
+
+// ---------- MUTAÇÕES E TRANSFORMAÇÕES ----------
+const MUTATIONS = {
+  lobo: {
+    id: 'lobo', name: 'Mutações Lupina', short: 'Lobo', icon: '◐', color: '#b8c6ff',
+    desc: 'Pele prateada, presas afiadas e instinto de matilha. A mutação lupina desperta a fera adormecida em seu sangue.',
+    item: 'mutacao_lobo', essence: 'essencia_lobo',
+    mods: { atkPct: .1, speedPct: .12, crit: .04 },
+    trait: 'Instinto de Matilha: +10% ataque, +12% velocidade e +4% crítico.',
+    skill: { id: 'uivo_lunar', name: 'Uivo Lunar', icon: { shape: 'claw', color: '#b8c6ff', color2: '#f4f7ff' }, cd: 6, mult: 2.15, desc: 'Avança em um bote feroz, dilacerando inimigos no caminho e reduzindo a velocidade deles.' },
+    transform: { id: 'lobo_selvagem', name: 'Fera Lunar', color: '#9fc4ff', dur: 12, cd: 28, mods: { atkPct: .26, speedPct: .28, crit: .16 }, desc: 'Assume a forma de uma fera lunar: +26% ataque, +28% velocidade e +16% crítico por 12 s.' }
+  },
+  dragao: {
+    id: 'dragao', name: 'Mutações Dracônica', short: 'Dragão', icon: '◑', color: '#ff8a54',
+    desc: 'Escamas rubras, chifres e uma centelha de fogo ancestral. A mutação dracônica transforma o corpo em uma fornalha viva.',
+    item: 'mutacao_dragao', essence: 'essencia_dragao',
+    mods: { atkPct: .14, defPct: .12, hpPct: .12 },
+    trait: 'Sangue de Dragão: +14% ataque, +12% defesa e +12% vida.',
+    skill: { id: 'sopro_draconico', name: 'Sopro Dracônico', icon: { shape: 'breath', color: '#ff8a54', color2: '#fff0bd' }, cd: 7, mult: 1.9, desc: 'Cospe uma rajada de fogo em leque que incendeia e empurra os inimigos à frente.' },
+    transform: { id: 'dragao_escarlate', name: 'Dragão Escarlate', color: '#ff7a45', dur: 12, cd: 30, mods: { atkPct: .28, defPct: .25, hpPct: .2 }, desc: 'Reveste-se de escamas dracônicas: +28% ataque, +25% defesa e +20% vida por 12 s.' }
+  },
+  fenix: {
+    id: 'fenix', name: 'Mutações de Fênix', short: 'Fênix', icon: '✹', color: '#ffcf6a',
+    desc: 'Asas de brasa e penas que renascem das cinzas. A mutação da fênix cura feridas enquanto queima os inimigos.',
+    item: 'mutacao_fenix', essence: 'essencia_fenix',
+    mods: { healPct: .15, mpPct: .12, atkPct: .06 },
+    trait: 'Ciclo da Fênix: +15% cura, +12% mana e +6% ataque.',
+    skill: { id: 'chama_renovadora', name: 'Chama Renovadora', icon: { shape: 'phoenix', color: '#ffcf6a', color2: '#fff3d0' }, cd: 7, mult: 1.6, desc: 'Explode em chamas sagradas ao redor, ferindo inimigos e curando suas próprias feridas.' },
+    transform: { id: 'fenix_radiante', name: 'Fênix Radiante', color: '#ffe08a', dur: 12, cd: 28, mods: { atkPct: .18, healPct: .35, speedPct: .15 }, desc: 'Renova-se em luz: +18% ataque, +35% cura e +15% velocidade por 12 s.' }
+  }
+};
+const MUTATION_IDS = Object.keys(MUTATIONS);
+const TRANSFORMATIONS = {};
+for (const m of Object.values(MUTATIONS)) TRANSFORMATIONS[m.id] = m.transform;
+
 // ---------- ITENS ----------
 const ITEMS = {};
 function defItem(id, o) { o.id = id; ITEMS[id] = o; return o; }
