@@ -65,6 +65,22 @@ const CLASSES = {
 const CLASS_IDS = Object.keys(CLASSES);
 for (const cid of CLASS_IDS) CLASSES[cid].skills.forEach((s, i) => { s.classId = cid; s.index = i; });
 
+// ---------- TALENTOS (poderes passivos ganhos ao subir de nível) ----------
+const TALENTS = {
+  lamina: { id: 'lamina', name: 'Lâmina Afiada', icon: '⚔', col: 'aco', max: 5, per: .03, desc: '+3% de ataque por posto.' },
+  instinto: { id: 'instinto', name: 'Instinto de Caça', icon: '✦', col: 'aco', max: 5, per: .015, desc: '+1,5% de crítico por posto.' },
+  vitalidade: { id: 'vitalidade', name: 'Vitalidade', icon: '♥', col: 'vigor', max: 5, per: .03, desc: '+3% de vida máxima por posto.' },
+  couraca: { id: 'couraca', name: 'Couraça', icon: '⛨', col: 'vigor', max: 5, per: 2, desc: '+2 de defesa por posto.' },
+  canalizacao: { id: 'canalizacao', name: 'Canalização', icon: '✺', col: 'eclipse', max: 5, per: .03, desc: '+3% de dano de habilidade por posto.' },
+  fluxo: { id: 'fluxo', name: 'Fluxo Arcano', icon: '◈', col: 'eclipse', max: 5, per: .04, desc: '+4% de mana máxima por posto.' },
+};
+const TALENT_COLUMNS = [
+  { id: 'aco', name: 'Aço', sub: 'Força bruta' },
+  { id: 'vigor', name: 'Vigor', sub: 'Sobrevivência' },
+  { id: 'eclipse', name: 'Eclipse', sub: 'Poder arcano' },
+];
+const SKILL_MAX_RANK = 5;
+
 // ---------- ITENS ----------
 const ITEMS = {};
 function defItem(id, o) { o.id = id; ITEMS[id] = o; return o; }
@@ -79,6 +95,7 @@ const MATS = [
   ['essencia_espectral', 'Essência Espectral', '✦', '#b9a6ff', 15], ['chave_tesouro', 'Chave de Tesouro', '⚿', '#ffe08a', 45],
   ['erva_lunar', 'Erva Lunar', '☘', '#8fe0a8', 9], ['erva_solar', 'Erva Solar', '✿', '#ffd27a', 11],
   ['flor_eclipse', 'Flor do Eclipse', '✺', '#c3b6ff', 18],
+  ['nucleo_do_eclipse', 'Núcleo do Eclipse', '◈', '#ff9bb0', 140],
 ];
 for (const [id, name, icon, color, price] of MATS) defItem(id, { name, type: 'material', icon, color, price, stack: true, desc: 'Material de artesanato e trocas.' });
 
@@ -88,6 +105,7 @@ const RARITIES = {
   rare: { name: 'Raro', color: '#8fd4ff' },
   epic: { name: 'Épico', color: '#c3a6ff' },
   legendary: { name: 'Lendário', color: '#ffcf6a' },
+  mythic: { name: 'Mítico', color: '#ff8fa3' },
 };
 function rarityName(it) { return (RARITIES[it?.rarity || 'common'] || RARITIES.common).name; }
 function rarityColor(it) { return (RARITIES[it?.rarity || 'common'] || RARITIES.common).color; }
@@ -102,6 +120,9 @@ const WEAPON_NAMES = {
   arma_ferro: { espadachim: 'Lâmina de Ferro Estelar', arcanista: 'Cajado de Ferro Estelar', arqueira: 'Arco de Ferro Estelar', cleriga: 'Cetro de Ferro Estelar' },
   arma_cristal: { espadachim: 'Espada de Cristal', arcanista: 'Cajado de Cristal', arqueira: 'Arco de Cristal', cleriga: 'Cetro de Cristal' },
   arma_eclipse: { espadachim: 'Lâmina do Eclipse', arcanista: 'Cajado do Eclipse', arqueira: 'Arco do Eclipse', cleriga: 'Cetro do Eclipse' },
+  arma_tempestade: { espadachim: 'Lâmina da Tempestade', arcanista: 'Cajado da Tempestade', arqueira: 'Arco da Tempestade', cleriga: 'Cetro da Tempestade' },
+  arma_lendaria: { espadachim: 'Espada do Último Alvorecer', arcanista: 'Cajado da Aurora Eterna', arqueira: 'Arco da Lua Cheia', cleriga: 'Cetro da Primeira Luz' },
+  arma_mitica: { espadachim: 'Lâmina do Fim dos Tempos', arcanista: 'Cajado do Vazio Radiante', arqueira: 'Arco do Sol Partido', cleriga: 'Cetro do Eclipse Absoluto' },
 };
 defItem('arma_aprendiz', { name: 'Arma de Aprendiz', type: 'weapon', slot: 'weapon', icon: '⚔', color: '#c9b18b', price: 0, rarity: 'common', stats: { atk: 4 }, desc: 'Sua primeira arma. Simples, mas confiável.' });
 defItem('arma_ferro', { name: 'Arma de Ferro Estelar', type: 'weapon', slot: 'weapon', icon: '⚔', color: '#b8c6d8', price: 120, reqLevel: 3, shop: true, rarity: 'uncommon', stats: { atk: 11, hp: 8 }, desc: 'Forjada com ferro caído das estrelas.' });
@@ -119,6 +140,13 @@ defItem('amuleto_anciao', { name: 'Amuleto do Dragão Ancião', type: 'ring', sl
 defItem('reliquia_astral', { name: 'Relíquia Astral', type: 'ring', slot: 'ring', icon: '☼', color: '#ffe08a', price: 380, guild: 'astral', reqRep: 30, rarity: 'epic', stats: { hp: 40, mp: 40, skillPct: .1, healPct: .1 }, desc: 'Exclusiva da Ordem Astral. +10% dano de habilidades e cura.' });
 defItem('martelo_ferro', { name: 'Martelo da Irmandade', type: 'weapon', slot: 'weapon', icon: '⚒', color: '#ffb36b', price: 380, guild: 'ferro', reqRep: 30, rarity: 'epic', stats: { atk: 18, hp: 30, atkPct: .08 }, desc: 'Exclusivo da Irmandade do Ferro. Um símbolo de força.' });
 defItem('manto_veu', { name: 'Manto do Véu', type: 'armor', slot: 'armor', icon: '☾', color: '#c39bff', price: 380, guild: 'veu', reqRep: 30, rarity: 'epic', stats: { def: 9, hp: 24, crit: .08, speed: .25 }, desc: 'Exclusivo do Clã do Véu. Tecido com sombras.' });
+// Arsenal avançado: épicos forjáveis, lendários de fim de jogo e míticos dos chefes secretos.
+defItem('arma_tempestade', { name: 'Arma da Tempestade', type: 'weapon', slot: 'weapon', icon: '⚔', color: '#9fd8ff', price: 620, reqLevel: 11, rarity: 'epic', stats: { atk: 29, crit: .06, speed: .12, skillPct: .04 }, desc: 'Aço temperado com penas da tempestade e essência espectral. Zune antes de cada golpe.' });
+defItem('armadura_tempestade', { name: 'Manto da Tempestade', type: 'armor', slot: 'armor', icon: '⛨', color: '#9fd8ff', price: 560, reqLevel: 11, rarity: 'epic', stats: { def: 19, hp: 78, mp: 26, speed: .1 }, desc: 'Tecido com penas de Zephyros; desvia do vento e da chuva.' });
+defItem('arma_lendaria', { name: 'Arma do Último Alvorecer', type: 'weapon', slot: 'weapon', icon: '⚔', color: '#ffcf6a', price: 1500, reqLevel: 15, rarity: 'legendary', stats: { atk: 45, crit: .08, atkPct: .07, skillPct: .1 }, desc: 'Forjada com escamas do dragão de cinzas e luz da primeira aurora.' });
+defItem('armadura_lendaria', { name: 'Égide do Último Eclipse', type: 'armor', slot: 'armor', icon: '⛨', color: '#ffcf6a', price: 1300, reqLevel: 15, rarity: 'legendary', stats: { def: 28, hp: 130, mp: 42, skillPct: .06, healPct: .08 }, desc: 'Placas banhadas em fogo vulcânico que absorvem o impacto das chamas.' });
+defItem('anel_eclipse', { name: 'Selo do Eclipse', type: 'ring', slot: 'ring', icon: '◈', color: '#ff8fa3', price: 1800, reqLevel: 17, rarity: 'mythic', stats: { atk: 13, def: 9, hp: 72, mp: 42, crit: .09, skillPct: .1, speed: .15 }, desc: 'Um núcleo do eclipse lapidado. Pulsa como um coração de luz e sombra.' });
+defItem('arma_mitica', { name: 'Arma do Fim dos Tempos', type: 'weapon', slot: 'weapon', icon: '⚔', color: '#ff8fa3', price: 2600, reqLevel: 18, rarity: 'mythic', stats: { atk: 58, crit: .1, atkPct: .08, skillPct: .12 }, desc: 'Forjada com o Eco do Eclipse. Dizem que corta tanto a matéria quanto o destino.' });
 
 const SHOP_GOODS = ['pocao_vida', 'pocao_maior', 'pocao_mana', 'elixir', 'arma_ferro', 'arma_cristal', 'arma_eclipse', 'armadura_viagem', 'armadura_ferro', 'armadura_cristal', 'anel_lunar', 'anel_igneo'];
 const GUILD_GOODS = { astral: 'reliquia_astral', ferro: 'martelo_ferro', veu: 'manto_veu' };
@@ -129,6 +157,12 @@ const RECIPES = [
   { id: 'r_elixir', out: 'elixir', name: 'Destilar Elixir do Eclipse', mats: { brasa_cultista: 1, cristal_gelido: 2, poeira_estelar: 1 }, gold: 25 },
   { id: 'r_chave', out: 'chave_tesouro', name: 'Forjar Chave de Tesouro', mats: { osso_antigo: 2, presa_goblin: 2 }, gold: 20 },
   { id: 'r_anel_tempestade', out: 'anel_tempestade', name: 'Forjar Anel da Tempestade', mats: { pena_tempestade: 3, essencia_espectral: 2, cristal_gelido: 2 }, gold: 120 },
+  { id: 'r_arma_tempestade', out: 'arma_tempestade', name: 'Forjar Arma da Tempestade', mats: { pena_tempestade: 5, essencia_espectral: 2, cristal_gelido: 4 }, gold: 280, reqBoss: 'wyvern' },
+  { id: 'r_armadura_tempestade', out: 'armadura_tempestade', name: 'Forjar Manto da Tempestade', mats: { pena_tempestade: 4, essencia_espectral: 3, cristal_gelido: 3 }, gold: 220, reqBoss: 'wyvern' },
+  { id: 'r_arma_lendaria', out: 'arma_lendaria', name: 'Forjar Arma do Último Alvorecer', mats: { escama_dragao: 6, brasa_cultista: 4, poeira_estelar: 4 }, gold: 520, reqBoss: 'dragao_cinza' },
+  { id: 'r_armadura_lendaria', out: 'armadura_lendaria', name: 'Forjar Égide do Último Eclipse', mats: { escama_dragao: 5, nucleo_de_pedra: 5, cristal_gelido: 4 }, gold: 480, reqBoss: 'dragao_cinza' },
+  { id: 'r_anel_eclipse', out: 'anel_eclipse', name: 'Forjar Selo do Eclipse', mats: { nucleo_do_eclipse: 2, poeira_estelar: 4, essencia_espectral: 3 }, gold: 800, reqBoss: 'sombra_herdeiro' },
+  { id: 'r_arma_mitica', out: 'arma_mitica', name: 'Forjar Arma do Fim dos Tempos', mats: { nucleo_do_eclipse: 3, escama_dragao: 6, poeira_estelar: 6 }, gold: 1100, reqBoss: 'eco_eclipse' },
 ];
 
 // ---------- GUILDAS ----------
@@ -171,8 +205,10 @@ const POIS = {
   penhasco: { id: 'penhasco', name: 'Ninho da Tempestade', icon: '≋', pos: [126, -198], r: 18, boss: 'wyvern', level: 13, desc: 'Ventos uivam entre pináculos de gelo. Zephyros, a tempestade alada, guarda seu ninho.' },
   acampamento: { id: 'acampamento', name: 'Acampamento Goblin', icon: '⚑', pos: [-66, 26], r: 16, boss: 'goblin_chefe', level: 6, desc: 'Fogueiras, totens e gritos. O Chefe Goblin comanda a horda que desce sobre o vale.' },
   ninho_anciao: { id: 'ninho_anciao', name: 'Ninho do Dragão Ancião', icon: '⬟', pos: [298, 302], r: 20, boss: 'dragao_anciao', level: 18, desc: 'Ossos de gigantes cobrem a cratera. Um dragão que viu o primeiro eclipse ainda respira aqui.' },
+  cripta: { id: 'cripta', name: 'Cripta do Primeiro Herdeiro', icon: '☠', pos: [-118, 246], r: 17, boss: 'sombra_herdeiro', level: 15, secret: true, unlockBosses: ['rei_espectro', 'goblin_chefe'], desc: 'Uma cripta esquecida onde o primeiro herdeiro de Aurélia ainda vela um juramento quebrado.' },
+  fenda: { id: 'fenda', name: 'Fenda do Eclipse', icon: '✺', pos: [-286, 110], r: 18, boss: 'eco_eclipse', level: 17, secret: true, unlockBosses: ['dragao_cinza', 'guardiao_cristal', 'rainha_aranha'], desc: 'Uma fenda silenciosa onde o próprio eclipse parece respirar e observar quem se aproxima.' },
 };
-const POI_COLORS = { dragao_cinza: '#ff8a4f', guardiao_cristal: '#8fe9ff', rainha_aranha: '#b08cff', wyvern: '#9fd8ff', lobo_alfa: '#c3b6ff', rei_espectro: '#c3b6ff', goblin_chefe: '#8fe0a8', dragao_anciao: '#ffcf6a' };
+const POI_COLORS = { dragao_cinza: '#ff8a4f', guardiao_cristal: '#8fe9ff', rainha_aranha: '#b08cff', wyvern: '#9fd8ff', lobo_alfa: '#c3b6ff', rei_espectro: '#c3b6ff', goblin_chefe: '#8fe0a8', dragao_anciao: '#ffcf6a', sombra_herdeiro: '#b9a6ff', eco_eclipse: '#ff8fa3' };
 function poiColor(p) { return POI_COLORS[p.boss] || '#c3b6ff'; }
 const POI_IDS = Object.keys(POIS);
 
@@ -202,7 +238,12 @@ const BOSSES = {
   wyvern: { key: 'wyvern', name: 'Zephyros, a Tempestade Alada', model: 'wyvern', boss: true, hp: 1050, dmg: 25, speed: 5, range: 11, aggro: 30, atkCd: 1.7, xp: 820, gold: [210, 280], scale: 1.85, loot: [['pena_tempestade', 1, 2, 3], ['cristal_gelido', .8, 1, 3], ['chave_tesouro', .35, 1, 1]], floats: true, floatHeight: 2.8, keepDist: 8, projectile: 'ice', element: 'ice', patterns: ['fan', 'cyclone', 'charge'], color: '#9fd8ff', level: 13 },
   goblin_chefe: { key: 'goblin_chefe', name: 'Grubnak, o Chefe Goblin', model: 'goblin', boss: true, hp: 640, dmg: 20, speed: 4.4, range: 2.6, aggro: 28, atkCd: 1.3, xp: 380, gold: [120, 160], scale: 1.65, loot: [['presa_goblin', 1, 2, 3], ['couro_bruto', .8, 1, 2], ['lamina_goblin', .35, 1, 1], ['coroa_goblin', .3, 1, 1]], patterns: ['charge', 'summon', 'slam'], summonType: 'goblin', color: '#7bab58', level: 6 },
   dragao_anciao: { key: 'dragao_anciao', name: 'Eldrakor, o Dragão Ancião', model: 'dragon', boss: true, hp: 1900, dmg: 38, speed: 4.3, range: 3.6, aggro: 32, atkCd: 1.7, xp: 1900, gold: [440, 600], scale: 2.6, loot: [['escama_dragao', 1, 3, 4], ['brasa_cultista', 1, 2, 3], ['amuleto_anciao', .28, 1, 1]], heavy: true, patterns: ['slam', 'breath', 'charge', 'summon'], summonType: 'dragon_whelp', element: 'fire', color: '#ffcf6a', level: 18 },
+  // Chefes secretos: só despertam depois de derrotar os guardiões exigidos pelo POI.
+  sombra_herdeiro: { key: 'sombra_herdeiro', name: 'Aldric, a Sombra do Primeiro Herdeiro', model: 'specter', boss: true, secret: true, hp: 1500, dmg: 34, speed: 4.6, range: 11, aggro: 30, atkCd: 1.6, xp: 1600, gold: [360, 480], scale: 2.15, loot: [['nucleo_do_eclipse', 1, 1, 2], ['essencia_espectral', .9, 2, 3], ['poeira_estelar', .8, 1, 2]], floats: true, floatHeight: 2.2, keepDist: 8, projectile: 'wraith', patterns: ['fan', 'teleport', 'summon', 'howl'], summonType: 'skeleton', color: '#b9a6ff', level: 15 },
+  eco_eclipse: { key: 'eco_eclipse', name: 'Nyx, o Eco do Eclipse', model: 'dragon', boss: true, secret: true, hp: 2300, dmg: 42, speed: 4.8, range: 3.4, aggro: 32, atkCd: 1.6, xp: 2600, gold: [520, 700], scale: 2.5, loot: [['nucleo_do_eclipse', 1, 2, 2], ['escama_dragao', 1, 2, 3], ['poeira_estelar', 1, 2, 3]], heavy: true, patterns: ['slam', 'breath', 'charge', 'summon', 'fan'], summonType: 'dragon_whelp', element: 'fire', color: '#ff8fa3', level: 17 },
 };
+const MAIN_BOSS_KEYS = Object.keys(BOSSES).filter(k => !BOSSES[k].secret);
+const SECRET_BOSS_KEYS = Object.keys(BOSSES).filter(k => BOSSES[k].secret);
 function getMobDef(key) { return MONSTERS[key] || BOSSES[key]; }
 
 // ---------- MISSÕES ----------
@@ -227,7 +268,7 @@ const TRAVELER_DATA = [
   { id: 'yara', name: 'Yara, a Boticária', title: 'Boticária Viajante', color: '#8fe0a8', route: ['ember', 'glacier', 'lumen', 'sylva'], startIdx: 2, angleShift: 1.15, flavor: '“Ervas raras, cristais e elixires. Viajo atrás do que a aurora deixa para trás.”' },
 ];
 const TRAVELER_BASE_GOODS = ['chave_tesouro', 'pocao_maior', 'elixir', 'pena_tempestade', 'essencia_espectral'];
-const TRAVELER_ROTATING = ['arma_cristal', 'armadura_cristal', 'anel_lunar', 'anel_igneo', 'pocao_vida', 'pocao_mana', 'armadura_ferro', 'arma_ferro'];
+const TRAVELER_ROTATING = ['arma_cristal', 'armadura_cristal', 'anel_lunar', 'anel_igneo', 'arma_tempestade', 'armadura_tempestade', 'anel_tempestade', 'pocao_vida', 'pocao_mana', 'armadura_ferro', 'arma_ferro'];
 
 const CHEST_SPOTS = [
   { id: 'bau_lumen', name: 'Baú da Estrada de Lumen', region: 'aurora', pos: [64, 132], tier: 1, locked: false },
@@ -269,5 +310,7 @@ const HELP_HTML = `<div class="help-list">
 <p><b>Montarias:</b> compre cavalos, lobos ou o dragão voador no estabulário e aperte <kbd>H</kbd> para montar. No dragão, segure <kbd>Espaço</kbd> para subir, <kbd>C</kbd> ou <kbd>Shift</kbd> para descer e <kbd>Q</kbd> para cuspir fogo. Atacar desmonta automaticamente.</p>
 <p><b>Diário (J):</b> três tarefas diárias variadas com recompensas próprias e um bônus por concluir todas. O diário também mostra clima, ciclo do dia, mercadores viajantes e baús.</p>
 <p><b>Mercadores e baús:</b> mercadores viajantes percorrem as estradas entre as vilas com estoque rotativo. Baús espalhados pelo mapa rendem ouro e itens e renascem a cada dia; baús trancados pedem uma Chave de Tesouro.</p>
-<p><b>Guildas e talentos:</b> entre em uma guilda para ganhar bônus e equipamentos exclusivos. Cada nível concede pontos de habilidade e talento no painel de Personagem.</p>
+<p><b>Guildas e talentos:</b> entre em uma guilda para ganhar bônus e equipamentos exclusivos. Cada nível concede 1 ponto de habilidade e 1 ponto de talento no painel de Personagem (<kbd>C</kbd>): evolua suas habilidades até o posto 5 e invista talentos em Aço, Vigor ou Eclipse.</p>
+<p><b>Forja e raridades:</b> além de armas e armaduras comuns, forje equipamentos épicos, lendários e míticos com materiais de chefes. Receitas avançadas aparecem na forja depois de derrotar o guardião correspondente.</p>
+<p><b>Chefes secretos:</b> derrotar certos guardiões revela santuários ocultos no mapa. Eles guardam Núcleos do Eclipse, usados nas receitas míticas. São desafios opcionais e não são exigidos para concluir a jornada principal.</p>
 <p><b>Progresso:</b> o jogo salva automaticamente a cada 30 s. Use o menu para salvar manualmente.</p></div>`;

@@ -39,6 +39,18 @@ function regionAt(x, z) {
   }
   return best;
 }
+function poiUnlocked(poi) {
+  if (!poi || !poi.secret) return true;
+  const pl = gameState.player;
+  if (!pl) return false;
+  return (poi.unlockBosses || []).every(k => !!(pl.bossesDefeated && pl.bossesDefeated[k]));
+}
+function poiRevealed(poi) {
+  if (!poi || !poi.secret) return true;
+  const pl = gameState.player;
+  if (!pl) return false;
+  return poiUnlocked(poi) || !!(pl.secretSeen && pl.secretSeen[poi.id]);
+}
 function terrainColorAt(x, z, y, slope) {
   let best = REGIONS.aurora, bw = 0, second = null, sw = 0;
   for (const r of Object.values(REGIONS)) {
@@ -348,24 +360,25 @@ const WORLD = {
   },
   buildPOIs() {
     for (const p of Object.values(POIS)) {
+      const col = poiColor(p);
       const y = terrainHeight(p.pos[0], p.pos[1]);
       const g = new THREE.Group(); g.position.set(p.pos[0], y, p.pos[1]); this.group.add(g);
-      const rune = new THREE.Mesh(new THREE.PlaneGeometry(p.r * 2, p.r * 2), new THREE.MeshBasicMaterial({ map: makeMagicCircleTexture(p.boss === 'dragao_cinza' ? '#ff8a4f' : p.boss === 'guardiao_cristal' ? '#8fe9ff' : '#c3b6ff'), transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+      const rune = new THREE.Mesh(new THREE.PlaneGeometry(p.r * 2, p.r * 2), new THREE.MeshBasicMaterial({ map: makeMagicCircleTexture(col), transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
       rune.rotation.x = -Math.PI / 2; rune.position.y = .12; g.add(rune);
       const n = p.boss === 'dragao_cinza' ? 6 : 4;
       for (let i = 0; i < n; i++) {
         const a = i / n * TAU;
         const px = Math.cos(a) * (p.r * .8), pz = Math.sin(a) * (p.r * .8);
         const h = 4 + (i % 2) * 2;
-        g.add(boxM(.9, h, .9, p.boss === 'dragao_cinza' ? '#5a3a32' : '#8a8f9c', px, h / 2, pz));
+        g.add(boxM(.9, h, .9, p.boss === 'dragao_cinza' ? '#5a3a32' : p.secret ? '#3d3550' : '#8a8f9c', px, h / 2, pz));
         g.add(boxM(1.2, .3, 1.2, '#4a4a55', px, h + .15, pz));
       }
-      const altar = cylM(1.8, 2.2, 1, p.boss === 'dragao_cinza' ? '#5a3a32' : '#9aa9b8', 0, .5, 0, 8);
+      const altar = cylM(1.8, 2.2, 1, p.boss === 'dragao_cinza' ? '#5a3a32' : p.secret ? '#4a3f66' : '#9aa9b8', 0, .5, 0, 8);
       g.add(altar);
-      const core = new THREE.Mesh(new THREE.OctahedronGeometry(.6, 0), new THREE.MeshBasicMaterial({ color: p.boss === 'dragao_cinza' ? '#ff8a4f' : p.boss === 'guardiao_cristal' ? '#8fe9ff' : '#c3b6ff' }));
+      const core = new THREE.Mesh(new THREE.OctahedronGeometry(.6, 0), new THREE.MeshBasicMaterial({ color: col }));
       core.position.y = 2.2; g.add(core);
-      const glow = glowSprite(p.boss === 'dragao_cinza' ? '#ff8a4f' : p.boss === 'guardiao_cristal' ? '#8fe9ff' : '#c3b6ff', 6, .6); glow.position.y = 2.2; g.add(glow);
-      const beacon = new THREE.Mesh(new THREE.CylinderGeometry(.4, .9, 55, 8, 1, true), glowMat(p.boss === 'dragao_cinza' ? '#ff8a4f' : p.boss === 'guardiao_cristal' ? '#8fe9ff' : '#c3b6ff', .13));
+      const glow = glowSprite(col, 6, .6); glow.position.y = 2.2; g.add(glow);
+      const beacon = new THREE.Mesh(new THREE.CylinderGeometry(.4, .9, 55, 8, 1, true), glowMat(col, p.secret ? .2 : .13));
       beacon.position.y = 28; g.add(beacon);
       this.colliders.push({ x: p.pos[0], z: p.pos[1], r: 2.4 });
       p.group = g; p.core = core; p.glow = glow; p.rune = rune; p.beacon = beacon; p.baseY = y;

@@ -401,6 +401,7 @@ const Enemies = {
     if (!pl) return;
     for (const poi of Object.values(POIS)) {
       if (pl.bossesDefeated[poi.boss]) continue;
+      if (poi.secret && !poiUnlocked(poi)) continue;
       const d = dist2D(pl.pos.x, pl.pos.z, poi.pos[0], poi.pos[1]);
       if (d < 32) {
         if (!this.boss || !this.boss.alive) {
@@ -424,6 +425,7 @@ const Enemies = {
     const pl = gameState.player;
     if (!pl) return;
     for (const poi of Object.values(POIS)) {
+      if (poi.secret && !poiUnlocked(poi)) continue;
       if (dist2D(pl.pos.x, pl.pos.z, poi.pos[0], poi.pos[1]) >= 40) continue;
       if (typeof LIVING !== 'undefined') LIVING.onVisit(poi.id);
       if (pl.discovered[poi.id]) continue;

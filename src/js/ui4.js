@@ -178,6 +178,7 @@ Object.assign(UI, {
     const toMap = (wx, wz) => ({ x: C + (wx - p.pos.x) / VIEW * R, y: C + (wz - p.pos.z) / VIEW * R });
     // pontos de interesse
     for (const poi of Object.values(POIS)) {
+      if (poi.secret && !poiRevealed(poi)) continue;
       const q = toMap(poi.pos[0], poi.pos[1]);
       if (Math.hypot(q.x - C, q.y - C) > R + 8) continue;
       const done = p.bossesDefeated[poi.boss];
@@ -278,6 +279,7 @@ Object.assign(UI, {
     }
     // POIs
     for (const poi of Object.values(POIS)) {
+      if (poi.secret && !poiRevealed(poi)) continue;
       const q = toMap(poi.pos[0], poi.pos[1]);
       const done = p?.bossesDefeated[poi.boss];
       const col = done ? '#9aa6ba' : poiColor(poi);

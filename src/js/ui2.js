@@ -74,8 +74,35 @@ Object.assign(UI, {
       const labels = { weapon: 'Arma', armor: 'Armadura', ring: 'Anel' };
       return `<button class="equip-slot" data-act="${it ? 'unequip' : 'none'}" data-slot="${slot}"><span>${labels[slot]}</span><b>${it ? esc(this.itemName(it)) : '— vazio —'}</b></button>`;
     }).join('');
-    const skills = p.skills.map((s, i) => `<div class="recipe"><div class="tn-icon" style="background:${s.icon.color}22;border-color:${s.icon.color}55;color:${s.icon.color}">${i + 1}</div><div class="rinfo"><b>${esc(s.name)}</b><small>${esc(s.desc)}</small></div></div>`).join('');
+    const skills = p.skills.map((s, i) => {
+      const rank = p.skillRank(i);
+      const maxed = rank >= SKILL_MAX_RANK;
+      const cost = p.skillCost(i), cdT = p.skillCooldown(i);
+      const rankStats = s.ult
+        ? `Posto ${rank}/${SKILL_MAX_RANK} · +${rank * 12}% poder · +${rank * 5}% duração`
+        : `Posto ${rank}/${SKILL_MAX_RANK} · +${rank * 12}% dano · ${cdT.toFixed(1)}s recarga · ${cost} MP`;
+      return `<div class="recipe">
+        <div class="tn-icon" style="background:${s.icon.color}22;border-color:${s.icon.color}55;color:${s.icon.color}">${i + 1}</div>
+        <div class="rinfo"><b>${esc(s.name)}</b><small>${esc(s.desc)}</small><small class="gold">${rankStats}</small></div>
+        <button class="btn small ${maxed ? 'ghost' : 'primary'}" data-act="skillup" data-i="${i}" ${maxed || p.skillPoints < 1 ? 'disabled' : ''}>${maxed ? 'Máximo' : 'Evoluir'}</button>
+      </div>`;
+    }).join('');
     const rep = p.guild ? p.rep[p.guild] || 0 : 0;
+    const mainDefeated = MAIN_BOSS_KEYS.filter(k => p.bossesDefeated[k]).length;
+    const secretDefeated = SECRET_BOSS_KEYS.filter(k => p.bossesDefeated[k]).length;
+    const talentCols = TALENT_COLUMNS.map(col => {
+      const nodes = Object.values(TALENTS).filter(t => t.col === col.id).map(t => {
+        const rank = p.talentRanks?.[t.id] || 0;
+        const maxed = rank >= t.max;
+        const locked = maxed || p.talentPoints < 1;
+        return `<button class="tnode ${maxed ? 'maxed' : ''} ${locked ? 'locked' : ''}" data-act="talent" data-id="${t.id}" ${locked ? 'disabled' : ''}>
+          <span class="tn-icon">${t.icon}</span>
+          <span><b>${esc(t.name)}</b><small>${esc(t.desc)}</small></span>
+          <span class="ranks">${rank}/${t.max}</span>
+        </button>`;
+      }).join('');
+      return `<div class="talent-col"><h3>${esc(col.name)}</h3><div class="tsub">${esc(col.sub)}</div>${nodes}</div>`;
+    }).join('');
     return `<div class="grid2">
       <div class="panel"><h3>Equipamento</h3><div class="equip-row">${eq}</div>
         <div style="height:9px"></div>
@@ -98,14 +125,23 @@ Object.assign(UI, {
       </div>
     </div>
     <div class="grid2" style="margin-top:11px">
-      <div class="panel"><h3>Habilidades</h3><div class="recipes">${skills}</div></div>
+      <div class="panel"><h3>Habilidades</h3>
+        <div class="small muted" style="margin:-4px 0 8px">Pontos de habilidade: <b class="gold">${p.skillPoints}</b> · cada posto aumenta dano, cura e reduz recarga.</div>
+        <div class="recipes">${skills}</div>
+      </div>
       <div class="panel"><h3>Bênçãos e dicas</h3>
         <div class="kv"><span>Guilda</span><b>${p.guild ? esc(GUILDS[p.guild].perk) : 'Entre em uma guilda para ganhar bônus.'}</b></div>
         <div class="kv"><span>Despertar</span><b>${Math.floor(p.awakening)}% — tecla 4</b></div>
         <div class="kv"><span>Missões</span><b>Quadros de contratos nas 4 vilas</b></div>
-        <div class="kv"><span>Chefes</span><b>${Object.keys(p.bossesDefeated).length} / ${Object.keys(BOSSES).length} derrotados</b></div>
-        <p class="small muted" style="margin:9px 0 0">Equipamentos de guilda exigem 30 de reputação. Contratos rendem ouro, XP e reputação.</p>
+        <div class="kv"><span>Chefes</span><b>${mainDefeated} / ${MAIN_BOSS_KEYS.length} derrotados</b></div>
+        <div class="kv"><span>Chefes secretos</span><b>${secretDefeated} / ${SECRET_BOSS_KEYS.length} derrotados</b></div>
+        <p class="small muted" style="margin:9px 0 0">Equipamentos de guilda exigem 30 de reputação. Chefes secretos surgem no mapa após derrotar os guardiões certos e rendem Núcleos do Eclipse para receitas míticas.</p>
       </div>
+    </div>
+    <div class="panel" style="margin-top:11px">
+      <h3>Talentos</h3>
+      <div class="small muted" style="margin:-4px 0 8px">Pontos de talento: <b class="gold">${p.talentPoints}</b> · cada talento tem 5 postos. Você ganha 1 ponto de habilidade e 1 de talento por nível.</div>
+      <div class="talent-cols">${talentCols}</div>
     </div>`;
   },
 
@@ -124,8 +160,8 @@ Object.assign(UI, {
     if (sel) {
       const canEquip = !!sel.slot && (!sel.reqLevel || p.level >= sel.reqLevel) && (!sel.guild || p.guild === sel.guild);
       detail = `<div class="item-detail">
-        <h4 style="color:${sel.color || 'var(--paper)'}">${esc(this.itemName(sel))}</h4>
-        <div class="muted tiny">${this.itemTypeLabel(sel)}${sel.price ? ' · valor ' + sel.price + ' ◈' : ''}${sel.reqLevel ? ' · Nv ' + sel.reqLevel : ''}</div>
+        <h4 style="color:${rarityColor(sel)}">${esc(this.itemName(sel))}</h4>
+        <div class="muted tiny">${rarityName(sel)} · ${this.itemTypeLabel(sel)}${sel.price ? ' · valor ' + sel.price + ' ◈' : ''}${sel.reqLevel ? ' · Nv ' + sel.reqLevel : ''}</div>
         <div class="idesc">${esc(sel.desc || '')}</div>
         ${this.itemStatsHTML(sel)}
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px">
@@ -228,8 +264,9 @@ Object.assign(UI, {
         <div class="kv"><span>Floresta dos Sussurros</span><b>Nv 4–8 · Sylva</b></div>
         <div class="kv"><span>Pico de Cristal</span><b>Nv 8–12 · Glacial</b></div>
         <div class="kv"><span>Terras de Cinza</span><b>Nv 12–16 · Brasa</b></div>
-        <p class="small muted">Explore os pontos de interesse e derrote os chefes de cada região para completar a jornada.</p>
-        <div class="kv"><span>Chefes derrotados</span><b>${Object.keys(gameState.player?.bossesDefeated || {}).length} / ${Object.keys(BOSSES).length}</b></div>
+        <p class="small muted">Explore os pontos de interesse e derrote os chefes de cada região para completar a jornada. Guardiões secretos opcionais surgem no mapa após certas vitórias.</p>
+        <div class="kv"><span>Chefes derrotados</span><b>${MAIN_BOSS_KEYS.filter(k => gameState.player?.bossesDefeated?.[k]).length} / ${MAIN_BOSS_KEYS.length}</b></div>
+        <div class="kv"><span>Chefes secretos</span><b>${SECRET_BOSS_KEYS.filter(k => gameState.player?.bossesDefeated?.[k]).length} / ${SECRET_BOSS_KEYS.length}</b></div>
       </div></div>`;
   },
   panelSettings() {
@@ -246,7 +283,8 @@ Object.assign(UI, {
         <div class="kv"><span>Tempo de jogo</span><b>${Math.floor(gameState.time / 60)} min</b></div>
         <div class="kv"><span>Abates</span><b>${gameState.player?.stats.kills || 0}</b></div>
         <div class="kv"><span>Missões</span><b>${gameState.player?.stats.quests || 0}</b></div>
-        <div class="kv"><span>Chefes</span><b>${Object.keys(gameState.player?.bossesDefeated || {}).length} / ${Object.keys(BOSSES).length}</b></div>
+        <div class="kv"><span>Chefes</span><b>${MAIN_BOSS_KEYS.filter(k => gameState.player?.bossesDefeated?.[k]).length} / ${MAIN_BOSS_KEYS.length}</b></div>
+        <div class="kv"><span>Chefes secretos</span><b>${SECRET_BOSS_KEYS.filter(k => gameState.player?.bossesDefeated?.[k]).length} / ${SECRET_BOSS_KEYS.length}</b></div>
         <p class="small muted">O jogo salva automaticamente a cada 30 segundos. Use o botão abaixo para salvar agora.</p>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
           <button class="btn small primary" data-act="save">Salvar agora</button>
@@ -259,13 +297,14 @@ Object.assign(UI, {
   panelMap() {
     return `<div class="map-layout"><div><canvas id="big-map" width="640" height="640"></canvas><div class="small muted" style="margin-top:5px">Clique no mapa para marcar um destino. A bússola e o minimapa mostram a distância.</div></div>
       <div><div class="panel"><h3>Legenda</h3><div class="map-legend">
-        <span><i style="background:#ffe08a"></i>Vilas</span><span><i style="background:#c3b6ff"></i>Chefes</span><span><i style="background:#8fe9ff"></i>Destino</span><span><i style="background:#ff6158"></i>Inimigos</span><span><i style="background:#ffe9a8"></i>Baús</span><span><i style="background:#8fe0a8"></i>Viajantes</span>
+        <span><i style="background:#ffe08a"></i>Vilas</span><span><i style="background:#c3b6ff"></i>Chefes</span><span><i style="background:#ff8fa3"></i>Secretos</span><span><i style="background:#8fe9ff"></i>Destino</span><span><i style="background:#ff6158"></i>Inimigos</span><span><i style="background:#ffe9a8"></i>Baús</span><span><i style="background:#8fe0a8"></i>Viajantes</span>
       </div></div>
       <div class="panel" style="margin-top:9px"><h3>Regiões</h3>
         ${Object.values(REGIONS).map(r => `<div class="kv"><span style="color:${r.colors[1]}">${esc(r.name)}</span><b>Nv ${r.level[0]}–${r.level[1]}</b></div>`).join('')}
       </div>
       <div class="panel" style="margin-top:9px"><h3>Destino</h3><div id="waypoint-info" class="small muted">${WORLD.waypoint ? 'Destino marcado.' : 'Nenhum destino marcado.'}</div>
-        <button class="btn small ghost wide" style="margin-top:7px" data-act="clearwaypoint">Limpar destino</button></div>
+        <button class="btn small ghost wide" style="margin-top:7px" data-act="clearwaypoint">Limpar destino</button>
+        <p class="small muted" style="margin-top:8px">Chefes secretos aparecem no mapa depois que você derrota os guardiões exigidos.</p></div>
       </div></div>`;
   },
 });

@@ -679,6 +679,22 @@ const CLASSES = {
 const CLASS_IDS = Object.keys(CLASSES);
 for (const cid of CLASS_IDS) CLASSES[cid].skills.forEach((s, i) => { s.classId = cid; s.index = i; });
 
+// ---------- TALENTOS (poderes passivos ganhos ao subir de nível) ----------
+const TALENTS = {
+  lamina: { id: 'lamina', name: 'Lâmina Afiada', icon: '⚔', col: 'aco', max: 5, per: .03, desc: '+3% de ataque por posto.' },
+  instinto: { id: 'instinto', name: 'Instinto de Caça', icon: '✦', col: 'aco', max: 5, per: .015, desc: '+1,5% de crítico por posto.' },
+  vitalidade: { id: 'vitalidade', name: 'Vitalidade', icon: '♥', col: 'vigor', max: 5, per: .03, desc: '+3% de vida máxima por posto.' },
+  couraca: { id: 'couraca', name: 'Couraça', icon: '⛨', col: 'vigor', max: 5, per: 2, desc: '+2 de defesa por posto.' },
+  canalizacao: { id: 'canalizacao', name: 'Canalização', icon: '✺', col: 'eclipse', max: 5, per: .03, desc: '+3% de dano de habilidade por posto.' },
+  fluxo: { id: 'fluxo', name: 'Fluxo Arcano', icon: '◈', col: 'eclipse', max: 5, per: .04, desc: '+4% de mana máxima por posto.' },
+};
+const TALENT_COLUMNS = [
+  { id: 'aco', name: 'Aço', sub: 'Força bruta' },
+  { id: 'vigor', name: 'Vigor', sub: 'Sobrevivência' },
+  { id: 'eclipse', name: 'Eclipse', sub: 'Poder arcano' },
+];
+const SKILL_MAX_RANK = 5;
+
 // ---------- ITENS ----------
 const ITEMS = {};
 function defItem(id, o) { o.id = id; ITEMS[id] = o; return o; }
@@ -693,6 +709,7 @@ const MATS = [
   ['essencia_espectral', 'Essência Espectral', '✦', '#b9a6ff', 15], ['chave_tesouro', 'Chave de Tesouro', '⚿', '#ffe08a', 45],
   ['erva_lunar', 'Erva Lunar', '☘', '#8fe0a8', 9], ['erva_solar', 'Erva Solar', '✿', '#ffd27a', 11],
   ['flor_eclipse', 'Flor do Eclipse', '✺', '#c3b6ff', 18],
+  ['nucleo_do_eclipse', 'Núcleo do Eclipse', '◈', '#ff9bb0', 140],
 ];
 for (const [id, name, icon, color, price] of MATS) defItem(id, { name, type: 'material', icon, color, price, stack: true, desc: 'Material de artesanato e trocas.' });
 
@@ -702,6 +719,7 @@ const RARITIES = {
   rare: { name: 'Raro', color: '#8fd4ff' },
   epic: { name: 'Épico', color: '#c3a6ff' },
   legendary: { name: 'Lendário', color: '#ffcf6a' },
+  mythic: { name: 'Mítico', color: '#ff8fa3' },
 };
 function rarityName(it) { return (RARITIES[it?.rarity || 'common'] || RARITIES.common).name; }
 function rarityColor(it) { return (RARITIES[it?.rarity || 'common'] || RARITIES.common).color; }
@@ -716,6 +734,9 @@ const WEAPON_NAMES = {
   arma_ferro: { espadachim: 'Lâmina de Ferro Estelar', arcanista: 'Cajado de Ferro Estelar', arqueira: 'Arco de Ferro Estelar', cleriga: 'Cetro de Ferro Estelar' },
   arma_cristal: { espadachim: 'Espada de Cristal', arcanista: 'Cajado de Cristal', arqueira: 'Arco de Cristal', cleriga: 'Cetro de Cristal' },
   arma_eclipse: { espadachim: 'Lâmina do Eclipse', arcanista: 'Cajado do Eclipse', arqueira: 'Arco do Eclipse', cleriga: 'Cetro do Eclipse' },
+  arma_tempestade: { espadachim: 'Lâmina da Tempestade', arcanista: 'Cajado da Tempestade', arqueira: 'Arco da Tempestade', cleriga: 'Cetro da Tempestade' },
+  arma_lendaria: { espadachim: 'Espada do Último Alvorecer', arcanista: 'Cajado da Aurora Eterna', arqueira: 'Arco da Lua Cheia', cleriga: 'Cetro da Primeira Luz' },
+  arma_mitica: { espadachim: 'Lâmina do Fim dos Tempos', arcanista: 'Cajado do Vazio Radiante', arqueira: 'Arco do Sol Partido', cleriga: 'Cetro do Eclipse Absoluto' },
 };
 defItem('arma_aprendiz', { name: 'Arma de Aprendiz', type: 'weapon', slot: 'weapon', icon: '⚔', color: '#c9b18b', price: 0, rarity: 'common', stats: { atk: 4 }, desc: 'Sua primeira arma. Simples, mas confiável.' });
 defItem('arma_ferro', { name: 'Arma de Ferro Estelar', type: 'weapon', slot: 'weapon', icon: '⚔', color: '#b8c6d8', price: 120, reqLevel: 3, shop: true, rarity: 'uncommon', stats: { atk: 11, hp: 8 }, desc: 'Forjada com ferro caído das estrelas.' });
@@ -733,6 +754,13 @@ defItem('amuleto_anciao', { name: 'Amuleto do Dragão Ancião', type: 'ring', sl
 defItem('reliquia_astral', { name: 'Relíquia Astral', type: 'ring', slot: 'ring', icon: '☼', color: '#ffe08a', price: 380, guild: 'astral', reqRep: 30, rarity: 'epic', stats: { hp: 40, mp: 40, skillPct: .1, healPct: .1 }, desc: 'Exclusiva da Ordem Astral. +10% dano de habilidades e cura.' });
 defItem('martelo_ferro', { name: 'Martelo da Irmandade', type: 'weapon', slot: 'weapon', icon: '⚒', color: '#ffb36b', price: 380, guild: 'ferro', reqRep: 30, rarity: 'epic', stats: { atk: 18, hp: 30, atkPct: .08 }, desc: 'Exclusivo da Irmandade do Ferro. Um símbolo de força.' });
 defItem('manto_veu', { name: 'Manto do Véu', type: 'armor', slot: 'armor', icon: '☾', color: '#c39bff', price: 380, guild: 'veu', reqRep: 30, rarity: 'epic', stats: { def: 9, hp: 24, crit: .08, speed: .25 }, desc: 'Exclusivo do Clã do Véu. Tecido com sombras.' });
+// Arsenal avançado: épicos forjáveis, lendários de fim de jogo e míticos dos chefes secretos.
+defItem('arma_tempestade', { name: 'Arma da Tempestade', type: 'weapon', slot: 'weapon', icon: '⚔', color: '#9fd8ff', price: 620, reqLevel: 11, rarity: 'epic', stats: { atk: 29, crit: .06, speed: .12, skillPct: .04 }, desc: 'Aço temperado com penas da tempestade e essência espectral. Zune antes de cada golpe.' });
+defItem('armadura_tempestade', { name: 'Manto da Tempestade', type: 'armor', slot: 'armor', icon: '⛨', color: '#9fd8ff', price: 560, reqLevel: 11, rarity: 'epic', stats: { def: 19, hp: 78, mp: 26, speed: .1 }, desc: 'Tecido com penas de Zephyros; desvia do vento e da chuva.' });
+defItem('arma_lendaria', { name: 'Arma do Último Alvorecer', type: 'weapon', slot: 'weapon', icon: '⚔', color: '#ffcf6a', price: 1500, reqLevel: 15, rarity: 'legendary', stats: { atk: 45, crit: .08, atkPct: .07, skillPct: .1 }, desc: 'Forjada com escamas do dragão de cinzas e luz da primeira aurora.' });
+defItem('armadura_lendaria', { name: 'Égide do Último Eclipse', type: 'armor', slot: 'armor', icon: '⛨', color: '#ffcf6a', price: 1300, reqLevel: 15, rarity: 'legendary', stats: { def: 28, hp: 130, mp: 42, skillPct: .06, healPct: .08 }, desc: 'Placas banhadas em fogo vulcânico que absorvem o impacto das chamas.' });
+defItem('anel_eclipse', { name: 'Selo do Eclipse', type: 'ring', slot: 'ring', icon: '◈', color: '#ff8fa3', price: 1800, reqLevel: 17, rarity: 'mythic', stats: { atk: 13, def: 9, hp: 72, mp: 42, crit: .09, skillPct: .1, speed: .15 }, desc: 'Um núcleo do eclipse lapidado. Pulsa como um coração de luz e sombra.' });
+defItem('arma_mitica', { name: 'Arma do Fim dos Tempos', type: 'weapon', slot: 'weapon', icon: '⚔', color: '#ff8fa3', price: 2600, reqLevel: 18, rarity: 'mythic', stats: { atk: 58, crit: .1, atkPct: .08, skillPct: .12 }, desc: 'Forjada com o Eco do Eclipse. Dizem que corta tanto a matéria quanto o destino.' });
 
 const SHOP_GOODS = ['pocao_vida', 'pocao_maior', 'pocao_mana', 'elixir', 'arma_ferro', 'arma_cristal', 'arma_eclipse', 'armadura_viagem', 'armadura_ferro', 'armadura_cristal', 'anel_lunar', 'anel_igneo'];
 const GUILD_GOODS = { astral: 'reliquia_astral', ferro: 'martelo_ferro', veu: 'manto_veu' };
@@ -743,6 +771,12 @@ const RECIPES = [
   { id: 'r_elixir', out: 'elixir', name: 'Destilar Elixir do Eclipse', mats: { brasa_cultista: 1, cristal_gelido: 2, poeira_estelar: 1 }, gold: 25 },
   { id: 'r_chave', out: 'chave_tesouro', name: 'Forjar Chave de Tesouro', mats: { osso_antigo: 2, presa_goblin: 2 }, gold: 20 },
   { id: 'r_anel_tempestade', out: 'anel_tempestade', name: 'Forjar Anel da Tempestade', mats: { pena_tempestade: 3, essencia_espectral: 2, cristal_gelido: 2 }, gold: 120 },
+  { id: 'r_arma_tempestade', out: 'arma_tempestade', name: 'Forjar Arma da Tempestade', mats: { pena_tempestade: 5, essencia_espectral: 2, cristal_gelido: 4 }, gold: 280, reqBoss: 'wyvern' },
+  { id: 'r_armadura_tempestade', out: 'armadura_tempestade', name: 'Forjar Manto da Tempestade', mats: { pena_tempestade: 4, essencia_espectral: 3, cristal_gelido: 3 }, gold: 220, reqBoss: 'wyvern' },
+  { id: 'r_arma_lendaria', out: 'arma_lendaria', name: 'Forjar Arma do Último Alvorecer', mats: { escama_dragao: 6, brasa_cultista: 4, poeira_estelar: 4 }, gold: 520, reqBoss: 'dragao_cinza' },
+  { id: 'r_armadura_lendaria', out: 'armadura_lendaria', name: 'Forjar Égide do Último Eclipse', mats: { escama_dragao: 5, nucleo_de_pedra: 5, cristal_gelido: 4 }, gold: 480, reqBoss: 'dragao_cinza' },
+  { id: 'r_anel_eclipse', out: 'anel_eclipse', name: 'Forjar Selo do Eclipse', mats: { nucleo_do_eclipse: 2, poeira_estelar: 4, essencia_espectral: 3 }, gold: 800, reqBoss: 'sombra_herdeiro' },
+  { id: 'r_arma_mitica', out: 'arma_mitica', name: 'Forjar Arma do Fim dos Tempos', mats: { nucleo_do_eclipse: 3, escama_dragao: 6, poeira_estelar: 6 }, gold: 1100, reqBoss: 'eco_eclipse' },
 ];
 
 // ---------- GUILDAS ----------
@@ -785,8 +819,10 @@ const POIS = {
   penhasco: { id: 'penhasco', name: 'Ninho da Tempestade', icon: '≋', pos: [126, -198], r: 18, boss: 'wyvern', level: 13, desc: 'Ventos uivam entre pináculos de gelo. Zephyros, a tempestade alada, guarda seu ninho.' },
   acampamento: { id: 'acampamento', name: 'Acampamento Goblin', icon: '⚑', pos: [-66, 26], r: 16, boss: 'goblin_chefe', level: 6, desc: 'Fogueiras, totens e gritos. O Chefe Goblin comanda a horda que desce sobre o vale.' },
   ninho_anciao: { id: 'ninho_anciao', name: 'Ninho do Dragão Ancião', icon: '⬟', pos: [298, 302], r: 20, boss: 'dragao_anciao', level: 18, desc: 'Ossos de gigantes cobrem a cratera. Um dragão que viu o primeiro eclipse ainda respira aqui.' },
+  cripta: { id: 'cripta', name: 'Cripta do Primeiro Herdeiro', icon: '☠', pos: [-118, 246], r: 17, boss: 'sombra_herdeiro', level: 15, secret: true, unlockBosses: ['rei_espectro', 'goblin_chefe'], desc: 'Uma cripta esquecida onde o primeiro herdeiro de Aurélia ainda vela um juramento quebrado.' },
+  fenda: { id: 'fenda', name: 'Fenda do Eclipse', icon: '✺', pos: [-286, 110], r: 18, boss: 'eco_eclipse', level: 17, secret: true, unlockBosses: ['dragao_cinza', 'guardiao_cristal', 'rainha_aranha'], desc: 'Uma fenda silenciosa onde o próprio eclipse parece respirar e observar quem se aproxima.' },
 };
-const POI_COLORS = { dragao_cinza: '#ff8a4f', guardiao_cristal: '#8fe9ff', rainha_aranha: '#b08cff', wyvern: '#9fd8ff', lobo_alfa: '#c3b6ff', rei_espectro: '#c3b6ff', goblin_chefe: '#8fe0a8', dragao_anciao: '#ffcf6a' };
+const POI_COLORS = { dragao_cinza: '#ff8a4f', guardiao_cristal: '#8fe9ff', rainha_aranha: '#b08cff', wyvern: '#9fd8ff', lobo_alfa: '#c3b6ff', rei_espectro: '#c3b6ff', goblin_chefe: '#8fe0a8', dragao_anciao: '#ffcf6a', sombra_herdeiro: '#b9a6ff', eco_eclipse: '#ff8fa3' };
 function poiColor(p) { return POI_COLORS[p.boss] || '#c3b6ff'; }
 const POI_IDS = Object.keys(POIS);
 
@@ -816,7 +852,12 @@ const BOSSES = {
   wyvern: { key: 'wyvern', name: 'Zephyros, a Tempestade Alada', model: 'wyvern', boss: true, hp: 1050, dmg: 25, speed: 5, range: 11, aggro: 30, atkCd: 1.7, xp: 820, gold: [210, 280], scale: 1.85, loot: [['pena_tempestade', 1, 2, 3], ['cristal_gelido', .8, 1, 3], ['chave_tesouro', .35, 1, 1]], floats: true, floatHeight: 2.8, keepDist: 8, projectile: 'ice', element: 'ice', patterns: ['fan', 'cyclone', 'charge'], color: '#9fd8ff', level: 13 },
   goblin_chefe: { key: 'goblin_chefe', name: 'Grubnak, o Chefe Goblin', model: 'goblin', boss: true, hp: 640, dmg: 20, speed: 4.4, range: 2.6, aggro: 28, atkCd: 1.3, xp: 380, gold: [120, 160], scale: 1.65, loot: [['presa_goblin', 1, 2, 3], ['couro_bruto', .8, 1, 2], ['lamina_goblin', .35, 1, 1], ['coroa_goblin', .3, 1, 1]], patterns: ['charge', 'summon', 'slam'], summonType: 'goblin', color: '#7bab58', level: 6 },
   dragao_anciao: { key: 'dragao_anciao', name: 'Eldrakor, o Dragão Ancião', model: 'dragon', boss: true, hp: 1900, dmg: 38, speed: 4.3, range: 3.6, aggro: 32, atkCd: 1.7, xp: 1900, gold: [440, 600], scale: 2.6, loot: [['escama_dragao', 1, 3, 4], ['brasa_cultista', 1, 2, 3], ['amuleto_anciao', .28, 1, 1]], heavy: true, patterns: ['slam', 'breath', 'charge', 'summon'], summonType: 'dragon_whelp', element: 'fire', color: '#ffcf6a', level: 18 },
+  // Chefes secretos: só despertam depois de derrotar os guardiões exigidos pelo POI.
+  sombra_herdeiro: { key: 'sombra_herdeiro', name: 'Aldric, a Sombra do Primeiro Herdeiro', model: 'specter', boss: true, secret: true, hp: 1500, dmg: 34, speed: 4.6, range: 11, aggro: 30, atkCd: 1.6, xp: 1600, gold: [360, 480], scale: 2.15, loot: [['nucleo_do_eclipse', 1, 1, 2], ['essencia_espectral', .9, 2, 3], ['poeira_estelar', .8, 1, 2]], floats: true, floatHeight: 2.2, keepDist: 8, projectile: 'wraith', patterns: ['fan', 'teleport', 'summon', 'howl'], summonType: 'skeleton', color: '#b9a6ff', level: 15 },
+  eco_eclipse: { key: 'eco_eclipse', name: 'Nyx, o Eco do Eclipse', model: 'dragon', boss: true, secret: true, hp: 2300, dmg: 42, speed: 4.8, range: 3.4, aggro: 32, atkCd: 1.6, xp: 2600, gold: [520, 700], scale: 2.5, loot: [['nucleo_do_eclipse', 1, 2, 2], ['escama_dragao', 1, 2, 3], ['poeira_estelar', 1, 2, 3]], heavy: true, patterns: ['slam', 'breath', 'charge', 'summon', 'fan'], summonType: 'dragon_whelp', element: 'fire', color: '#ff8fa3', level: 17 },
 };
+const MAIN_BOSS_KEYS = Object.keys(BOSSES).filter(k => !BOSSES[k].secret);
+const SECRET_BOSS_KEYS = Object.keys(BOSSES).filter(k => BOSSES[k].secret);
 function getMobDef(key) { return MONSTERS[key] || BOSSES[key]; }
 
 // ---------- MISSÕES ----------
@@ -841,7 +882,7 @@ const TRAVELER_DATA = [
   { id: 'yara', name: 'Yara, a Boticária', title: 'Boticária Viajante', color: '#8fe0a8', route: ['ember', 'glacier', 'lumen', 'sylva'], startIdx: 2, angleShift: 1.15, flavor: '“Ervas raras, cristais e elixires. Viajo atrás do que a aurora deixa para trás.”' },
 ];
 const TRAVELER_BASE_GOODS = ['chave_tesouro', 'pocao_maior', 'elixir', 'pena_tempestade', 'essencia_espectral'];
-const TRAVELER_ROTATING = ['arma_cristal', 'armadura_cristal', 'anel_lunar', 'anel_igneo', 'pocao_vida', 'pocao_mana', 'armadura_ferro', 'arma_ferro'];
+const TRAVELER_ROTATING = ['arma_cristal', 'armadura_cristal', 'anel_lunar', 'anel_igneo', 'arma_tempestade', 'armadura_tempestade', 'anel_tempestade', 'pocao_vida', 'pocao_mana', 'armadura_ferro', 'arma_ferro'];
 
 const CHEST_SPOTS = [
   { id: 'bau_lumen', name: 'Baú da Estrada de Lumen', region: 'aurora', pos: [64, 132], tier: 1, locked: false },
@@ -883,7 +924,9 @@ const HELP_HTML = `<div class="help-list">
 <p><b>Montarias:</b> compre cavalos, lobos ou o dragão voador no estabulário e aperte <kbd>H</kbd> para montar. No dragão, segure <kbd>Espaço</kbd> para subir, <kbd>C</kbd> ou <kbd>Shift</kbd> para descer e <kbd>Q</kbd> para cuspir fogo. Atacar desmonta automaticamente.</p>
 <p><b>Diário (J):</b> três tarefas diárias variadas com recompensas próprias e um bônus por concluir todas. O diário também mostra clima, ciclo do dia, mercadores viajantes e baús.</p>
 <p><b>Mercadores e baús:</b> mercadores viajantes percorrem as estradas entre as vilas com estoque rotativo. Baús espalhados pelo mapa rendem ouro e itens e renascem a cada dia; baús trancados pedem uma Chave de Tesouro.</p>
-<p><b>Guildas e talentos:</b> entre em uma guilda para ganhar bônus e equipamentos exclusivos. Cada nível concede pontos de habilidade e talento no painel de Personagem.</p>
+<p><b>Guildas e talentos:</b> entre em uma guilda para ganhar bônus e equipamentos exclusivos. Cada nível concede 1 ponto de habilidade e 1 ponto de talento no painel de Personagem (<kbd>C</kbd>): evolua suas habilidades até o posto 5 e invista talentos em Aço, Vigor ou Eclipse.</p>
+<p><b>Forja e raridades:</b> além de armas e armaduras comuns, forje equipamentos épicos, lendários e míticos com materiais de chefes. Receitas avançadas aparecem na forja depois de derrotar o guardião correspondente.</p>
+<p><b>Chefes secretos:</b> derrotar certos guardiões revela santuários ocultos no mapa. Eles guardam Núcleos do Eclipse, usados nas receitas míticas. São desafios opcionais e não são exigidos para concluir a jornada principal.</p>
 <p><b>Progresso:</b> o jogo salva automaticamente a cada 30 s. Use o menu para salvar manualmente.</p></div>`;
 
 
@@ -2073,6 +2116,18 @@ function regionAt(x, z) {
   }
   return best;
 }
+function poiUnlocked(poi) {
+  if (!poi || !poi.secret) return true;
+  const pl = gameState.player;
+  if (!pl) return false;
+  return (poi.unlockBosses || []).every(k => !!(pl.bossesDefeated && pl.bossesDefeated[k]));
+}
+function poiRevealed(poi) {
+  if (!poi || !poi.secret) return true;
+  const pl = gameState.player;
+  if (!pl) return false;
+  return poiUnlocked(poi) || !!(pl.secretSeen && pl.secretSeen[poi.id]);
+}
 function terrainColorAt(x, z, y, slope) {
   let best = REGIONS.aurora, bw = 0, second = null, sw = 0;
   for (const r of Object.values(REGIONS)) {
@@ -2382,24 +2437,25 @@ const WORLD = {
   },
   buildPOIs() {
     for (const p of Object.values(POIS)) {
+      const col = poiColor(p);
       const y = terrainHeight(p.pos[0], p.pos[1]);
       const g = new THREE.Group(); g.position.set(p.pos[0], y, p.pos[1]); this.group.add(g);
-      const rune = new THREE.Mesh(new THREE.PlaneGeometry(p.r * 2, p.r * 2), new THREE.MeshBasicMaterial({ map: makeMagicCircleTexture(p.boss === 'dragao_cinza' ? '#ff8a4f' : p.boss === 'guardiao_cristal' ? '#8fe9ff' : '#c3b6ff'), transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+      const rune = new THREE.Mesh(new THREE.PlaneGeometry(p.r * 2, p.r * 2), new THREE.MeshBasicMaterial({ map: makeMagicCircleTexture(col), transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
       rune.rotation.x = -Math.PI / 2; rune.position.y = .12; g.add(rune);
       const n = p.boss === 'dragao_cinza' ? 6 : 4;
       for (let i = 0; i < n; i++) {
         const a = i / n * TAU;
         const px = Math.cos(a) * (p.r * .8), pz = Math.sin(a) * (p.r * .8);
         const h = 4 + (i % 2) * 2;
-        g.add(boxM(.9, h, .9, p.boss === 'dragao_cinza' ? '#5a3a32' : '#8a8f9c', px, h / 2, pz));
+        g.add(boxM(.9, h, .9, p.boss === 'dragao_cinza' ? '#5a3a32' : p.secret ? '#3d3550' : '#8a8f9c', px, h / 2, pz));
         g.add(boxM(1.2, .3, 1.2, '#4a4a55', px, h + .15, pz));
       }
-      const altar = cylM(1.8, 2.2, 1, p.boss === 'dragao_cinza' ? '#5a3a32' : '#9aa9b8', 0, .5, 0, 8);
+      const altar = cylM(1.8, 2.2, 1, p.boss === 'dragao_cinza' ? '#5a3a32' : p.secret ? '#4a3f66' : '#9aa9b8', 0, .5, 0, 8);
       g.add(altar);
-      const core = new THREE.Mesh(new THREE.OctahedronGeometry(.6, 0), new THREE.MeshBasicMaterial({ color: p.boss === 'dragao_cinza' ? '#ff8a4f' : p.boss === 'guardiao_cristal' ? '#8fe9ff' : '#c3b6ff' }));
+      const core = new THREE.Mesh(new THREE.OctahedronGeometry(.6, 0), new THREE.MeshBasicMaterial({ color: col }));
       core.position.y = 2.2; g.add(core);
-      const glow = glowSprite(p.boss === 'dragao_cinza' ? '#ff8a4f' : p.boss === 'guardiao_cristal' ? '#8fe9ff' : '#c3b6ff', 6, .6); glow.position.y = 2.2; g.add(glow);
-      const beacon = new THREE.Mesh(new THREE.CylinderGeometry(.4, .9, 55, 8, 1, true), glowMat(p.boss === 'dragao_cinza' ? '#ff8a4f' : p.boss === 'guardiao_cristal' ? '#8fe9ff' : '#c3b6ff', .13));
+      const glow = glowSprite(col, 6, .6); glow.position.y = 2.2; g.add(glow);
+      const beacon = new THREE.Mesh(new THREE.CylinderGeometry(.4, .9, 55, 8, 1, true), glowMat(col, p.secret ? .2 : .13));
       beacon.position.y = 28; g.add(beacon);
       this.colliders.push({ x: p.pos[0], z: p.pos[1], r: 2.4 });
       p.group = g; p.core = core; p.glow = glow; p.rune = rune; p.beacon = beacon; p.baseY = y;
@@ -2580,6 +2636,10 @@ class Player {
       { id: 'pocao_mana', qty: 2 },
     ];
     this.cooldowns = [0, 0, 0, 0];
+    this.talentPoints = 1; this.skillPoints = 1;
+    this.talentRanks = {};
+    for (const id of Object.keys(TALENTS)) this.talentRanks[id] = 0;
+    this.skillRanks = [0, 0, 0, 0];
     this.attackCd = 0; this.attackAnimT = 0; this.attackDur = .3;
     this.combo = 0; this.comboTimer = 0;
     this.dodgeCd = 0; this.dodgeT = 0; this.dodgeDir = new THREE.Vector3();
@@ -2631,6 +2691,35 @@ class Player {
   }
 
   get skills() { return this.cls.skills; }
+  skillRank(i) { return (this.skillRanks && this.skillRanks[i]) || 0; }
+  skillPower(i) { return 1 + this.skillRank(i) * .12; }
+  skillCost(i) { const s = this.skills[i]; if (!s || s.ult) return 0; return Math.max(1, Math.round(s.mp * Math.max(.65, 1 - this.skillRank(i) * .04))); }
+  skillCooldown(i) { const s = this.skills[i]; if (!s) return 0; return s.cd * Math.max(.7, 1 - this.skillRank(i) * .04); }
+  upgradeSkill(i) {
+    const s = this.skills[i]; if (!s) return false;
+    const rank = this.skillRank(i);
+    if (rank >= SKILL_MAX_RANK) { UI.toast('Esta habilidade já está no posto máximo.', 'bad'); return false; }
+    if (this.skillPoints < 1) { UI.toast('Sem pontos de habilidade. Suba de nível para ganhar mais.', 'bad'); SFX.play('blocked'); return false; }
+    this.skillPoints--;
+    this.skillRanks[i] = rank + 1;
+    UI.toast(`<b>${esc(s.name)}</b> evoluiu para o posto ${rank + 1}/${SKILL_MAX_RANK}!`, 'good');
+    SFX.play('level');
+    UI.refreshHUD();
+    return true;
+  }
+  upgradeTalent(id) {
+    const t = TALENTS[id]; if (!t) return false;
+    const rank = this.talentRanks[id] || 0;
+    if (rank >= t.max) { UI.toast('Este talento já está maximizado.', 'bad'); return false; }
+    if (this.talentPoints < 1) { UI.toast('Sem pontos de talento. Suba de nível para ganhar mais.', 'bad'); SFX.play('blocked'); return false; }
+    this.talentPoints--;
+    this.talentRanks[id] = rank + 1;
+    this.recalc();
+    UI.toast(`Talento aprimorado: <b>${esc(t.name)}</b> (${rank + 1}/${t.max}).`, 'good');
+    SFX.play('ui');
+    UI.refreshHUD();
+    return true;
+  }
   get skillPct() { return this._skillPct || 0; }
   get healPct() { return this._healPct || 0; }
   get crit() { return this._crit || .05; }
@@ -2651,13 +2740,21 @@ class Player {
       crit += st.crit || 0; atkPct += st.atkPct || 0; skillPct += st.skillPct || 0;
       healPct += st.healPct || 0; speedPct += st.speed || 0;
     }
+    // Talentos passivos (painel de Personagem)
+    const tr = this.talentRanks || {};
+    atkPct += (tr.lamina || 0) * (TALENTS.lamina?.per || 0);
+    crit += (tr.instinto || 0) * (TALENTS.instinto?.per || 0);
+    def += (tr.couraca || 0) * (TALENTS.couraca?.per || 0);
+    skillPct += (tr.canalizacao || 0) * (TALENTS.canalizacao?.per || 0);
+    const hpPct = (tr.vitalidade || 0) * (TALENTS.vitalidade?.per || 0);
+    const mpPct = (tr.fluxo || 0) * (TALENTS.fluxo?.per || 0);
     if (this.guild === 'ferro') { atkPct += .1; def = def * 1.1; }
     if (this.guild === 'veu') { crit += .08; speedPct += .1; }
     if (this.guild === 'astral') { skillPct += .08; }
     if (this.critBuff > 0) crit += .25;
     const lv = this.level - 1;
-    this._maxHp = Math.round((c.hp + lv * 15 + hp) * 1);
-    this._maxMp = Math.round(c.mp + lv * 8 + mp);
+    this._maxHp = Math.round((c.hp + lv * 15 + hp) * (1 + hpPct));
+    this._maxMp = Math.round((c.mp + lv * 8 + mp) * (1 + mpPct));
     this._atk = Math.round((c.atk + lv * 2.5 + atk) * (1 + atkPct));
     this._def = Math.round((c.def + lv * 1.6 + def));
     this._crit = crit;
@@ -2841,8 +2938,9 @@ class Player {
 
   channelTick(ch) {
     const p = this.pos;
+    const pw = ch.power || 1;
     if (ch.kind === 'blade_storm') {
-      const d = this.calcDamage(.75, true);
+      const d = this.calcDamage(.75 * pw, true);
       damageAround(p, 4.6, d.dmg, { skill: true, crit: d.crit, from: p, knock: 1.2 });
       FX.slash(p, this.yaw + Math.random() * 2, '#ffcf6a', 2.4, .3);
       if (Math.random() < .5) FX.burst(new THREE.Vector3(p.x, p.y + 1, p.z), '#ffcf6a', 5, 5, .13, .4);
@@ -2852,11 +2950,11 @@ class Player {
       let tp;
       if (target) tp = new THREE.Vector3(target.pos.x, target.pos.y, target.pos.z);
       else { const a = Math.random() * TAU, r = 3 + Math.random() * 8; tp = new THREE.Vector3(p.x + Math.cos(a) * r, terrainHeight(p.x + Math.cos(a) * r, p.z + Math.sin(a) * r), p.z + Math.sin(a) * r); }
-      const d = this.calcDamage(1.8, true);
+      const d = this.calcDamage(1.8 * pw, true);
       FX.meteor(tp, '#ff8d4f', 3.4, .5, () => damageAround(tp, 3.4, d.dmg, { skill: true, crit: d.crit, element: 'fire', from: p }));
       SFX.play('fire');
     } else if (ch.kind === 'arrow_rain') {
-      const d = this.calcDamage(.8, true);
+      const d = this.calcDamage(.8 * pw, true);
       damageAround(p, 11, d.dmg, { skill: true, crit: d.crit, from: p });
       for (let i = 0; i < 5; i++) {
         const a = Math.random() * TAU, r = 2 + Math.random() * 9;
@@ -2868,7 +2966,7 @@ class Player {
       const list = Enemies.list.filter(e => e.alive && dist2D(p.x, p.z, e.pos.x, e.pos.z) < 13).sort((a, b) => dist2D(p.x, p.z, a.pos.x, a.pos.z) - dist2D(p.x, p.z, b.pos.x, b.pos.z)).slice(0, 5);
       if (!list.length) return;
       for (const e of list) {
-        const d = this.calcDamage(1.3, true);
+        const d = this.calcDamage(1.3 * pw, true);
         FX.pillar(e.pos, '#ffe98c', 10, .6, .6);
         damageEnemy(e, d.dmg, { skill: true, crit: d.crit, element: 'holy', from: p });
         this.heal(this.maxHp * .03, true);
@@ -2947,12 +3045,16 @@ class Player {
   useSkill(i) {
     if (this.dead || gameState.paused) return;
     const s = this.skills[i]; if (!s) return;
+    const rank = this.skillRank(i);
+    const mult = (s.mult || 0) * this.skillPower(i);
+    const cost = this.skillCost(i);
+    const cdMax = this.skillCooldown(i);
     if (this.channel) { UI.denySkill(i); return; }
     if (s.ult) {
       if (this.awakening < 100) { UI.denySkill(i); UI.toast('O Despertar ainda não está carregado.', 'bad'); return; }
     } else {
       if (this.cooldowns[i] > 0) { UI.denySkill(i); return; }
-      if (this.mp < s.mp) { UI.denySkill(i); UI.toast('Mana insuficiente.', 'bad'); SFX.play('blocked'); return; }
+      if (this.mp < cost) { UI.denySkill(i); UI.toast('Mana insuficiente.', 'bad'); SFX.play('blocked'); return; }
     }
     if (this.mounted) this.toggleMount();
     this.stats.skills++;
@@ -2968,14 +3070,14 @@ class Player {
       FX.runeCircle(this.pos, color, 4, 1.2);
       FX.pillar(this.pos, color, 12, 1, 1.2);
       const kindMap = { blade_storm: 'blade_storm', meteor: 'meteor', arrow_rain: 'arrow_rain', judgment: 'judgment' };
-      const dur = { blade_storm: 5, meteor: 4.5, arrow_rain: 5, judgment: 4 }[s.kind] || 4;
+      const dur = ({ blade_storm: 5, meteor: 4.5, arrow_rain: 5, judgment: 4 }[s.kind] || 4) * Math.min(1.25, 1 + rank * .05);
       const interval = { blade_storm: .26, meteor: .5, arrow_rain: .3, judgment: .42 }[s.kind] || .4;
-      this.channel = { kind: kindMap[s.kind], t: dur, tick: 0, interval };
+      this.channel = { kind: kindMap[s.kind], t: dur, tick: 0, interval, power: this.skillPower(i) };
       FX.aura(this, color, 2.2, dur);
       return;
     }
-    this.cooldowns[i] = s.cd;
-    this.mp -= s.mp;
+    this.cooldowns[i] = cdMax;
+    this.mp -= cost;
     const target = this.aimTarget(20, 120);
     const f = this.forward();
     switch (s.kind) {
@@ -2984,7 +3086,7 @@ class Player {
         this.pos.addScaledVector(f, 5.2);
         WORLD.collide(this.pos, .55);
         this.pos.y = terrainHeight(this.pos.x, this.pos.z);
-        const d = this.calcDamage(s.mult, true);
+        const d = this.calcDamage(mult, true);
         for (const e of Enemies.list) {
           if (!e.alive) continue;
           const t = new THREE.Vector3(e.pos.x - start.x, 0, e.pos.z - start.z);
@@ -3001,20 +3103,22 @@ class Player {
         break;
       }
       case 'wave': {
-        const d = this.calcDamage(s.mult, true);
+        const d = this.calcDamage(mult, true);
         Projectiles.spawn({ from: this.pos.clone().add(new THREE.Vector3(0, 1.1, 0)).addScaledVector(f, .8), dir: f.clone(), speed: 22, color, dmg: d.dmg, crit: d.crit, owner: 'player', element: 'physical', radius: 1.3, pierce: 12, life: 1.1, kind: 'wave', size: .8, knock: 3, skill: true });
         SFX.play('wind');
         break;
       }
       case 'counter': {
-        this.counterTimer = 4;
-        FX.aura(this, color, 1.7, 4);
+        const counterDur = 4 + rank * .4;
+        this.counterPower = this.skillPower(i);
+        this.counterTimer = counterDur;
+        FX.aura(this, color, 1.7, counterDur);
         SFX.play('holy');
-        UI.toast('Postura de Guardia ativa por 4s.', 'good');
+        UI.toast(`Postura de Guardia ativa por ${counterDur.toFixed(1)}s.`, 'good');
         break;
       }
       case 'fireball': {
-        const d = this.calcDamage(s.mult, true);
+        const d = this.calcDamage(mult, true);
         const dir = target ? new THREE.Vector3(target.pos.x - this.pos.x, .4, target.pos.z - this.pos.z).normalize() : f.clone();
         Projectiles.spawn({ from: this.pos.clone().add(new THREE.Vector3(0, 1.3, 0)).addScaledVector(dir, .7), dir, speed: 20, color, dmg: d.dmg, crit: d.crit, owner: 'player', element: 'fire', radius: .5, life: 1.6, explode: 2.7, size: .34, homing: .5, target, skill: true });
         SFX.play('fire');
@@ -3023,7 +3127,7 @@ class Player {
       case 'frost': {
         const tp = target ? target.pos.clone() : this.pos.clone().addScaledVector(f, 7);
         tp.y = terrainHeight(tp.x, tp.z);
-        const d = this.calcDamage(s.mult, true);
+        const d = this.calcDamage(mult, true);
         damageAround(tp, 3.2, d.dmg, { skill: true, crit: d.crit, element: 'ice', from: this.pos });
         for (const e of Enemies.list) if (e.alive && dist2D(e.pos.x, e.pos.z, tp.x, tp.z) < 3.6) applySlow(e, .5, 2.5);
         FX.runeCircle(tp, color, 3.2, .6);
@@ -3043,7 +3147,7 @@ class Player {
         break;
       }
       case 'pierce': {
-        const d = this.calcDamage(s.mult, true);
+        const d = this.calcDamage(mult, true);
         Projectiles.spawn({ from: this.pos.clone().add(new THREE.Vector3(0, 1.3, 0)).addScaledVector(f, .7), dir: f.clone(), speed: 38, color, dmg: d.dmg, crit: d.crit, owner: 'player', element: 'physical', radius: .55, pierce: 5, life: 1.4, kind: 'arrow', size: .24, knock: 3, skill: true });
         SFX.play('swing');
         break;
@@ -3051,7 +3155,7 @@ class Player {
       case 'triple': {
         for (let k = -1; k <= 1; k++) {
           const dir = f.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), k * .17);
-          const d = this.calcDamage(s.mult, true);
+          const d = this.calcDamage(mult, true);
           Projectiles.spawn({ from: this.pos.clone().add(new THREE.Vector3(0, 1.3, 0)).addScaledVector(f, .7), dir, speed: 34, color, dmg: d.dmg, crit: d.crit, owner: 'player', element: 'physical', radius: .4, pierce: 1, life: 1.2, kind: 'arrow', size: .2, slow: .35, skill: true });
         }
         SFX.play('swing');
@@ -3062,22 +3166,23 @@ class Player {
         this.pos.addScaledVector(f, 5.5);
         WORLD.collide(this.pos, .55);
         this.pos.y = terrainHeight(this.pos.x, this.pos.z);
-        this.invuln = .4; this.critBuff = 3; this.recalc();
+        const buffDur = 3 + rank * .4;
+        this.invuln = .4; this.critBuff = buffDur; this.recalc();
         FX.burst(from, color, 10, 4, .13, .5);
         FX.burst(this.pos, color, 10, 4, .13, .5);
-        UI.toast('Passo do Vento: +25% crítico por 3s.', 'good');
+        UI.toast(`Passo do Vento: +25% crítico por ${buffDur.toFixed(1)}s.`, 'good');
         SFX.play('wind');
         break;
       }
       case 'holy_bolt': {
-        const d = this.calcDamage(s.mult, true);
+        const d = this.calcDamage(mult, true);
         const dir = target ? new THREE.Vector3(target.pos.x - this.pos.x, .6, target.pos.z - this.pos.z).normalize() : f.clone();
         Projectiles.spawn({ from: this.pos.clone().add(new THREE.Vector3(0, 1.3, 0)).addScaledVector(dir, .6), dir, speed: 26, color, dmg: d.dmg, crit: d.crit, owner: 'player', element: 'holy', radius: .5, life: 1.6, kind: 'bolt', size: .24, homing: 1.2, target, skill: true });
         SFX.play('holy');
         break;
       }
       case 'heal': {
-        this.heal(this.maxHp * .3 * (1 + this.healPct), true);
+        this.heal(this.maxHp * .3 * (1 + this.healPct) * this.skillPower(i), true);
         this.poison = null;
         FX.pillar(this.pos, color, 8, .9, 1);
         FX.burst(this.pos.clone().add(new THREE.Vector3(0, 1.2, 0)), color, 18, 3.5, .14, .8, -2);
@@ -3085,7 +3190,7 @@ class Player {
         break;
       }
       case 'nova': {
-        const d = this.calcDamage(s.mult, true);
+        const d = this.calcDamage(mult, true);
         damageAround(this.pos, 4.8, d.dmg, { skill: true, crit: d.crit, element: 'holy', from: this.pos, knock: 2 });
         FX.ring(this.pos, color, 5, .6);
         FX.explosion(this.pos.clone().add(new THREE.Vector3(0, 1, 0)), color, 3.4, .8);
@@ -3112,7 +3217,7 @@ class Player {
     if (this.dead || this.invuln > 0) return 0;
     if (this.counterTimer > 0 && !opts.dot) {
       this.counterTimer = 0;
-      const d = this.calcDamage(2.6, true);
+      const d = this.calcDamage(2.6 * (this.counterPower || 1), true);
       damageAround(this.pos, 4.2, d.dmg, { skill: true, crit: d.crit, element: 'physical', from: this.pos, knock: 3, stun: .8 });
       FX.explosion(this.pos.clone().add(new THREE.Vector3(0, 1, 0)), '#ffd06e', 3.2, 1);
       UI.toast('Contra-ataque perfeito!', 'good');
@@ -3245,6 +3350,8 @@ class Player {
     while (this.xp >= xpNeeded(this.level)) {
       this.xp -= xpNeeded(this.level);
       this.level++;
+      this.talentPoints = (this.talentPoints || 0) + 1;
+      this.skillPoints = (this.skillPoints || 0) + 1;
       this.recalc();
       this.hp = this.maxHp; this.mp = this.maxMp;
       this.gainAwakening(20);
@@ -3252,7 +3359,7 @@ class Player {
       FX.runeCircle(this.pos, '#ffe08a', 4, 1.5);
       FX.burst(this.pos.clone().add(new THREE.Vector3(0, 1.2, 0)), '#ffe08a', 26, 6, .16, 1, -3);
       SFX.play('level');
-      UI.toast(`<b>Nível ${this.level}!</b> Vida e mana restauradas.`, 'good');
+      UI.toast(`<b>Nível ${this.level}!</b> Vida e mana restauradas. +1 talento e +1 habilidade.`, 'good');
       if (this.level === 2) UI.toast('Dica: seu Despertar (4) fica mais forte a cada nível.', 'quest');
     }
     UI.refreshHUD();
@@ -3732,6 +3839,7 @@ const Enemies = {
     if (!pl) return;
     for (const poi of Object.values(POIS)) {
       if (pl.bossesDefeated[poi.boss]) continue;
+      if (poi.secret && !poiUnlocked(poi)) continue;
       const d = dist2D(pl.pos.x, pl.pos.z, poi.pos[0], poi.pos[1]);
       if (d < 32) {
         if (!this.boss || !this.boss.alive) {
@@ -3755,6 +3863,7 @@ const Enemies = {
     const pl = gameState.player;
     if (!pl) return;
     for (const poi of Object.values(POIS)) {
+      if (poi.secret && !poiUnlocked(poi)) continue;
       if (dist2D(pl.pos.x, pl.pos.z, poi.pos[0], poi.pos[1]) >= 40) continue;
       if (typeof LIVING !== 'undefined') LIVING.onVisit(poi.id);
       if (pl.discovered[poi.id]) continue;
@@ -3950,6 +4059,13 @@ const SYS = {
       UI.toast(`+20 reputação com ${GUILDS[p.guild].name}.`, 'good');
     }
     p.addItem('poeira_estelar', 2);
+    p.secretSeen = p.secretSeen || {};
+    for (const poi of Object.values(POIS)) {
+      if (!poi.secret || !poiUnlocked(poi) || p.secretSeen[poi.id]) continue;
+      p.secretSeen[poi.id] = true;
+      UI.toast(`<b>Segredo revelado:</b> ${poi.name} surgiu no mapa.`, 'quest');
+      SFX.play('quest');
+    }
     if (typeof LIVING !== 'undefined') LIVING.onBoss(key);
     UI.refreshHUD();
   },
@@ -3980,6 +4096,7 @@ const SYS = {
   },
   canCraft(r) {
     const p = gameState.player;
+    if (r.reqBoss && !(p.bossesDefeated && p.bossesDefeated[r.reqBoss])) return false;
     if (p.gold < (r.gold || 0)) return false;
     for (const [id, qty] of Object.entries(r.mats)) if (p.countItem(id) < qty) return false;
     return true;
@@ -4027,6 +4144,8 @@ const SYS = {
         equip: p.equip, inventory: p.inventory,
         quests: p.quests, guild: p.guild, rep: p.rep, mounts: p.mounts, activeMount: p.activeMount,
         discovered: p.discovered, bossesDefeated: p.bossesDefeated, stats: p.stats,
+        talentPoints: p.talentPoints, skillPoints: p.skillPoints, talentRanks: p.talentRanks, skillRanks: p.skillRanks,
+        secretSeen: p.secretSeen || {},
         pos: { x: p.pos.x, z: p.pos.z }, settings: gameState.settings, tutorial: gameState.tutorial,
         waypoint: WORLD.waypoint, time: gameState.time,
         living: typeof LIVING !== 'undefined' ? LIVING.saveData() : null,
@@ -4056,7 +4175,18 @@ const SYS = {
         rep: data.rep || { astral: 0, ferro: 0, veu: 0 }, mounts: data.mounts || [], activeMount: data.activeMount || null,
         discovered: data.discovered || {}, bossesDefeated: data.bossesDefeated || {}, stats: data.stats || p.stats,
         awakening: data.awakening || 0, dead: false,
+        talentRanks: Object.assign({}, p.talentRanks, data.talentRanks || {}),
+        skillRanks: Array.isArray(data.skillRanks) ? data.skillRanks.slice(0, 4) : p.skillRanks,
+        secretSeen: data.secretSeen || {},
       });
+      if (data.talentPoints == null) {
+        const spent = Object.values(p.talentRanks).reduce((a, b) => a + (b || 0), 0);
+        p.talentPoints = Math.max(0, p.level - spent);
+      } else p.talentPoints = data.talentPoints;
+      if (data.skillPoints == null) {
+        const spent = p.skillRanks.reduce((a, b) => a + (b || 0), 0);
+        p.skillPoints = Math.max(0, p.level - spent);
+      } else p.skillPoints = data.skillPoints;
       p.recalc();
       p.hp = clamp(data.hp || p.maxHp, 1, p.maxHp);
       p.mp = clamp(data.mp || p.maxMp, 0, p.maxMp);
@@ -4089,7 +4219,7 @@ const SYS = {
 
 const DAILY_BONUS = { xp: 320, gold: 220, item: 'chave_tesouro' };
 const DAILY_TYPES = { kill: 'Caçada', collect: 'Coleta', chest: 'Baús', visit: 'Exploração', trade: 'Mercado', craft: 'Ofício', boss: 'Chefe' };
-const CHEST_RARE = ['arma_cristal', 'armadura_cristal', 'anel_lunar', 'anel_igneo', 'lamina_goblin', 'coroa_goblin'];
+const CHEST_RARE = ['arma_cristal', 'armadura_cristal', 'anel_lunar', 'anel_igneo', 'lamina_goblin', 'coroa_goblin', 'arma_tempestade', 'armadura_tempestade', 'anel_tempestade'];
 const KILL_TARGETS = [
   ['slime', 1], ['wolf', 1], ['goblin', 2], ['bandido', 2], ['spider', 4], ['skeleton', 4],
   ['golem', 8], ['ice_wisp', 8], ['espectro_gelo', 8], ['scorpion', 12], ['cultist', 12],
@@ -4188,7 +4318,7 @@ const LIVING = {
     const collect = pick(eligibleCollect.length ? eligibleCollect : COLLECT_TARGETS, rnd);
     const pois = Object.values(POIS);
     const poi = pick(pois, rnd);
-    const bosses = Object.values(BOSSES).filter(b => (b.level || 1) <= level + 3);
+    const bosses = Object.values(BOSSES).filter(b => !b.secret && (b.level || 1) <= level + 3);
     const boss = bosses.length ? pick(bosses, rnd) : null;
     const make = (i, o) => Object.assign({ id: 'd' + day + '_' + i, have: 0, claimed: false }, o);
     const templates = [
@@ -4667,7 +4797,7 @@ const UI = {
             <button class="btn ghost small" id="btn-title-audio">Som: ligado</button>
           </div>
         </div>
-        <div class="title-right-note">Um mundo aberto de <b>4 regiões</b><br>4 classes · 4 chefes · guildas e montarias</div>
+        <div class="title-right-note">Um mundo aberto de <b>4 regiões</b><br>4 classes · ${MAIN_BOSS_KEYS.length} guardiões · ${SECRET_BOSS_KEYS.length} segredos</div>
       </div>
       <div id="hud" class="hidden">
         <div class="hud-tl">
@@ -5138,11 +5268,11 @@ const UI = {
       const d = document.createElement('div');
       d.className = 'skill' + (s.ult ? ' ult' : '');
       d.title = `${s.name} — ${s.desc}`;
-      d.innerHTML = `<canvas width="96" height="96"></canvas><span class="key">${i + 1}</span><span class="cost">${s.ult ? 'DESPERTAR' : s.mp}</span><div class="cdmask"></div><div class="cdnum"></div>${s.ult ? '<div class="ultg"><i></i></div>' : ''}`;
+      d.innerHTML = `<canvas width="96" height="96"></canvas><span class="key">${i + 1}</span><span class="cost">${s.ult ? 'DESPERTAR' : p.skillCost(i)}</span><div class="cdmask"></div><div class="cdnum"></div>${s.ult ? '<div class="ultg"><i></i></div>' : ''}`;
       drawSkillIcon(d.querySelector('canvas'), s.icon);
       d.addEventListener('click', () => p.useSkill(i));
       bar.appendChild(d);
-      this.hot.push({ el: d, mask: d.querySelector('.cdmask'), num: d.querySelector('.cdnum'), ultBar: d.querySelector('.ultg i'), skill: s, index: i });
+      this.hot.push({ el: d, mask: d.querySelector('.cdmask'), num: d.querySelector('.cdnum'), costEl: d.querySelector('.cost'), ultBar: d.querySelector('.ultg i'), skill: s, index: i });
     }
     this.mountEl = util('♞', 'H', '#ffd27a', 'Montaria (H)', () => p.toggleMount());
   },
@@ -5257,10 +5387,12 @@ const UI = {
       } else {
         const cd = p.cooldowns[i] || 0;
         h.mask.style.display = cd > 0 ? 'block' : 'none';
-        h.mask.style.setProperty('--p', (cd / s.cd * 100) + '%');
+        h.mask.style.setProperty('--p', (cd / (p.skillCooldown(i) || s.cd || 1) * 100) + '%');
         h.num.textContent = cd > 0 ? cd.toFixed(1) : '';
+        if (h.costEl) h.costEl.textContent = p.skillCost(i);
+        h.el.title = `${s.name} — Posto ${p.skillRank(i)}/${SKILL_MAX_RANK} — ${s.desc}`;
       }
-      h.el.classList.toggle('locked', p.mp < s.mp && !s.ult);
+      h.el.classList.toggle('locked', p.mp < p.skillCost(i) && !s.ult);
     }
     for (const h of this.mobSkills) {
       const s = h.skill;
@@ -5273,7 +5405,7 @@ const UI = {
       } else {
         const cd = p.cooldowns[h.index] || 0;
         h.mask.style.display = cd > 0 ? 'block' : 'none';
-        h.mask.style.setProperty('--p', (cd / s.cd * 100) + '%');
+        h.mask.style.setProperty('--p', (cd / (p.skillCooldown(h.index) || s.cd || 1) * 100) + '%');
         h.num.textContent = cd > 0 ? cd.toFixed(1) : '';
       }
     }
@@ -5528,8 +5660,35 @@ Object.assign(UI, {
       const labels = { weapon: 'Arma', armor: 'Armadura', ring: 'Anel' };
       return `<button class="equip-slot" data-act="${it ? 'unequip' : 'none'}" data-slot="${slot}"><span>${labels[slot]}</span><b>${it ? esc(this.itemName(it)) : '— vazio —'}</b></button>`;
     }).join('');
-    const skills = p.skills.map((s, i) => `<div class="recipe"><div class="tn-icon" style="background:${s.icon.color}22;border-color:${s.icon.color}55;color:${s.icon.color}">${i + 1}</div><div class="rinfo"><b>${esc(s.name)}</b><small>${esc(s.desc)}</small></div></div>`).join('');
+    const skills = p.skills.map((s, i) => {
+      const rank = p.skillRank(i);
+      const maxed = rank >= SKILL_MAX_RANK;
+      const cost = p.skillCost(i), cdT = p.skillCooldown(i);
+      const rankStats = s.ult
+        ? `Posto ${rank}/${SKILL_MAX_RANK} · +${rank * 12}% poder · +${rank * 5}% duração`
+        : `Posto ${rank}/${SKILL_MAX_RANK} · +${rank * 12}% dano · ${cdT.toFixed(1)}s recarga · ${cost} MP`;
+      return `<div class="recipe">
+        <div class="tn-icon" style="background:${s.icon.color}22;border-color:${s.icon.color}55;color:${s.icon.color}">${i + 1}</div>
+        <div class="rinfo"><b>${esc(s.name)}</b><small>${esc(s.desc)}</small><small class="gold">${rankStats}</small></div>
+        <button class="btn small ${maxed ? 'ghost' : 'primary'}" data-act="skillup" data-i="${i}" ${maxed || p.skillPoints < 1 ? 'disabled' : ''}>${maxed ? 'Máximo' : 'Evoluir'}</button>
+      </div>`;
+    }).join('');
     const rep = p.guild ? p.rep[p.guild] || 0 : 0;
+    const mainDefeated = MAIN_BOSS_KEYS.filter(k => p.bossesDefeated[k]).length;
+    const secretDefeated = SECRET_BOSS_KEYS.filter(k => p.bossesDefeated[k]).length;
+    const talentCols = TALENT_COLUMNS.map(col => {
+      const nodes = Object.values(TALENTS).filter(t => t.col === col.id).map(t => {
+        const rank = p.talentRanks?.[t.id] || 0;
+        const maxed = rank >= t.max;
+        const locked = maxed || p.talentPoints < 1;
+        return `<button class="tnode ${maxed ? 'maxed' : ''} ${locked ? 'locked' : ''}" data-act="talent" data-id="${t.id}" ${locked ? 'disabled' : ''}>
+          <span class="tn-icon">${t.icon}</span>
+          <span><b>${esc(t.name)}</b><small>${esc(t.desc)}</small></span>
+          <span class="ranks">${rank}/${t.max}</span>
+        </button>`;
+      }).join('');
+      return `<div class="talent-col"><h3>${esc(col.name)}</h3><div class="tsub">${esc(col.sub)}</div>${nodes}</div>`;
+    }).join('');
     return `<div class="grid2">
       <div class="panel"><h3>Equipamento</h3><div class="equip-row">${eq}</div>
         <div style="height:9px"></div>
@@ -5552,14 +5711,23 @@ Object.assign(UI, {
       </div>
     </div>
     <div class="grid2" style="margin-top:11px">
-      <div class="panel"><h3>Habilidades</h3><div class="recipes">${skills}</div></div>
+      <div class="panel"><h3>Habilidades</h3>
+        <div class="small muted" style="margin:-4px 0 8px">Pontos de habilidade: <b class="gold">${p.skillPoints}</b> · cada posto aumenta dano, cura e reduz recarga.</div>
+        <div class="recipes">${skills}</div>
+      </div>
       <div class="panel"><h3>Bênçãos e dicas</h3>
         <div class="kv"><span>Guilda</span><b>${p.guild ? esc(GUILDS[p.guild].perk) : 'Entre em uma guilda para ganhar bônus.'}</b></div>
         <div class="kv"><span>Despertar</span><b>${Math.floor(p.awakening)}% — tecla 4</b></div>
         <div class="kv"><span>Missões</span><b>Quadros de contratos nas 4 vilas</b></div>
-        <div class="kv"><span>Chefes</span><b>${Object.keys(p.bossesDefeated).length} / ${Object.keys(BOSSES).length} derrotados</b></div>
-        <p class="small muted" style="margin:9px 0 0">Equipamentos de guilda exigem 30 de reputação. Contratos rendem ouro, XP e reputação.</p>
+        <div class="kv"><span>Chefes</span><b>${mainDefeated} / ${MAIN_BOSS_KEYS.length} derrotados</b></div>
+        <div class="kv"><span>Chefes secretos</span><b>${secretDefeated} / ${SECRET_BOSS_KEYS.length} derrotados</b></div>
+        <p class="small muted" style="margin:9px 0 0">Equipamentos de guilda exigem 30 de reputação. Chefes secretos surgem no mapa após derrotar os guardiões certos e rendem Núcleos do Eclipse para receitas míticas.</p>
       </div>
+    </div>
+    <div class="panel" style="margin-top:11px">
+      <h3>Talentos</h3>
+      <div class="small muted" style="margin:-4px 0 8px">Pontos de talento: <b class="gold">${p.talentPoints}</b> · cada talento tem 5 postos. Você ganha 1 ponto de habilidade e 1 de talento por nível.</div>
+      <div class="talent-cols">${talentCols}</div>
     </div>`;
   },
 
@@ -5578,8 +5746,8 @@ Object.assign(UI, {
     if (sel) {
       const canEquip = !!sel.slot && (!sel.reqLevel || p.level >= sel.reqLevel) && (!sel.guild || p.guild === sel.guild);
       detail = `<div class="item-detail">
-        <h4 style="color:${sel.color || 'var(--paper)'}">${esc(this.itemName(sel))}</h4>
-        <div class="muted tiny">${this.itemTypeLabel(sel)}${sel.price ? ' · valor ' + sel.price + ' ◈' : ''}${sel.reqLevel ? ' · Nv ' + sel.reqLevel : ''}</div>
+        <h4 style="color:${rarityColor(sel)}">${esc(this.itemName(sel))}</h4>
+        <div class="muted tiny">${rarityName(sel)} · ${this.itemTypeLabel(sel)}${sel.price ? ' · valor ' + sel.price + ' ◈' : ''}${sel.reqLevel ? ' · Nv ' + sel.reqLevel : ''}</div>
         <div class="idesc">${esc(sel.desc || '')}</div>
         ${this.itemStatsHTML(sel)}
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px">
@@ -5682,8 +5850,9 @@ Object.assign(UI, {
         <div class="kv"><span>Floresta dos Sussurros</span><b>Nv 4–8 · Sylva</b></div>
         <div class="kv"><span>Pico de Cristal</span><b>Nv 8–12 · Glacial</b></div>
         <div class="kv"><span>Terras de Cinza</span><b>Nv 12–16 · Brasa</b></div>
-        <p class="small muted">Explore os pontos de interesse e derrote os chefes de cada região para completar a jornada.</p>
-        <div class="kv"><span>Chefes derrotados</span><b>${Object.keys(gameState.player?.bossesDefeated || {}).length} / ${Object.keys(BOSSES).length}</b></div>
+        <p class="small muted">Explore os pontos de interesse e derrote os chefes de cada região para completar a jornada. Guardiões secretos opcionais surgem no mapa após certas vitórias.</p>
+        <div class="kv"><span>Chefes derrotados</span><b>${MAIN_BOSS_KEYS.filter(k => gameState.player?.bossesDefeated?.[k]).length} / ${MAIN_BOSS_KEYS.length}</b></div>
+        <div class="kv"><span>Chefes secretos</span><b>${SECRET_BOSS_KEYS.filter(k => gameState.player?.bossesDefeated?.[k]).length} / ${SECRET_BOSS_KEYS.length}</b></div>
       </div></div>`;
   },
   panelSettings() {
@@ -5700,7 +5869,8 @@ Object.assign(UI, {
         <div class="kv"><span>Tempo de jogo</span><b>${Math.floor(gameState.time / 60)} min</b></div>
         <div class="kv"><span>Abates</span><b>${gameState.player?.stats.kills || 0}</b></div>
         <div class="kv"><span>Missões</span><b>${gameState.player?.stats.quests || 0}</b></div>
-        <div class="kv"><span>Chefes</span><b>${Object.keys(gameState.player?.bossesDefeated || {}).length} / ${Object.keys(BOSSES).length}</b></div>
+        <div class="kv"><span>Chefes</span><b>${MAIN_BOSS_KEYS.filter(k => gameState.player?.bossesDefeated?.[k]).length} / ${MAIN_BOSS_KEYS.length}</b></div>
+        <div class="kv"><span>Chefes secretos</span><b>${SECRET_BOSS_KEYS.filter(k => gameState.player?.bossesDefeated?.[k]).length} / ${SECRET_BOSS_KEYS.length}</b></div>
         <p class="small muted">O jogo salva automaticamente a cada 30 segundos. Use o botão abaixo para salvar agora.</p>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
           <button class="btn small primary" data-act="save">Salvar agora</button>
@@ -5713,13 +5883,14 @@ Object.assign(UI, {
   panelMap() {
     return `<div class="map-layout"><div><canvas id="big-map" width="640" height="640"></canvas><div class="small muted" style="margin-top:5px">Clique no mapa para marcar um destino. A bússola e o minimapa mostram a distância.</div></div>
       <div><div class="panel"><h3>Legenda</h3><div class="map-legend">
-        <span><i style="background:#ffe08a"></i>Vilas</span><span><i style="background:#c3b6ff"></i>Chefes</span><span><i style="background:#8fe9ff"></i>Destino</span><span><i style="background:#ff6158"></i>Inimigos</span><span><i style="background:#ffe9a8"></i>Baús</span><span><i style="background:#8fe0a8"></i>Viajantes</span>
+        <span><i style="background:#ffe08a"></i>Vilas</span><span><i style="background:#c3b6ff"></i>Chefes</span><span><i style="background:#ff8fa3"></i>Secretos</span><span><i style="background:#8fe9ff"></i>Destino</span><span><i style="background:#ff6158"></i>Inimigos</span><span><i style="background:#ffe9a8"></i>Baús</span><span><i style="background:#8fe0a8"></i>Viajantes</span>
       </div></div>
       <div class="panel" style="margin-top:9px"><h3>Regiões</h3>
         ${Object.values(REGIONS).map(r => `<div class="kv"><span style="color:${r.colors[1]}">${esc(r.name)}</span><b>Nv ${r.level[0]}–${r.level[1]}</b></div>`).join('')}
       </div>
       <div class="panel" style="margin-top:9px"><h3>Destino</h3><div id="waypoint-info" class="small muted">${WORLD.waypoint ? 'Destino marcado.' : 'Nenhum destino marcado.'}</div>
-        <button class="btn small ghost wide" style="margin-top:7px" data-act="clearwaypoint">Limpar destino</button></div>
+        <button class="btn small ghost wide" style="margin-top:7px" data-act="clearwaypoint">Limpar destino</button>
+        <p class="small muted" style="margin-top:8px">Chefes secretos aparecem no mapa depois que você derrota os guardiões exigidos.</p></div>
       </div></div>`;
   },
 });
@@ -5799,9 +5970,13 @@ Object.assign(UI, {
         return `<span style="color:${have >= qty ? 'var(--green)' : '#ff9e95'}">${ITEMS[id].icon} ${ITEMS[id].name} ${have}/${qty}</span>`;
       }).join(' · ');
       const ok = SYS.canCraft(r);
+      const bossLock = r.reqBoss && !(p.bossesDefeated && p.bossesDefeated[r.reqBoss]);
+      const bossName = bossLock ? (BOSSES[r.reqBoss]?.name || r.reqBoss) : '';
+      const stateText = bossLock ? 'Requer derrotar ' + bossName : ok ? 'Pronto para forjar' : 'Faltam materiais';
+      const reqTag = r.reqBoss ? `<small class="${bossLock ? 'no' : 'ok'}">${bossLock ? '🔒 ' : '✓ '}Guardião: ${esc(BOSSES[r.reqBoss]?.name || r.reqBoss)}</small>` : '';
       list += `<div class="recipe">
-        <div class="tn-icon">${it.icon}</div>
-        <div class="rinfo"><b>${esc(r.name)}</b><small>${mats}${r.gold ? ' · ' + r.gold + ' ◈' : ''}</small><small class="${ok ? 'ok' : 'no'}">${ok ? 'Pronto para forjar' : 'Faltam materiais'}</small></div>
+        <div class="tn-icon" style="color:${rarityColor(it)}">${it.icon}</div>
+        <div class="rinfo"><b style="color:${rarityColor(it)}">${esc(r.name)}</b><small>${mats}${r.gold ? ' · ' + r.gold + ' ◈' : ''}</small>${reqTag}<small class="${bossLock || !ok ? 'no' : 'ok'}">${stateText}</small></div>
         <button class="btn small primary" data-act="craft" data-id="${r.id}" ${ok ? '' : 'disabled'}>Forjar</button>
       </div>`;
     }
@@ -6041,6 +6216,8 @@ Object.assign(UI, {
       case 'exit': if (confirm('Salvar e voltar ao título?')) { SYS.save(true); location.reload(); } break;
       case 'respawn': if (p) p.respawn(); break;
       case 'invsel': this.selectedItem = d.id; this.openMenu('inv'); break;
+      case 'skillup': if (p && p.upgradeSkill(+d.i)) this.openMenu('char'); break;
+      case 'talent': if (p && p.upgradeTalent(d.id)) this.openMenu('char'); break;
       case 'equip': if (p) { p.equipItem(d.id); this.openMenu('inv'); } break;
       case 'unequip': if (p) { p.unequip(d.slot); this.openMenu(this.modalTab); } break;
       case 'useitem': if (p) { p.useItem(d.id); this.openMenu('inv'); } break;
@@ -6317,6 +6494,7 @@ Object.assign(UI, {
     const toMap = (wx, wz) => ({ x: C + (wx - p.pos.x) / VIEW * R, y: C + (wz - p.pos.z) / VIEW * R });
     // pontos de interesse
     for (const poi of Object.values(POIS)) {
+      if (poi.secret && !poiRevealed(poi)) continue;
       const q = toMap(poi.pos[0], poi.pos[1]);
       if (Math.hypot(q.x - C, q.y - C) > R + 8) continue;
       const done = p.bossesDefeated[poi.boss];
@@ -6417,6 +6595,7 @@ Object.assign(UI, {
     }
     // POIs
     for (const poi of Object.values(POIS)) {
+      if (poi.secret && !poiRevealed(poi)) continue;
       const q = toMap(poi.pos[0], poi.pos[1]);
       const done = p?.bossesDefeated[poi.boss];
       const col = done ? '#9aa6ba' : poiColor(poi);
@@ -6704,7 +6883,7 @@ function onKeyDown(e) {
 function checkVictory() {
   const p = gameState.player;
   if (!p || gameState.victory) return;
-  if (Object.keys(p.bossesDefeated).length >= Object.keys(BOSSES).length) {
+  if (MAIN_BOSS_KEYS.every(k => p.bossesDefeated[k])) {
     gameState.victory = true;
     UI.showVictory();
   }

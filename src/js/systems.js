@@ -158,6 +158,13 @@ const SYS = {
       UI.toast(`+20 reputação com ${GUILDS[p.guild].name}.`, 'good');
     }
     p.addItem('poeira_estelar', 2);
+    p.secretSeen = p.secretSeen || {};
+    for (const poi of Object.values(POIS)) {
+      if (!poi.secret || !poiUnlocked(poi) || p.secretSeen[poi.id]) continue;
+      p.secretSeen[poi.id] = true;
+      UI.toast(`<b>Segredo revelado:</b> ${poi.name} surgiu no mapa.`, 'quest');
+      SFX.play('quest');
+    }
     if (typeof LIVING !== 'undefined') LIVING.onBoss(key);
     UI.refreshHUD();
   },
@@ -188,6 +195,7 @@ const SYS = {
   },
   canCraft(r) {
     const p = gameState.player;
+    if (r.reqBoss && !(p.bossesDefeated && p.bossesDefeated[r.reqBoss])) return false;
     if (p.gold < (r.gold || 0)) return false;
     for (const [id, qty] of Object.entries(r.mats)) if (p.countItem(id) < qty) return false;
     return true;
@@ -235,6 +243,8 @@ const SYS = {
         equip: p.equip, inventory: p.inventory,
         quests: p.quests, guild: p.guild, rep: p.rep, mounts: p.mounts, activeMount: p.activeMount,
         discovered: p.discovered, bossesDefeated: p.bossesDefeated, stats: p.stats,
+        talentPoints: p.talentPoints, skillPoints: p.skillPoints, talentRanks: p.talentRanks, skillRanks: p.skillRanks,
+        secretSeen: p.secretSeen || {},
         pos: { x: p.pos.x, z: p.pos.z }, settings: gameState.settings, tutorial: gameState.tutorial,
         waypoint: WORLD.waypoint, time: gameState.time,
         living: typeof LIVING !== 'undefined' ? LIVING.saveData() : null,
@@ -264,7 +274,18 @@ const SYS = {
         rep: data.rep || { astral: 0, ferro: 0, veu: 0 }, mounts: data.mounts || [], activeMount: data.activeMount || null,
         discovered: data.discovered || {}, bossesDefeated: data.bossesDefeated || {}, stats: data.stats || p.stats,
         awakening: data.awakening || 0, dead: false,
+        talentRanks: Object.assign({}, p.talentRanks, data.talentRanks || {}),
+        skillRanks: Array.isArray(data.skillRanks) ? data.skillRanks.slice(0, 4) : p.skillRanks,
+        secretSeen: data.secretSeen || {},
       });
+      if (data.talentPoints == null) {
+        const spent = Object.values(p.talentRanks).reduce((a, b) => a + (b || 0), 0);
+        p.talentPoints = Math.max(0, p.level - spent);
+      } else p.talentPoints = data.talentPoints;
+      if (data.skillPoints == null) {
+        const spent = p.skillRanks.reduce((a, b) => a + (b || 0), 0);
+        p.skillPoints = Math.max(0, p.level - spent);
+      } else p.skillPoints = data.skillPoints;
       p.recalc();
       p.hp = clamp(data.hp || p.maxHp, 1, p.maxHp);
       p.mp = clamp(data.mp || p.maxMp, 0, p.maxMp);
