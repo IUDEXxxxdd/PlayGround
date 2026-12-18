@@ -15,6 +15,10 @@ class Player {
       { id: 'pocao_mana', qty: 2 },
     ];
     this.cooldowns = [0, 0, 0, 0];
+    this.talentPoints = 1; this.skillPoints = 1;
+    this.talentRanks = {};
+    for (const id of Object.keys(TALENTS)) this.talentRanks[id] = 0;
+    this.skillRanks = [0, 0, 0, 0];
     this.attackCd = 0; this.attackAnimT = 0; this.attackDur = .3;
     this.combo = 0; this.comboTimer = 0;
     this.dodgeCd = 0; this.dodgeT = 0; this.dodgeDir = new THREE.Vector3();
@@ -66,6 +70,35 @@ class Player {
   }
 
   get skills() { return this.cls.skills; }
+  skillRank(i) { return (this.skillRanks && this.skillRanks[i]) || 0; }
+  skillPower(i) { return 1 + this.skillRank(i) * .12; }
+  skillCost(i) { const s = this.skills[i]; if (!s || s.ult) return 0; return Math.max(1, Math.round(s.mp * Math.max(.65, 1 - this.skillRank(i) * .04))); }
+  skillCooldown(i) { const s = this.skills[i]; if (!s) return 0; return s.cd * Math.max(.7, 1 - this.skillRank(i) * .04); }
+  upgradeSkill(i) {
+    const s = this.skills[i]; if (!s) return false;
+    const rank = this.skillRank(i);
+    if (rank >= SKILL_MAX_RANK) { UI.toast('Esta habilidade já está no posto máximo.', 'bad'); return false; }
+    if (this.skillPoints < 1) { UI.toast('Sem pontos de habilidade. Suba de nível para ganhar mais.', 'bad'); SFX.play('blocked'); return false; }
+    this.skillPoints--;
+    this.skillRanks[i] = rank + 1;
+    UI.toast(`<b>${esc(s.name)}</b> evoluiu para o posto ${rank + 1}/${SKILL_MAX_RANK}!`, 'good');
+    SFX.play('level');
+    UI.refreshHUD();
+    return true;
+  }
+  upgradeTalent(id) {
+    const t = TALENTS[id]; if (!t) return false;
+    const rank = this.talentRanks[id] || 0;
+    if (rank >= t.max) { UI.toast('Este talento já está maximizado.', 'bad'); return false; }
+    if (this.talentPoints < 1) { UI.toast('Sem pontos de talento. Suba de nível para ganhar mais.', 'bad'); SFX.play('blocked'); return false; }
+    this.talentPoints--;
+    this.talentRanks[id] = rank + 1;
+    this.recalc();
+    UI.toast(`Talento aprimorado: <b>${esc(t.name)}</b> (${rank + 1}/${t.max}).`, 'good');
+    SFX.play('ui');
+    UI.refreshHUD();
+    return true;
+  }
   get skillPct() { return this._skillPct || 0; }
   get healPct() { return this._healPct || 0; }
   get crit() { return this._crit || .05; }
@@ -86,13 +119,21 @@ class Player {
       crit += st.crit || 0; atkPct += st.atkPct || 0; skillPct += st.skillPct || 0;
       healPct += st.healPct || 0; speedPct += st.speed || 0;
     }
+    // Talentos passivos (painel de Personagem)
+    const tr = this.talentRanks || {};
+    atkPct += (tr.lamina || 0) * (TALENTS.lamina?.per || 0);
+    crit += (tr.instinto || 0) * (TALENTS.instinto?.per || 0);
+    def += (tr.couraca || 0) * (TALENTS.couraca?.per || 0);
+    skillPct += (tr.canalizacao || 0) * (TALENTS.canalizacao?.per || 0);
+    const hpPct = (tr.vitalidade || 0) * (TALENTS.vitalidade?.per || 0);
+    const mpPct = (tr.fluxo || 0) * (TALENTS.fluxo?.per || 0);
     if (this.guild === 'ferro') { atkPct += .1; def = def * 1.1; }
     if (this.guild === 'veu') { crit += .08; speedPct += .1; }
     if (this.guild === 'astral') { skillPct += .08; }
     if (this.critBuff > 0) crit += .25;
     const lv = this.level - 1;
-    this._maxHp = Math.round((c.hp + lv * 15 + hp) * 1);
-    this._maxMp = Math.round(c.mp + lv * 8 + mp);
+    this._maxHp = Math.round((c.hp + lv * 15 + hp) * (1 + hpPct));
+    this._maxMp = Math.round((c.mp + lv * 8 + mp) * (1 + mpPct));
     this._atk = Math.round((c.atk + lv * 2.5 + atk) * (1 + atkPct));
     this._def = Math.round((c.def + lv * 1.6 + def));
     this._crit = crit;
@@ -276,8 +317,9 @@ class Player {
 
   channelTick(ch) {
     const p = this.pos;
+    const pw = ch.power || 1;
     if (ch.kind === 'blade_storm') {
-      const d = this.calcDamage(.75, true);
+      const d = this.calcDamage(.75 * pw, true);
       damageAround(p, 4.6, d.dmg, { skill: true, crit: d.crit, from: p, knock: 1.2 });
       FX.slash(p, this.yaw + Math.random() * 2, '#ffcf6a', 2.4, .3);
       if (Math.random() < .5) FX.burst(new THREE.Vector3(p.x, p.y + 1, p.z), '#ffcf6a', 5, 5, .13, .4);
@@ -287,11 +329,11 @@ class Player {
       let tp;
       if (target) tp = new THREE.Vector3(target.pos.x, target.pos.y, target.pos.z);
       else { const a = Math.random() * TAU, r = 3 + Math.random() * 8; tp = new THREE.Vector3(p.x + Math.cos(a) * r, terrainHeight(p.x + Math.cos(a) * r, p.z + Math.sin(a) * r), p.z + Math.sin(a) * r); }
-      const d = this.calcDamage(1.8, true);
+      const d = this.calcDamage(1.8 * pw, true);
       FX.meteor(tp, '#ff8d4f', 3.4, .5, () => damageAround(tp, 3.4, d.dmg, { skill: true, crit: d.crit, element: 'fire', from: p }));
       SFX.play('fire');
     } else if (ch.kind === 'arrow_rain') {
-      const d = this.calcDamage(.8, true);
+      const d = this.calcDamage(.8 * pw, true);
       damageAround(p, 11, d.dmg, { skill: true, crit: d.crit, from: p });
       for (let i = 0; i < 5; i++) {
         const a = Math.random() * TAU, r = 2 + Math.random() * 9;
@@ -303,7 +345,7 @@ class Player {
       const list = Enemies.list.filter(e => e.alive && dist2D(p.x, p.z, e.pos.x, e.pos.z) < 13).sort((a, b) => dist2D(p.x, p.z, a.pos.x, a.pos.z) - dist2D(p.x, p.z, b.pos.x, b.pos.z)).slice(0, 5);
       if (!list.length) return;
       for (const e of list) {
-        const d = this.calcDamage(1.3, true);
+        const d = this.calcDamage(1.3 * pw, true);
         FX.pillar(e.pos, '#ffe98c', 10, .6, .6);
         damageEnemy(e, d.dmg, { skill: true, crit: d.crit, element: 'holy', from: p });
         this.heal(this.maxHp * .03, true);
@@ -382,12 +424,16 @@ class Player {
   useSkill(i) {
     if (this.dead || gameState.paused) return;
     const s = this.skills[i]; if (!s) return;
+    const rank = this.skillRank(i);
+    const mult = (s.mult || 0) * this.skillPower(i);
+    const cost = this.skillCost(i);
+    const cdMax = this.skillCooldown(i);
     if (this.channel) { UI.denySkill(i); return; }
     if (s.ult) {
       if (this.awakening < 100) { UI.denySkill(i); UI.toast('O Despertar ainda não está carregado.', 'bad'); return; }
     } else {
       if (this.cooldowns[i] > 0) { UI.denySkill(i); return; }
-      if (this.mp < s.mp) { UI.denySkill(i); UI.toast('Mana insuficiente.', 'bad'); SFX.play('blocked'); return; }
+      if (this.mp < cost) { UI.denySkill(i); UI.toast('Mana insuficiente.', 'bad'); SFX.play('blocked'); return; }
     }
     if (this.mounted) this.toggleMount();
     this.stats.skills++;
@@ -403,14 +449,14 @@ class Player {
       FX.runeCircle(this.pos, color, 4, 1.2);
       FX.pillar(this.pos, color, 12, 1, 1.2);
       const kindMap = { blade_storm: 'blade_storm', meteor: 'meteor', arrow_rain: 'arrow_rain', judgment: 'judgment' };
-      const dur = { blade_storm: 5, meteor: 4.5, arrow_rain: 5, judgment: 4 }[s.kind] || 4;
+      const dur = ({ blade_storm: 5, meteor: 4.5, arrow_rain: 5, judgment: 4 }[s.kind] || 4) * Math.min(1.25, 1 + rank * .05);
       const interval = { blade_storm: .26, meteor: .5, arrow_rain: .3, judgment: .42 }[s.kind] || .4;
-      this.channel = { kind: kindMap[s.kind], t: dur, tick: 0, interval };
+      this.channel = { kind: kindMap[s.kind], t: dur, tick: 0, interval, power: this.skillPower(i) };
       FX.aura(this, color, 2.2, dur);
       return;
     }
-    this.cooldowns[i] = s.cd;
-    this.mp -= s.mp;
+    this.cooldowns[i] = cdMax;
+    this.mp -= cost;
     const target = this.aimTarget(20, 120);
     const f = this.forward();
     switch (s.kind) {
@@ -419,7 +465,7 @@ class Player {
         this.pos.addScaledVector(f, 5.2);
         WORLD.collide(this.pos, .55);
         this.pos.y = terrainHeight(this.pos.x, this.pos.z);
-        const d = this.calcDamage(s.mult, true);
+        const d = this.calcDamage(mult, true);
         for (const e of Enemies.list) {
           if (!e.alive) continue;
           const t = new THREE.Vector3(e.pos.x - start.x, 0, e.pos.z - start.z);
@@ -436,20 +482,22 @@ class Player {
         break;
       }
       case 'wave': {
-        const d = this.calcDamage(s.mult, true);
+        const d = this.calcDamage(mult, true);
         Projectiles.spawn({ from: this.pos.clone().add(new THREE.Vector3(0, 1.1, 0)).addScaledVector(f, .8), dir: f.clone(), speed: 22, color, dmg: d.dmg, crit: d.crit, owner: 'player', element: 'physical', radius: 1.3, pierce: 12, life: 1.1, kind: 'wave', size: .8, knock: 3, skill: true });
         SFX.play('wind');
         break;
       }
       case 'counter': {
-        this.counterTimer = 4;
-        FX.aura(this, color, 1.7, 4);
+        const counterDur = 4 + rank * .4;
+        this.counterPower = this.skillPower(i);
+        this.counterTimer = counterDur;
+        FX.aura(this, color, 1.7, counterDur);
         SFX.play('holy');
-        UI.toast('Postura de Guardia ativa por 4s.', 'good');
+        UI.toast(`Postura de Guardia ativa por ${counterDur.toFixed(1)}s.`, 'good');
         break;
       }
       case 'fireball': {
-        const d = this.calcDamage(s.mult, true);
+        const d = this.calcDamage(mult, true);
         const dir = target ? new THREE.Vector3(target.pos.x - this.pos.x, .4, target.pos.z - this.pos.z).normalize() : f.clone();
         Projectiles.spawn({ from: this.pos.clone().add(new THREE.Vector3(0, 1.3, 0)).addScaledVector(dir, .7), dir, speed: 20, color, dmg: d.dmg, crit: d.crit, owner: 'player', element: 'fire', radius: .5, life: 1.6, explode: 2.7, size: .34, homing: .5, target, skill: true });
         SFX.play('fire');
@@ -458,7 +506,7 @@ class Player {
       case 'frost': {
         const tp = target ? target.pos.clone() : this.pos.clone().addScaledVector(f, 7);
         tp.y = terrainHeight(tp.x, tp.z);
-        const d = this.calcDamage(s.mult, true);
+        const d = this.calcDamage(mult, true);
         damageAround(tp, 3.2, d.dmg, { skill: true, crit: d.crit, element: 'ice', from: this.pos });
         for (const e of Enemies.list) if (e.alive && dist2D(e.pos.x, e.pos.z, tp.x, tp.z) < 3.6) applySlow(e, .5, 2.5);
         FX.runeCircle(tp, color, 3.2, .6);
@@ -478,7 +526,7 @@ class Player {
         break;
       }
       case 'pierce': {
-        const d = this.calcDamage(s.mult, true);
+        const d = this.calcDamage(mult, true);
         Projectiles.spawn({ from: this.pos.clone().add(new THREE.Vector3(0, 1.3, 0)).addScaledVector(f, .7), dir: f.clone(), speed: 38, color, dmg: d.dmg, crit: d.crit, owner: 'player', element: 'physical', radius: .55, pierce: 5, life: 1.4, kind: 'arrow', size: .24, knock: 3, skill: true });
         SFX.play('swing');
         break;
@@ -486,7 +534,7 @@ class Player {
       case 'triple': {
         for (let k = -1; k <= 1; k++) {
           const dir = f.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), k * .17);
-          const d = this.calcDamage(s.mult, true);
+          const d = this.calcDamage(mult, true);
           Projectiles.spawn({ from: this.pos.clone().add(new THREE.Vector3(0, 1.3, 0)).addScaledVector(f, .7), dir, speed: 34, color, dmg: d.dmg, crit: d.crit, owner: 'player', element: 'physical', radius: .4, pierce: 1, life: 1.2, kind: 'arrow', size: .2, slow: .35, skill: true });
         }
         SFX.play('swing');
@@ -497,22 +545,23 @@ class Player {
         this.pos.addScaledVector(f, 5.5);
         WORLD.collide(this.pos, .55);
         this.pos.y = terrainHeight(this.pos.x, this.pos.z);
-        this.invuln = .4; this.critBuff = 3; this.recalc();
+        const buffDur = 3 + rank * .4;
+        this.invuln = .4; this.critBuff = buffDur; this.recalc();
         FX.burst(from, color, 10, 4, .13, .5);
         FX.burst(this.pos, color, 10, 4, .13, .5);
-        UI.toast('Passo do Vento: +25% crítico por 3s.', 'good');
+        UI.toast(`Passo do Vento: +25% crítico por ${buffDur.toFixed(1)}s.`, 'good');
         SFX.play('wind');
         break;
       }
       case 'holy_bolt': {
-        const d = this.calcDamage(s.mult, true);
+        const d = this.calcDamage(mult, true);
         const dir = target ? new THREE.Vector3(target.pos.x - this.pos.x, .6, target.pos.z - this.pos.z).normalize() : f.clone();
         Projectiles.spawn({ from: this.pos.clone().add(new THREE.Vector3(0, 1.3, 0)).addScaledVector(dir, .6), dir, speed: 26, color, dmg: d.dmg, crit: d.crit, owner: 'player', element: 'holy', radius: .5, life: 1.6, kind: 'bolt', size: .24, homing: 1.2, target, skill: true });
         SFX.play('holy');
         break;
       }
       case 'heal': {
-        this.heal(this.maxHp * .3 * (1 + this.healPct), true);
+        this.heal(this.maxHp * .3 * (1 + this.healPct) * this.skillPower(i), true);
         this.poison = null;
         FX.pillar(this.pos, color, 8, .9, 1);
         FX.burst(this.pos.clone().add(new THREE.Vector3(0, 1.2, 0)), color, 18, 3.5, .14, .8, -2);
@@ -520,7 +569,7 @@ class Player {
         break;
       }
       case 'nova': {
-        const d = this.calcDamage(s.mult, true);
+        const d = this.calcDamage(mult, true);
         damageAround(this.pos, 4.8, d.dmg, { skill: true, crit: d.crit, element: 'holy', from: this.pos, knock: 2 });
         FX.ring(this.pos, color, 5, .6);
         FX.explosion(this.pos.clone().add(new THREE.Vector3(0, 1, 0)), color, 3.4, .8);
@@ -547,7 +596,7 @@ class Player {
     if (this.dead || this.invuln > 0) return 0;
     if (this.counterTimer > 0 && !opts.dot) {
       this.counterTimer = 0;
-      const d = this.calcDamage(2.6, true);
+      const d = this.calcDamage(2.6 * (this.counterPower || 1), true);
       damageAround(this.pos, 4.2, d.dmg, { skill: true, crit: d.crit, element: 'physical', from: this.pos, knock: 3, stun: .8 });
       FX.explosion(this.pos.clone().add(new THREE.Vector3(0, 1, 0)), '#ffd06e', 3.2, 1);
       UI.toast('Contra-ataque perfeito!', 'good');
@@ -680,6 +729,8 @@ class Player {
     while (this.xp >= xpNeeded(this.level)) {
       this.xp -= xpNeeded(this.level);
       this.level++;
+      this.talentPoints = (this.talentPoints || 0) + 1;
+      this.skillPoints = (this.skillPoints || 0) + 1;
       this.recalc();
       this.hp = this.maxHp; this.mp = this.maxMp;
       this.gainAwakening(20);
@@ -687,7 +738,7 @@ class Player {
       FX.runeCircle(this.pos, '#ffe08a', 4, 1.5);
       FX.burst(this.pos.clone().add(new THREE.Vector3(0, 1.2, 0)), '#ffe08a', 26, 6, .16, 1, -3);
       SFX.play('level');
-      UI.toast(`<b>Nível ${this.level}!</b> Vida e mana restauradas.`, 'good');
+      UI.toast(`<b>Nível ${this.level}!</b> Vida e mana restauradas. +1 talento e +1 habilidade.`, 'good');
       if (this.level === 2) UI.toast('Dica: seu Despertar (4) fica mais forte a cada nível.', 'quest');
     }
     UI.refreshHUD();

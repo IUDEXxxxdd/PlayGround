@@ -32,7 +32,7 @@ const UI = {
             <button class="btn ghost small" id="btn-title-audio">Som: ligado</button>
           </div>
         </div>
-        <div class="title-right-note">Um mundo aberto de <b>4 regiões</b><br>4 classes · 4 chefes · guildas e montarias</div>
+        <div class="title-right-note">Um mundo aberto de <b>4 regiões</b><br>4 classes · ${MAIN_BOSS_KEYS.length} guardiões · ${SECRET_BOSS_KEYS.length} segredos</div>
       </div>
       <div id="hud" class="hidden">
         <div class="hud-tl">
@@ -503,11 +503,11 @@ const UI = {
       const d = document.createElement('div');
       d.className = 'skill' + (s.ult ? ' ult' : '');
       d.title = `${s.name} — ${s.desc}`;
-      d.innerHTML = `<canvas width="96" height="96"></canvas><span class="key">${i + 1}</span><span class="cost">${s.ult ? 'DESPERTAR' : s.mp}</span><div class="cdmask"></div><div class="cdnum"></div>${s.ult ? '<div class="ultg"><i></i></div>' : ''}`;
+      d.innerHTML = `<canvas width="96" height="96"></canvas><span class="key">${i + 1}</span><span class="cost">${s.ult ? 'DESPERTAR' : p.skillCost(i)}</span><div class="cdmask"></div><div class="cdnum"></div>${s.ult ? '<div class="ultg"><i></i></div>' : ''}`;
       drawSkillIcon(d.querySelector('canvas'), s.icon);
       d.addEventListener('click', () => p.useSkill(i));
       bar.appendChild(d);
-      this.hot.push({ el: d, mask: d.querySelector('.cdmask'), num: d.querySelector('.cdnum'), ultBar: d.querySelector('.ultg i'), skill: s, index: i });
+      this.hot.push({ el: d, mask: d.querySelector('.cdmask'), num: d.querySelector('.cdnum'), costEl: d.querySelector('.cost'), ultBar: d.querySelector('.ultg i'), skill: s, index: i });
     }
     this.mountEl = util('♞', 'H', '#ffd27a', 'Montaria (H)', () => p.toggleMount());
   },
@@ -622,10 +622,12 @@ const UI = {
       } else {
         const cd = p.cooldowns[i] || 0;
         h.mask.style.display = cd > 0 ? 'block' : 'none';
-        h.mask.style.setProperty('--p', (cd / s.cd * 100) + '%');
+        h.mask.style.setProperty('--p', (cd / (p.skillCooldown(i) || s.cd || 1) * 100) + '%');
         h.num.textContent = cd > 0 ? cd.toFixed(1) : '';
+        if (h.costEl) h.costEl.textContent = p.skillCost(i);
+        h.el.title = `${s.name} — Posto ${p.skillRank(i)}/${SKILL_MAX_RANK} — ${s.desc}`;
       }
-      h.el.classList.toggle('locked', p.mp < s.mp && !s.ult);
+      h.el.classList.toggle('locked', p.mp < p.skillCost(i) && !s.ult);
     }
     for (const h of this.mobSkills) {
       const s = h.skill;
@@ -638,7 +640,7 @@ const UI = {
       } else {
         const cd = p.cooldowns[h.index] || 0;
         h.mask.style.display = cd > 0 ? 'block' : 'none';
-        h.mask.style.setProperty('--p', (cd / s.cd * 100) + '%');
+        h.mask.style.setProperty('--p', (cd / (p.skillCooldown(h.index) || s.cd || 1) * 100) + '%');
         h.num.textContent = cd > 0 ? cd.toFixed(1) : '';
       }
     }

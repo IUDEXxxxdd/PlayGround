@@ -75,7 +75,7 @@ function onKeyDown(e) {
 function checkVictory() {
   const p = gameState.player;
   if (!p || gameState.victory) return;
-  if (Object.keys(p.bossesDefeated).length >= Object.keys(BOSSES).length) {
+  if (MAIN_BOSS_KEYS.every(k => p.bossesDefeated[k])) {
     gameState.victory = true;
     UI.showVictory();
   }

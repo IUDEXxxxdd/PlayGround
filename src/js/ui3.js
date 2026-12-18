@@ -71,9 +71,13 @@ Object.assign(UI, {
         return `<span style="color:${have >= qty ? 'var(--green)' : '#ff9e95'}">${ITEMS[id].icon} ${ITEMS[id].name} ${have}/${qty}</span>`;
       }).join(' · ');
       const ok = SYS.canCraft(r);
+      const bossLock = r.reqBoss && !(p.bossesDefeated && p.bossesDefeated[r.reqBoss]);
+      const bossName = bossLock ? (BOSSES[r.reqBoss]?.name || r.reqBoss) : '';
+      const stateText = bossLock ? 'Requer derrotar ' + bossName : ok ? 'Pronto para forjar' : 'Faltam materiais';
+      const reqTag = r.reqBoss ? `<small class="${bossLock ? 'no' : 'ok'}">${bossLock ? '🔒 ' : '✓ '}Guardião: ${esc(BOSSES[r.reqBoss]?.name || r.reqBoss)}</small>` : '';
       list += `<div class="recipe">
-        <div class="tn-icon">${it.icon}</div>
-        <div class="rinfo"><b>${esc(r.name)}</b><small>${mats}${r.gold ? ' · ' + r.gold + ' ◈' : ''}</small><small class="${ok ? 'ok' : 'no'}">${ok ? 'Pronto para forjar' : 'Faltam materiais'}</small></div>
+        <div class="tn-icon" style="color:${rarityColor(it)}">${it.icon}</div>
+        <div class="rinfo"><b style="color:${rarityColor(it)}">${esc(r.name)}</b><small>${mats}${r.gold ? ' · ' + r.gold + ' ◈' : ''}</small>${reqTag}<small class="${bossLock || !ok ? 'no' : 'ok'}">${stateText}</small></div>
         <button class="btn small primary" data-act="craft" data-id="${r.id}" ${ok ? '' : 'disabled'}>Forjar</button>
       </div>`;
     }
@@ -313,6 +317,8 @@ Object.assign(UI, {
       case 'exit': if (confirm('Salvar e voltar ao título?')) { SYS.save(true); location.reload(); } break;
       case 'respawn': if (p) p.respawn(); break;
       case 'invsel': this.selectedItem = d.id; this.openMenu('inv'); break;
+      case 'skillup': if (p && p.upgradeSkill(+d.i)) this.openMenu('char'); break;
+      case 'talent': if (p && p.upgradeTalent(d.id)) this.openMenu('char'); break;
       case 'equip': if (p) { p.equipItem(d.id); this.openMenu('inv'); } break;
       case 'unequip': if (p) { p.unequip(d.slot); this.openMenu(this.modalTab); } break;
       case 'useitem': if (p) { p.useItem(d.id); this.openMenu('inv'); } break;

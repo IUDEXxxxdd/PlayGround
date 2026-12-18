@@ -4,7 +4,7 @@
 
 const DAILY_BONUS = { xp: 320, gold: 220, item: 'chave_tesouro' };
 const DAILY_TYPES = { kill: 'Caçada', collect: 'Coleta', chest: 'Baús', visit: 'Exploração', trade: 'Mercado', craft: 'Ofício', boss: 'Chefe' };
-const CHEST_RARE = ['arma_cristal', 'armadura_cristal', 'anel_lunar', 'anel_igneo', 'lamina_goblin', 'coroa_goblin'];
+const CHEST_RARE = ['arma_cristal', 'armadura_cristal', 'anel_lunar', 'anel_igneo', 'lamina_goblin', 'coroa_goblin', 'arma_tempestade', 'armadura_tempestade', 'anel_tempestade'];
 const KILL_TARGETS = [
   ['slime', 1], ['wolf', 1], ['goblin', 2], ['bandido', 2], ['spider', 4], ['skeleton', 4],
   ['golem', 8], ['ice_wisp', 8], ['espectro_gelo', 8], ['scorpion', 12], ['cultist', 12],
@@ -103,7 +103,7 @@ const LIVING = {
     const collect = pick(eligibleCollect.length ? eligibleCollect : COLLECT_TARGETS, rnd);
     const pois = Object.values(POIS);
     const poi = pick(pois, rnd);
-    const bosses = Object.values(BOSSES).filter(b => (b.level || 1) <= level + 3);
+    const bosses = Object.values(BOSSES).filter(b => !b.secret && (b.level || 1) <= level + 3);
     const boss = bosses.length ? pick(bosses, rnd) : null;
     const make = (i, o) => Object.assign({ id: 'd' + day + '_' + i, have: 0, claimed: false }, o);
     const templates = [
