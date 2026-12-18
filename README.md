@@ -45,13 +45,33 @@ Você também pode abrir `index.html` diretamente no navegador.
 | Montaria | `H` |
 | Personagem | `C` |
 | Inventário | `I` |
-| Missões | `J` |
+| Diário | `J` |
+| Missões | `K` |
 | Mapa | `M` |
 | Guilda | `G` |
 | Ajuda | `F1` |
 | Menu / opções | `Esc` / `Tab` |
 
 Câmera: mova o mouse com o ponteiro travado ou arraste com o botão direito. Use a roda para ajustar a distância. Em dispositivos touch, há joystick, área de câmera e botões de ação na tela.
+
+### Controle (Gamepad)
+
+Conecte um controle compatível com o padrão Gamepad API (Xbox, PlayStation, Switch etc.). O jogo detecta automaticamente e avisa na tela.
+
+| Ação | Botão |
+| --- | --- |
+| Mover / câmera | Analógico esquerdo / direito |
+| Correr | `L3` (pressionar analógico esquerdo) |
+| Atacar / baforada no dragão | `RT` |
+| Esquivar | `B` |
+| Habilidades 1–4 | `X` `Y` `LB` `RB` |
+| Poção | `LT` ou `D-pad ↑` |
+| Interagir | `A` |
+| Montaria | `D-pad ↓` |
+| Diário / Mapa / Missões | `D-pad ←` / `D-pad →` / `Back` |
+| Menu / opções | `Start` |
+| Voar (dragão) | Segurar `A` para subir, `B` para descer |
+| Menus | `D-pad`/analógico navega, `A` confirma, `B` fecha |
 
 ## Conteúdo
 
