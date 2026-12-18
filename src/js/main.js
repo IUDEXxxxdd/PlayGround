@@ -94,6 +94,7 @@ function frameLoop(now) {
 }
 
 function updateGame(dt) {
+  if (typeof GAMEPAD !== 'undefined') GAMEPAD.update(dt);
   const active = gameState.phase === 'play' && !gameState.paused && !gameState.modal;
   if (active && gameState.player) {
     gameState.time += dt;
@@ -156,7 +157,7 @@ async function boot() {
 // expõe para depuração e testes automatizados
 window.ECLIPSE = {
   get gameState() { return gameState; },
-  ENGINE, WORLD, Enemies, Projectiles, UI, SYS, FX, Timers, SFX, LIVING,
+  ENGINE, WORLD, Enemies, Projectiles, UI, SYS, FX, Timers, SFX, LIVING, GAMEPAD,
   get Player() { return gameState.player; },
   PlayerClass: Player, EnemyClass: Enemy,
   CLASSES, ITEMS, MONSTERS, BOSSES, GUILDS, MOUNTS, POIS, VILLAGES, REGIONS, RECIPES,

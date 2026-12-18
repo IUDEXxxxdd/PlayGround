@@ -214,7 +214,7 @@ const ENGINE = {
       onKeyDown(e);
     });
     document.addEventListener('keyup', e => { Input.keys[e.code] = false; });
-    addEventListener('blur', () => { Input.keys = {}; Input.joy.x = 0; Input.joy.y = 0; Input.flyUp = false; Input.flyDown = false; });
+    addEventListener('blur', () => { Input.keys = {}; Input.joy.x = 0; Input.joy.y = 0; Input.padX = 0; Input.padY = 0; Input.padRun = false; Input.flyUp = false; Input.flyDown = false; });
   },
   rotate(dx, dy) {
     const s = (gameState.settings.sensitivity || 1) * .0032;
@@ -291,7 +291,7 @@ const ENGINE = {
 };
 
 const Input = {
-  keys: {}, joy: { x: 0, y: 0 }, joyActive: false, flyUp: false, flyDown: false,
+  keys: {}, joy: { x: 0, y: 0 }, joyActive: false, padX: 0, padY: 0, padRun: false, flyUp: false, flyDown: false,
   axis() {
     let x = 0, y = 0;
     if (this.keys.KeyW || this.keys.ArrowUp) y += 1;
@@ -299,9 +299,10 @@ const Input = {
     if (this.keys.KeyD || this.keys.ArrowRight) x += 1;
     if (this.keys.KeyA || this.keys.ArrowLeft) x -= 1;
     if (this.joyActive) { x += this.joy.x; y += this.joy.y; }
+    x += this.padX || 0; y += this.padY || 0;
     const l = Math.hypot(x, y);
     if (l > 1) { x /= l; y /= l; }
-    return { x, y, run: !!(this.keys.ShiftLeft || this.keys.ShiftRight) };
+    return { x, y, run: !!(this.keys.ShiftLeft || this.keys.ShiftRight || this.padRun) };
   }
 };
 function isTouchDevice() { return matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window; }

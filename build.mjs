@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 const shell = readFileSync('src/shell.html','utf8');
 const css = readFileSync('src/style.css','utf8');
-const parts = ['utils','data','engine','models','world','player','enemies','systems','living','ui','ui2','ui3','ui4','main'];
+const parts = ['utils','data','engine','models','world','player','enemies','systems','living','ui','ui2','ui3','ui4','gamepad','main'];
 let js = '';
 for (const p of parts) {
   const f = `src/js/${p}.js`;

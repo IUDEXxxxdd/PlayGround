@@ -207,6 +207,9 @@ body.touch #flight-hud{bottom:280px;font-size:10px;padding:4px 10px}
 .toast.out{opacity:0;transform:translateX(16px);transition:.3s}
 @keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
 
+/* foco de navegação por controle */
+.gp-focus{outline:2px solid var(--gold)!important;outline-offset:2px;box-shadow:0 0 0 4px rgba(246,198,107,.25),0 0 18px rgba(246,198,107,.35)!important;border-radius:10px}
+.class-card.gp-focus,.slot.gp-focus,.tnode.gp-focus{border-radius:12px}
 /* ---------- CONTROLES MÓVEIS ---------- */
 #mobile-controls{position:absolute;inset:0;pointer-events:none;display:none}
 body.touch #mobile-controls{display:block}

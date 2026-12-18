@@ -299,7 +299,7 @@ const DAY_LENGTH = 240;
 const TUTORIAL_STEPS = [
   { id: 'move', text: 'Mova-se pelo mundo', hint: 'WASD / analógico' },
   { id: 'attack', text: 'Ataque um monstro', hint: 'Clique / botão de ataque' },
-  { id: 'skill', text: 'Use uma habilidade', hint: '1–4' },
+  { id: 'skill', text: 'Use uma habilidade', hint: '1–4 / X Y LB RB' },
   { id: 'talk', text: 'Converse com um NPC', hint: 'E / botão interagir' },
   { id: 'quest', text: 'Aceite uma missão', hint: 'Quadro de missões' },
 ];
@@ -307,6 +307,7 @@ const HELP_HTML = `<div class="help-list">
 <p><b>Objetivo:</b> explore o continente, cace monstros, cumpra contratos e missões diárias, suba de nível, entre em uma guilda e derrote os chefes das regiões para descobrir a verdade do Eclipse.</p>
 <p><b>Desktop:</b> <kbd>W A S D</kbd> mover · <kbd>Shift</kbd> correr · <kbd>Espaço</kbd> esquivar · <kbd>Clique</kbd> atacar · <kbd>1</kbd>–<kbd>3</kbd> habilidades · <kbd>4</kbd> Despertar · <kbd>E</kbd> interagir · <kbd>H</kbd> montaria · <kbd>Q</kbd> poção · <kbd>J</kbd> diário · <kbd>K</kbd> missões · <kbd>Tab</kbd> menu · <kbd>M</kbd> mapa.</p>
 <p><b>Celular:</b> analógico à esquerda, arraste à direita para olhar, botões de ataque, esquiva, habilidades, interagir, montaria e poção. Ao voar, use os botões <b>↑</b>/<b>↓</b>.</p>
+<p><b>Controle (gamepad):</b> analógico esquerdo move e direito gira a câmera · <kbd>RT</kbd> ataca (ou baforada no dragão) · <kbd>LT</kbd> poção · <kbd>A</kbd> interage · <kbd>B</kbd> esquiva · <kbd>X</kbd> <kbd>Y</kbd> <kbd>LB</kbd> <kbd>RB</kbd> habilidades 1–4 · <kbd>L3</kbd> corre · <kbd>D-pad</kbd> cima poção/baforada, baixo montaria, esquerda diário, direita mapa · <kbd>Back</kbd> missões · <kbd>Start</kbd> menu. Nos menus, use D-pad/analógico para navegar, <kbd>A</kbd> confirma e <kbd>B</kbd> fecha. Voando: segure <kbd>A</kbd> para subir e <kbd>B</kbd> para descer.</p>
 <p><b>Montarias:</b> compre cavalos, lobos ou o dragão voador no estabulário e aperte <kbd>H</kbd> para montar. No dragão, segure <kbd>Espaço</kbd> para subir, <kbd>C</kbd> ou <kbd>Shift</kbd> para descer e <kbd>Q</kbd> para cuspir fogo. Atacar desmonta automaticamente.</p>
 <p><b>Diário (J):</b> três tarefas diárias variadas com recompensas próprias e um bônus por concluir todas. O diário também mostra clima, ciclo do dia, mercadores viajantes e baús.</p>
 <p><b>Mercadores e baús:</b> mercadores viajantes percorrem as estradas entre as vilas com estoque rotativo. Baús espalhados pelo mapa rendem ouro e itens e renascem a cada dia; baús trancados pedem uma Chave de Tesouro.</p>

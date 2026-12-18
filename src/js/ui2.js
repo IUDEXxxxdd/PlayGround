@@ -273,6 +273,7 @@ Object.assign(UI, {
     const s = gameState.settings;
     return `<div class="grid2">
       <div class="panel"><h3>Áudio e câmera</h3>
+        <div class="kv"><span>Controle</span><b>${typeof GAMEPAD !== 'undefined' && GAMEPAD.connected ? 'Conectado · ' + esc(GAMEPAD.label()) : 'Nenhum detectado'}</b></div>
         <div class="kv"><span>Som</span><button class="btn small" data-act="toggleaudio">${s.audio ? 'Ligado' : 'Desligado'}</button></div>
         <div class="kv"><span>Números de dano</span><button class="btn small" data-act="toggledmg">${s.damageNumbers ? 'Ligados' : 'Desligados'}</button></div>
         <div class="kv"><span>Inverter eixo Y</span><button class="btn small" data-act="toggleinvert">${s.invertY ? 'Sim' : 'Não'}</button></div>
