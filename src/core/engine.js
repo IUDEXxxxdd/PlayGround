@@ -128,5 +128,6 @@ export class Engine {
       this.muzzleFlash = Math.max(0, this.muzzleFlash - dt * 32);
     }
     this.muzzleLight.intensity = this.muzzleFlash * 14;
+    this.renderer.render(this.scene, this.camera);
   }
 }

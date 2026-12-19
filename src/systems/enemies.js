@@ -28,6 +28,7 @@ const iceShellGeo = new THREE.IcosahedronGeometry(0.62, 1);
 
 const _v1 = new THREE.Vector3();
 const _v2 = new THREE.Vector3();
+const _losDir = new THREE.Vector3();
 const _v3 = new THREE.Vector3();
 const _dir = new THREE.Vector3();
 const _prev = new THREE.Vector3();
@@ -578,11 +579,12 @@ class Enemy {
   }
 
   _hasLineOfSight(from, to) {
-    _v1.subVectors(to, from);
-    const dist = _v1.length();
+    // Vetor dedicado: `from` pode ser um temporário compartilhado (_v1).
+    _losDir.subVectors(to, from);
+    const dist = _losDir.length();
     if (dist < 0.2) return true;
-    _v1.multiplyScalar(1 / dist);
-    const col = this.game.colliders.raycast(from, _v1, dist - 0.3, {});
+    _losDir.multiplyScalar(1 / dist);
+    const col = this.game.colliders.raycast(from, _losDir, dist - 0.3, {});
     if (col) return false;
     return true;
   }
