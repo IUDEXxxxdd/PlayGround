@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#050d16" />
+  <meta name="description" content="AURORA ZERO — FPS de arena 3D no Vale Setentrião. Enfrente o Degelo, domine o frio e proteja o Reator Aurora." />
+  <title>AURORA ZERO — Protocolo Setentrião</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="boot">
+    <div class="boot-inner">
+      <div class="boot-mark">A<span>0</span></div>
+      <div class="boot-title">AURORA ZERO</div>
+      <div class="boot-bar"><i></i></div>
+      <div class="boot-status">CALIBRANDO SISTEMAS DO REATOR…</div>
+    </div>
+  </div>
+
+  <div id="app">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Efeitos de tela -->
+    <div id="fx-frost" aria-hidden="true"></div>
+    <div id="fx-low" aria-hidden="true"></div>
+    <div id="fx-damage" aria-hidden="true"></div>
+    <div id="fx-shield" aria-hidden="true"></div>
+
+    <!-- HUD -->
+    <div id="hud" aria-hidden="true">
+      <div class="hud-corner hud-tl">
+        <div class="hud-wave-card">
+          <div class="hud-kicker">PROTOCOLO SETENTRIÃO</div>
+          <div class="hud-wave-line"><span id="hud-wave">ONDA 01</span><span id="hud-wave-state">PREPARANDO</span></div>
+          <div class="hud-stats-line">
+            <div><small>PONTOS</small><strong id="hud-score">0</strong></div>
+            <div><small>CRISTAIS</small><strong id="hud-crystals" class="accent-ice">0</strong></div>
+          </div>
+        </div>
+        <div id="hud-combo" class="hud-combo">
+          <span id="hud-combo-mult">COMBO ×2</span>
+          <div class="hud-combo-bar"><i id="hud-combo-fill"></i></div>
+        </div>
+      </div>
+
+      <div class="hud-top-center">
+        <div id="hud-boss" class="hud-boss">
+          <div class="hud-boss-head">
+            <span class="boss-tag">CHEFE</span>
+            <span id="hud-boss-name">TITÃ DO DEGELO</span>
+            <span id="hud-boss-status">100%</span>
+          </div>
+          <div class="hud-boss-bar"><i id="hud-boss-fill"></i></div>
+        </div>
+        <div id="hud-announce" class="hud-announce">
+          <div id="announce-kicker" class="announce-kicker"></div>
+          <div id="announce-title" class="announce-title"></div>
+          <div id="announce-sub" class="announce-sub"></div>
+        </div>
+      </div>
+
+      <div class="hud-corner hud-tr">
+        <div class="hud-meta-row">
+          <span class="hud-chip"><b id="hud-timer">00:00</b></span>
+          <span class="hud-chip">HOSTIS <b id="hud-hostiles">0</b></span>
+          <span class="hud-chip" id="hud-fps-chip">FPS <b id="hud-fps">60</b></span>
+        </div>
+        <div class="hud-minimap-wrap">
+          <canvas id="hud-minimap" width="176" height="176"></canvas>
+          <span class="minimap-label">VALE SETENTRIÃO</span>
+        </div>
+        <div id="hud-feed" class="hud-feed"></div>
+      </div>
+
+      <div class="hud-left-mid">
+        <div id="hud-toasts" class="hud-toasts"></div>
+      </div>
+
+      <div class="crosshair" id="crosshair">
+        <i class="ch ch-top"></i>
+        <i class="ch ch-bottom"></i>
+        <i class="ch ch-left"></i>
+        <i class="ch ch-right"></i>
+        <i class="ch-dot"></i>
+        <div class="hitmarker" id="hitmarker"><i></i><i></i><i></i><i></i></div>
+      </div>
+
+      <div class="hud-corner hud-bl">
+        <div class="vitals-card">
+          <div class="vitals-head">
+            <div class="vitals-id">
+              <span class="vitals-badge" id="hud-level">01</span>
+              <div>
+                <strong id="hud-callsign">SENTINELA-07</strong>
+                <small>TRAJE AURORA · MK IV</small>
+              </div>
+            </div>
+            <div class="vitals-values">
+              <span class="hp-val" id="hud-hp-text">100</span><span class="hp-sep">/</span><span class="hp-max" id="hud-hp-max">100</span>
+            </div>
+          </div>
+          <div class="bar hp-bar"><i id="hud-hp-fill"></i></div>
+          <div class="bar shield-bar"><i id="hud-shield-fill"></i></div>
+          <div class="vitals-sub">
+            <span class="shield-label">ESCUDO <b id="hud-shield-text">50</b></span>
+            <span class="stamina-wrap">FÔLEGO <span class="bar stamina-bar"><i id="hud-stamina-fill"></i></span></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-corner hud-br">
+        <div class="weapon-card">
+          <div class="abilities-row">
+            <div class="ability-chip" id="hud-ability-wall">
+              <div class="ability-icon" data-icon="wall"></div>
+              <div class="ability-info">
+                <div class="ability-top"><span class="ability-key">E</span><strong>MURALHA</strong></div>
+                <div class="ability-sub"><span id="ability-wall-text">2/2</span><span class="ability-fill"><i id="ability-wall-fill"></i></span></div>
+              </div>
+            </div>
+            <div class="ability-chip" id="hud-ability-nova">
+              <div class="ability-icon" data-icon="nova"></div>
+              <div class="ability-info">
+                <div class="ability-top"><span class="ability-key">Q</span><strong>NOVA</strong></div>
+                <div class="ability-sub"><span id="ability-nova-text">PRONTA</span><span class="ability-fill"><i id="ability-nova-fill"></i></span></div>
+              </div>
+            </div>
+          </div>
+          <div class="weapon-main">
+            <div class="weapon-titles">
+              <div class="weapon-role" id="hud-weapon-role">FUZIL DE PULSO</div>
+              <div class="weapon-name" id="hud-weapon-name">VULCANO P-9</div>
+              <div class="weapon-state" id="hud-weapon-state">PRONTA</div>
+              <div class="reload-bar" id="hud-reload-bar"><i id="hud-reload-fill"></i></div>
+            </div>
+            <div class="ammo-block">
+              <span id="hud-ammo">32</span><span class="ammo-sep">/</span><span id="hud-ammo-max">32</span>
+            </div>
+          </div>
+          <div class="weapon-slots" id="hud-slots"></div>
+        </div>
+      </div>
+
+      <div class="hud-hint" id="hud-hint">
+        <span><b>WASD</b> mover</span><span><b>SHIFT</b> correr</span><span><b>C</b> deslizar</span><span><b>R</b> recarregar</span><span><b>1-4</b> armas</span><span><b>ESC</b> pausar</span>
+      </div>
+    </div>
+
+    <!-- Telas / menus -->
+    <div id="screens">
+      <!-- MENU PRINCIPAL -->
+      <section class="screen screen-menu active" id="screen-menu">
+        <div class="menu-shade"></div>
+        <header class="menu-top">
+          <div class="brand-mini"><span class="brand-diamond"></span> AURORA ZERO <em>// VALE SETENTRIÃO</em></div>
+          <div class="profile-card" id="menu-profile">
+            <div class="profile-rank" id="profile-rank">01</div>
+            <div class="profile-main">
+              <div class="profile-top">
+                <input id="callsign-input" class="callsign-input" type="text" maxlength="18" value="SENTINELA-07" aria-label="Indicativo" spellcheck="false" />
+                <span class="profile-level" id="profile-level">NÍVEL 1</span>
+              </div>
+              <div class="xp-bar"><i id="profile-xp-fill"></i></div>
+              <div class="profile-meta">
+                <span id="profile-xp-text">0 / 110 XP</span>
+                <span class="crystal-text"><i class="gem"></i><b id="profile-crystals">0</b></span>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <main class="menu-hero">
+          <div class="hero-eyebrow"><span class="pulse-dot"></span> PROTOCOLO SETENTRIÃO · SETOR 07 · ANO 2194</div>
+          <h1 class="hero-title"><span class="hero-aurora">AURORA</span><span class="hero-zero">ZERO</span></h1>
+          <p class="hero-sub">O Degelo avança sobre o Vale Setentrião. Você é a última linha entre o <strong>Reator Aurora</strong> e o silêncio branco. Domine o frio. Não deixe o Titã despertar.</p>
+          <div class="menu-actions">
+            <button id="btn-play" class="btn btn-primary btn-lg" aria-label="Play">
+              <span class="btn-ico" data-icon="play"></span>
+              <span class="btn-stack"><b>JOGAR</b><small>INICIAR EXPEDIÇÃO</small></span>
+            </button>
+            <div class="menu-actions-grid">
+              <button class="btn btn-ghost" data-open="loadout"><span class="btn-ico" data-icon="weapon"></span>ARSENAL</button>
+              <button class="btn btn-ghost" data-open="shop"><span class="btn-ico" data-icon="shop"></span>LOJA</button>
+              <button class="btn btn-ghost" data-open="progress"><span class="btn-ico" data-icon="star"></span>PROGRESSÃO</button>
+              <button class="btn btn-ghost" data-open="codex"><span class="btn-ico" data-icon="book"></span>CÓDICE</button>
+              <button class="btn btn-ghost" data-open="settings"><span class="btn-ico" data-icon="settings"></span>AJUSTES</button>
+            </div>
+          </div>
+          <div class="menu-loadout-line" id="menu-loadout-line"></div>
+        </main>
+
+        <footer class="menu-bottom">
+          <div class="tip-box">
+            <span class="tip-label">DICA DE CAMPO</span>
+            <span id="menu-tip">Carregando transmissão…</span>
+          </div>
+          <div class="controls-strip">
+            <span><b>WASD</b> MOVER</span><span><b>SHIFT</b> CORRER</span><span><b>ESPAÇO</b> PULAR</span><span><b>C</b> DESLIZAR</span><span><b>E/Q</b> HABILIDADES</span>
+          </div>
+        </footer>
+      </section>
+
+      <!-- ARSENAL -->
+      <section class="screen screen-page" id="screen-loadout">
+        <div class="page-inner">
+          <header class="page-head">
+            <div>
+              <div class="page-kicker">ARSENAL</div>
+              <h2>Equipamento da Sentinela</h2>
+            </div>
+            <div class="page-head-right">
+              <span class="crystal-chip"><i class="gem"></i><b id="loadout-crystals">0</b></span>
+              <button class="btn btn-ghost btn-sm" data-back><span class="btn-ico" data-icon="back"></span>VOLTAR</button>
+            </div>
+          </header>
+          <div class="page-body" id="loadout-body"></div>
+        </div>
+      </section>
+
+      <!-- LOJA -->
+      <section class="screen screen-page" id="screen-shop">
+        <div class="page-inner">
+          <header class="page-head">
+            <div>
+              <div class="page-kicker">LOJA DO REATOR</div>
+              <h2>Melhorias permanentes</h2>
+            </div>
+            <div class="page-head-right">
+              <span class="crystal-chip"><i class="gem"></i><b id="shop-crystals">0</b></span>
+              <button class="btn btn-ghost btn-sm" data-back><span class="btn-ico" data-icon="back"></span>VOLTAR</button>
+            </div>
+          </header>
+          <div class="shop-toolbar">
+            <div class="tabs" id="shop-tabs"></div>
+            <p class="shop-note">Cristais são ganhos abatendo inimigos e limpando ondas. Melhorias valem para todas as expedições.</p>
+          </div>
+          <div class="page-body shop-grid" id="shop-grid"></div>
+        </div>
+      </section>
+
+      <!-- PROGRESSÃO -->
+      <section class="screen screen-page" id="screen-progress">
+        <div class="page-inner">
+          <header class="page-head">
+            <div>
+              <div class="page-kicker">PROGRESSÃO</div>
+              <h2>Registro da Sentinela</h2>
+            </div>
+            <div class="page-head-right">
+              <span class="crystal-chip"><i class="gem"></i><b id="progress-crystals">0</b></span>
+              <button class="btn btn-ghost btn-sm" data-back><span class="btn-ico" data-icon="back"></span>VOLTAR</button>
+            </div>
+          </header>
+          <div class="page-body" id="progress-body"></div>
+        </div>
+      </section>
+
+      <!-- CÓDICE -->
+      <section class="screen screen-page" id="screen-codex">
+        <div class="page-inner">
+          <header class="page-head">
+            <div>
+              <div class="page-kicker">CÓDICE DO DEGELO</div>
+              <h2>Bestiário do Vale</h2>
+            </div>
+            <div class="page-head-right">
+              <button class="btn btn-ghost btn-sm" data-back><span class="btn-ico" data-icon="back"></span>VOLTAR</button>
+            </div>
+          </header>
+          <div class="page-body" id="codex-grid"></div>
+        </div>
+      </section>
+
+      <!-- PAUSA -->
+      <section class="screen screen-pause" id="screen-pause">
+        <div class="pause-panel">
+          <div class="page-kicker">SISTEMA SUSPENSO</div>
+          <h2>Expedição pausada</h2>
+          <p class="pause-sub">O Vale aguarda. Retome quando estiver pronto.</p>
+          <div class="pause-stats" id="pause-stats"></div>
+          <div class="pause-actions">
+            <button id="btn-resume" class="btn btn-primary"><span class="btn-ico" data-icon="play"></span>CONTINUAR</button>
+            <button id="btn-pause-settings" class="btn btn-ghost"><span class="btn-ico" data-icon="settings"></span>AJUSTES</button>
+            <button id="btn-pause-restart" class="btn btn-ghost"><span class="btn-ico" data-icon="refresh"></span>REINICIAR</button>
+            <button id="btn-pause-abandon" class="btn btn-danger-ghost">ABANDONAR EXPEDIÇÃO</button>
+          </div>
+          <div class="pause-controls">
+            <span><b>WASD</b> Mover</span><span><b>Mouse</b> Mirar / Atirar</span><span><b>Botão dir.</b> Mira</span><span><b>E</b> Muralha</span><span><b>Q</b> Nova</span><span><b>R</b> Recarregar</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- RESULTADOS -->
+      <section class="screen screen-results" id="screen-results">
+        <div class="results-panel">
+          <div id="results-body"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- MODAL DE AJUSTES -->
+    <div class="modal" id="modal-settings" aria-hidden="true">
+      <div class="modal-card">
+        <header class="modal-head">
+          <div><div class="page-kicker">AJUSTES</div><h3>Calibração do traje</h3></div>
+          <button class="icon-btn" id="settings-close" aria-label="Fechar ajustes"><span data-icon="close"></span></button>
+        </header>
+        <div class="modal-body">
+          <div class="settings-group">
+            <div class="settings-title">Controles</div>
+            <label class="setting-row"><span>Sensibilidade do mouse <b id="val-sens">1.00</b></span><input type="range" id="set-sens" min="0.25" max="2.5" step="0.05" /></label>
+            <label class="setting-row"><span>Campo de visão (FOV) <b id="val-fov">82°</b></span><input type="range" id="set-fov" min="65" max="100" step="1" /></label>
+            <label class="setting-toggle"><span>Inverter eixo vertical</span><input type="checkbox" id="set-invert" /><i></i></label>
+          </div>
+          <div class="settings-group">
+            <div class="settings-title">Áudio</div>
+            <label class="setting-row"><span>Volume geral <b id="val-vol">80%</b></span><input type="range" id="set-vol" min="0" max="1" step="0.01" /></label>
+            <label class="setting-row"><span>Música <b id="val-music">55%</b></span><input type="range" id="set-music" min="0" max="1" step="0.01" /></label>
+            <label class="setting-row"><span>Efeitos <b id="val-sfx">85%</b></span><input type="range" id="set-sfx" min="0" max="1" step="0.01" /></label>
+          </div>
+          <div class="settings-group">
+            <div class="settings-title">Vídeo e interface</div>
+            <div class="setting-row"><span>Qualidade gráfica</span><div class="segmented" id="quality-select">
+              <button data-quality="baixa">Baixa</button><button data-quality="media">Média</button><button data-quality="alta">Alta</button>
+            </div></div>
+            <label class="setting-toggle"><span>Mostrar contador de FPS</span><input type="checkbox" id="set-fps" /><i></i></label>
+            <label class="setting-toggle"><span>Tremor de câmera</span><input type="checkbox" id="set-shake" /><i></i></label>
+          </div>
+          <div class="settings-danger">
+            <div><strong>Reiniciar progresso</strong><small>Apaga nível, cristais, melhorias e estatísticas locais.</small></div>
+            <button class="btn btn-danger-ghost btn-sm" id="settings-reset">APAGAR SAVE</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toasts globais -->
+    <div id="toasts" aria-live="polite"></div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
