@@ -12,6 +12,7 @@ import {
   MAX_LEVEL,
 } from '../config.js';
 import { emit, clamp } from '../utils.js';
+import { CHAPTERS, getChapter } from '../campaign.js';
 
 function clone(obj) {
   return JSON.parse(JSON.stringify(obj));
@@ -73,6 +74,22 @@ function sanitizeProfile(raw) {
     for (const key of Object.keys(base.unlockedSeen)) base.unlockedSeen[key] = Boolean(raw.unlockedSeen[key]);
   }
   base.tipsSeen = clampInt(raw.tipsSeen, 0, 9999, 0);
+
+  // Campanha "Protocolo Aurora": capítulos desbloqueados e concluídos.
+  if (raw.campaign && typeof raw.campaign === 'object') {
+    const c = raw.campaign;
+    base.campaign.unlocked = clampInt(c.unlocked, 1, CHAPTERS.length, 1);
+    if (c.cleared && typeof c.cleared === 'object') {
+      for (const ch of CHAPTERS) {
+        if (c.cleared[ch.id] === true) {
+          base.campaign.cleared[ch.id] = true;
+          // Um capítulo concluído garante o próximo desbloqueado.
+          const next = Math.min(CHAPTERS.length, ch.index + 1);
+          if (next > base.campaign.unlocked) base.campaign.unlocked = next;
+        }
+      }
+    }
+  }
   return base;
 }
 
@@ -158,7 +175,7 @@ export class SaveStore {
   }
 
   /** Registra o resultado de uma expedição e devolve um resumo das recompensas. */
-  commitRun(run) {
+  commitRun(run, meta = {}) {
     const p = this.profile;
     const beforeLevel = p.level;
     const xpGain = Math.max(0, Math.round(run.xpEarned || 0));
@@ -182,6 +199,35 @@ export class SaveStore {
     for (const a of Object.values(ABILITIES)) {
       if (p.level >= a.unlockLevel && !previouslyUnlocked.has(a.id)) {
         newlyUnlocked.push({ kind: 'ability', id: a.id, name: a.name, key: a.key });
+      }
+    }
+
+    if (!p.campaign || typeof p.campaign !== 'object') p.campaign = { unlocked: 1, cleared: {} };
+    if (!p.campaign.cleared || typeof p.campaign.cleared !== 'object') p.campaign.cleared = {};
+    let chapter = null;
+    if (meta.chapterId && meta.victory) {
+      const ch = getChapter(meta.chapterId);
+      if (ch) {
+        const c = p.campaign;
+        const firstClear = !c.cleared[ch.id];
+        c.cleared[ch.id] = true;
+        let unlockedNext = null;
+        const next = CHAPTERS.find((item) => item.index === ch.index + 1);
+        if (next && c.unlocked < next.index) {
+          c.unlocked = next.index;
+          unlockedNext = next.index;
+        }
+        c.unlocked = clampInt(c.unlocked, 1, CHAPTERS.length, 1);
+        const campaignCompleted = CHAPTERS.every((item) => c.cleared[item.id] === true);
+        chapter = {
+          chapterId: ch.id,
+          index: ch.index,
+          title: ch.title,
+          firstClear,
+          unlockedNext,
+          unlocked: c.unlocked,
+          campaignCompleted,
+        };
       }
     }
 
@@ -211,6 +257,7 @@ export class SaveStore {
       crystalGain,
       newlyUnlocked,
       xpRemaining: p.xp,
+      chapter,
     };
   }
 

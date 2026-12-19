@@ -17,6 +17,13 @@ import {
   xpForLevel,
 } from '../config.js';
 import { getNextUnlock, getUnlockTimeline } from '../core/save.js';
+import {
+  CHAPTERS,
+  CHARACTERS,
+  getChapter,
+  getResumeChapterIndex,
+  getDialogue,
+} from '../campaign.js';
 import { formatTime, formatNumber, escapeHTML, clamp } from '../utils.js';
 
 const ICONS = {
@@ -99,6 +106,8 @@ export class Interface {
     this.lastLevel = game.profile.level;
     this.hudCache = {};
     this.slotsKey = '';
+    this.dialogueOpen = false;
+    this.dialogueState = null;
 
     this.dom = {};
     const ids = [
@@ -116,7 +125,13 @@ export class Interface {
       'hud-weapon-role', 'hud-weapon-name', 'hud-weapon-state',
       'hud-reload-bar', 'hud-reload-fill', 'hud-ammo', 'hud-ammo-max', 'hud-slots', 'hud-hint',
       'profile-rank', 'profile-level', 'profile-xp-fill', 'profile-xp-text', 'profile-crystals',
-      'callsign-input', 'menu-loadout-line', 'menu-tip', 'btn-play',
+      'callsign-input', 'menu-loadout-line', 'menu-tip', 'btn-play', 'btn-play-sub',
+      'btn-campaign-select', 'btn-arena', 'menu-campaign-line',
+      'campaign-crystals', 'campaign-body',
+      'dialogue-overlay', 'dialogue-kicker', 'dialogue-title', 'dialogue-skip',
+      'dialogue-avatar', 'dialogue-speaker', 'dialogue-role', 'dialogue-tag',
+      'dialogue-text', 'dialogue-progress', 'dialogue-next', 'dialogue-next-label',
+      'hud-env-label', 'hud-kicker',
       'loadout-crystals', 'loadout-body', 'shop-crystals', 'shop-tabs', 'shop-grid',
       'progress-crystals', 'progress-body', 'codex-grid',
       'pause-stats', 'btn-resume', 'btn-pause-settings', 'btn-pause-restart', 'btn-pause-abandon',
@@ -129,6 +144,7 @@ export class Interface {
     for (const id of ids) this.dom[id] = document.getElementById(id);
     this.screens = {
       menu: document.getElementById('screen-menu'),
+      campaign: document.getElementById('screen-campaign'),
       loadout: document.getElementById('screen-loadout'),
       shop: document.getElementById('screen-shop'),
       progress: document.getElementById('screen-progress'),
@@ -193,6 +209,8 @@ export class Interface {
       this.renderProfile();
       this.renderMenuLoadout();
       this._rotateTip(true);
+    } else if (name === 'campaign') {
+      this.renderCampaign();
     } else if (name === 'loadout') {
       this.renderLoadout();
     } else if (name === 'shop') {
@@ -218,6 +236,8 @@ export class Interface {
   resetHudForRun() {
     this.hudCache = {};
     this.slotsKey = '';
+    this.dialogueOpen = false;
+    this.dialogueState = null;
     this.announceTimer = 0;
     this.hitTimer = 0;
     this.fxDamageTimer = 0;
@@ -240,7 +260,31 @@ export class Interface {
   _bind() {
     this.dom['btn-play']?.addEventListener('click', () => {
       this.playSound('uiClick');
-      this.game.startRun();
+      this.game.startRun({ mode: 'campaign' });
+    });
+
+    this.dom['btn-arena']?.addEventListener('click', () => {
+      this.playSound('uiClick');
+      this.game.startRun({ mode: 'arena' });
+    });
+
+    this.dom['btn-campaign-select']?.addEventListener('click', () => {
+      this.playSound('uiClick');
+      this.showScreen('campaign');
+    });
+
+    this.dom['campaign-body']?.addEventListener('click', (event) => {
+      const btn = event.target.closest('[data-start-chapter]');
+      if (!btn || btn.disabled) return;
+      const id = btn.getAttribute('data-start-chapter');
+      const chapter = getChapter(id);
+      const unlocked = this.game.profile.campaign?.unlocked || 1;
+      if (!chapter || chapter.index > unlocked) {
+        this.playSound('denied');
+        return;
+      }
+      this.playSound('uiClick');
+      this.game.startRun({ mode: 'campaign', chapterId: id });
     });
 
     document.querySelectorAll('[data-open]').forEach((btn) => {
@@ -359,15 +403,48 @@ export class Interface {
       const btn = event.target.closest('[data-results]');
       if (!btn) return;
       const action = btn.getAttribute('data-results');
+      const mode = btn.getAttribute('data-mode') || this.game.mode;
+      const chapterId = btn.getAttribute('data-chapter') || null;
       this.playSound('uiClick');
-      if (action === 'again') this.game.startRun();
-      else if (action === 'shop') {
+      if (action === 'again') {
+        if (mode === 'campaign') this.game.startRun({ mode: 'campaign', chapterId });
+        else this.game.startRun({ mode: 'arena' });
+      } else if (action === 'next') {
+        if (chapterId) this.game.startRun({ mode: 'campaign', chapterId });
+      } else if (action === 'campaign') {
+        this.game.toMenu();
+        this.showScreen('campaign');
+      } else if (action === 'shop') {
         this.game.toMenu();
         this.showScreen('shop');
       } else if (action === 'menu') {
         this.game.toMenu();
       }
     });
+
+    // Diálogo narrativo
+    this.dom['dialogue-next']?.addEventListener('click', () => {
+      this.playSound('uiClick');
+      this.advanceDialogue();
+    });
+    this.dom['dialogue-skip']?.addEventListener('click', () => {
+      this.playSound('uiBack');
+      this.finishDialogue();
+    });
+    window.addEventListener('keydown', (event) => {
+      if (!this.dialogueOpen) return;
+      if (event.code === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        this.playSound('uiBack');
+        this.finishDialogue();
+      } else if (event.code === 'Enter' || event.code === 'Space' || event.code === 'NumpadEnter') {
+        event.preventDefault();
+        event.stopPropagation();
+        this.playSound('uiClick');
+        this.advanceDialogue();
+      }
+    }, true);
 
     // Settings modal
     this.dom['settings-close']?.addEventListener('click', () => {
@@ -451,6 +528,7 @@ export class Interface {
       this.renderProfile();
       this.renderMenuLoadout();
       this.renderAllPages();
+      if (this.currentScreen === 'campaign') this.renderCampaign();
       this.playSound('reward');
       this.notify('Save apagado', 'Novo perfil iniciado com os valores padrão.', 'info');
     });
@@ -467,6 +545,7 @@ export class Interface {
       if (this.currentScreen === 'loadout') this.renderLoadout();
       else if (this.currentScreen === 'shop') this.renderShop();
       else if (this.currentScreen === 'progress') this.renderProgress();
+      else if (this.currentScreen === 'campaign') this.renderCampaign();
     });
     window.addEventListener('settings:changed', (event) => {
       this.syncSettings(event.detail?.settings);
@@ -538,6 +617,182 @@ export class Interface {
     this._setText(this.dom['hud-callsign'], p.callsign || 'SENTINELA-07');
     const callsign = this.dom['callsign-input'];
     if (callsign && document.activeElement !== callsign) callsign.value = p.callsign || 'SENTINELA-07';
+    this._setText(this.dom['campaign-crystals'], formatNumber(p.crystals));
+    this.renderMenuCampaign();
+  }
+
+  renderMenuCampaign() {
+    const p = this.game.profile;
+    const camp = p.campaign || { unlocked: 1, cleared: {} };
+    const cleared = CHAPTERS.filter((ch) => camp.cleared?.[ch.id]).length;
+    const resumeIndex = getResumeChapterIndex(p);
+    const resume = getChapter(resumeIndex) || CHAPTERS[0];
+    const completed = cleared >= CHAPTERS.length;
+    const sub = this.dom['btn-play-sub'];
+    if (sub) {
+      this._setText(
+        sub,
+        completed
+          ? 'REJOGAR PROTOCOLO AURORA'
+          : cleared > 0
+            ? `CAPÍTULO ${resume.index} · ${resume.title.toUpperCase()}`
+            : 'INICIAR PROTOCOLO AURORA',
+      );
+    }
+    const line = this.dom['menu-campaign-line'];
+    if (line) {
+      const dots = CHAPTERS.map((ch) => {
+        const isCleared = Boolean(camp.cleared?.[ch.id]);
+        const isUnlocked = ch.index <= (camp.unlocked || 1);
+        return `<i class="mc-dot ${isCleared ? 'done' : isUnlocked ? 'open' : 'locked'}" style="--cc:${ch.color}"></i>`;
+      }).join('');
+      line.innerHTML = `<span class="mc-label">CAMPANHA</span><span class="mc-dots">${dots}</span><span class="mc-text">${cleared}/${CHAPTERS.length} capítulos concluídos${completed ? ' · Protocolo encerrado' : ` · próximo: ${escapeHTML(resume.title)}`}</span>`;
+    }
+  }
+
+  // ---- Campanha ---------------------------------------------------------------
+  renderCampaign() {
+    const body = this.dom['campaign-body'];
+    if (!body) return;
+    const p = this.game.profile;
+    const camp = p.campaign || { unlocked: 1, cleared: {} };
+    const unlocked = camp.unlocked || 1;
+    const clearedCount = CHAPTERS.filter((ch) => camp.cleared?.[ch.id]).length;
+    const allDone = clearedCount >= CHAPTERS.length;
+    const cards = CHAPTERS.map((ch) => {
+      const done = Boolean(camp.cleared?.[ch.id]);
+      const open = ch.index <= unlocked;
+      const current = open && !done && ch.index === Math.max(1, Math.min(...CHAPTERS.filter((c) => c.index <= unlocked && !camp.cleared?.[c.id]).map((c) => c.index), 99));
+      const objectives = (ch.objectives || []).map((o) => `<li>${escapeHTML(o)}</li>`).join('');
+      const waveNames = (ch.waves || []).map((w) => escapeHTML(w.name)).join(' · ');
+      const status = done ? 'CONCLUÍDO' : open ? 'DISPONÍVEL' : 'BLOQUEADO';
+      return `
+        <article class="chapter-card ${done ? 'done' : ''} ${open ? 'open' : 'locked'} ${current ? 'current' : ''}" style="--chc:${ch.color}">
+          <div class="chapter-top">
+            <div class="chapter-index">0${ch.index}</div>
+            <div class="chapter-heading">
+              <div class="chapter-env">${escapeHTML(ch.envLabel)} · ${escapeHTML(ch.location)}</div>
+              <h3>${escapeHTML(ch.title)}</h3>
+              <div class="chapter-sub">${escapeHTML(ch.subtitle)}</div>
+            </div>
+            <span class="chapter-status ${done ? 'done' : open ? 'open' : 'locked'}">${status}</span>
+          </div>
+          <p class="chapter-summary">${escapeHTML(ch.summary)}</p>
+          <div class="chapter-meta">
+            <div><small>OBJETIVOS</small><ul>${objectives}</ul></div>
+            <div class="chapter-info">
+              <div><small>COMANDO</small><b>${escapeHTML(ch.command || '—')}</b></div>
+              <div><small>ONDAS</small><b>${(ch.waves || []).length} ondas · ${(ch.waves || []).filter((w) => w.boss).length} chefe</b></div>
+              <div><small>RECOMPENSA</small><b>+${ch.reward?.xp || 0} XP · +${ch.reward?.crystals || 0} cristais</b></div>
+            </div>
+          </div>
+          <div class="chapter-waves">${waveNames}</div>
+          <div class="chapter-foot">
+            <span class="chapter-progress">${done ? 'Capítulo concluído — pode ser rejogado.' : open ? 'Expedição disponível.' : `Conclua o capítulo 0${ch.index - 1} para desbloquear.`}</span>
+            <button class="btn ${done ? 'btn-ghost' : 'btn-primary'} btn-sm" data-start-chapter="${ch.id}" ${open ? '' : 'disabled'}>
+              <span class="btn-ico">${iconSvg(open ? 'play' : 'lock')}</span>${done ? 'REJOGAR' : open ? 'INICIAR CAPÍTULO' : 'BLOQUEADO'}
+            </button>
+          </div>
+        </article>`;
+    }).join('');
+    body.innerHTML = `
+      <div class="campaign-banner ${allDone ? 'complete' : ''}">
+        <div>
+          <strong>${allDone ? 'PROTOCOLO AURORA CONCLUÍDO' : 'PROTOCOLO AURORA EM ANDAMENTO'}</strong>
+          <span>${clearedCount} de ${CHAPTERS.length} capítulos concluídos · ${allDone ? 'o sinal do Degelo foi silenciado na origem.' : 'avance do Vale Setentrião até a Colmeia de Nyx.'}</span>
+        </div>
+        <div class="campaign-progress-dots">${CHAPTERS.map((ch) => `<i class="${camp.cleared?.[ch.id] ? 'done' : ch.index <= unlocked ? 'open' : 'locked'}" style="--cc:${ch.color}"></i>`).join('')}</div>
+      </div>
+      <div class="chapter-list">${cards}</div>
+      <div class="campaign-note">A Arena Livre é um modo separado: ondas infinitas e chefes a cada cinco ondas não afetam o progresso da campanha.</div>`;
+  }
+
+  // ---- Diálogo narrativo ------------------------------------------------------
+  setEnvironmentLabel(label, kicker) {
+    const text = label || 'VALE SETENTRIÃO';
+    this._setText(this.dom['hud-env-label'], text);
+    const k = kicker || (this.game.mode === 'campaign' ? `PROTOCOLO AURORA · ${text}` : 'PROTOCOLO SETENTRIÃO');
+    this._setText(this.dom['hud-kicker'], k);
+  }
+
+  showDialogue(dialogueId, opts = {}) {
+    const data = getDialogue(dialogueId);
+    if (!data || !data.lines?.length) {
+      opts.onComplete?.();
+      return;
+    }
+    this.dialogueState = { data, index: 0, opts };
+    this.dialogueOpen = true;
+    const overlay = this.dom['dialogue-overlay'];
+    if (overlay) {
+      overlay.classList.add('active');
+      overlay.setAttribute('aria-hidden', 'false');
+    }
+    const kickerMap = { intro: 'TRANSMISSÃO DE ENTRADA', outro: 'TRANSMISSÃO FINAL' };
+    this._setText(this.dom['dialogue-kicker'], kickerMap[opts.kind] || 'TRANSMISSÃO');
+    this._setText(this.dom['dialogue-title'], data.title || '—');
+    this.renderDialogueLine();
+  }
+
+  renderDialogueLine() {
+    const st = this.dialogueState;
+    if (!st) return;
+    const { data, index, opts } = st;
+    const line = data.lines[index] || data.lines[0];
+    const ch = CHARACTERS[line.who] || { name: line.who || 'Transmissão', role: '', tag: '', color: '#73e8ff' };
+    const overlay = this.dom['dialogue-overlay'];
+    if (overlay) overlay.style.setProperty('--dc', ch.color);
+    const avatar = this.dom['dialogue-avatar'];
+    if (avatar) {
+      const initials = (ch.name || '?').replace(/["']/g, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+      avatar.textContent = initials || '?';
+      avatar.style.setProperty('--dc', ch.color);
+    }
+    this._setText(this.dom['dialogue-speaker'], ch.name || '—');
+    this._setText(this.dom['dialogue-role'], ch.role || '');
+    this._setText(this.dom['dialogue-tag'], ch.tag || '');
+    this._setText(this.dom['dialogue-text'], line.text || '');
+    const prog = this.dom['dialogue-progress'];
+    if (prog) {
+      prog.innerHTML = data.lines
+        .map((_, i) => `<i class="${i < index ? 'done' : i === index ? 'active' : ''}"></i>`)
+        .join('');
+    }
+    const isLast = index >= data.lines.length - 1;
+    const nextLabel = isLast ? opts.nextLabel || 'CONTINUAR' : 'PRÓXIMA LINHA';
+    this._setText(this.dom['dialogue-next-label'], nextLabel);
+    const skip = this.dom['dialogue-skip'];
+    if (skip) skip.style.visibility = isLast ? 'hidden' : 'visible';
+    const next = this.dom['dialogue-next'];
+    if (next) next.focus({ preventScroll: true });
+  }
+
+  advanceDialogue() {
+    const st = this.dialogueState;
+    if (!st || !this.dialogueOpen) return;
+    if (st.index >= st.data.lines.length - 1) {
+      this.finishDialogue();
+      return;
+    }
+    st.index += 1;
+    this.renderDialogueLine();
+  }
+
+  finishDialogue() {
+    if (!this.dialogueOpen) return;
+    const cb = this.dialogueState?.opts?.onComplete;
+    this.closeDialogue();
+    if (typeof cb === 'function') cb();
+  }
+
+  closeDialogue() {
+    this.dialogueOpen = false;
+    this.dialogueState = null;
+    const overlay = this.dom['dialogue-overlay'];
+    if (overlay) {
+      overlay.classList.remove('active');
+      overlay.setAttribute('aria-hidden', 'true');
+    }
   }
 
   renderMenuLoadout() {
@@ -848,15 +1103,44 @@ export class Interface {
     this.showScreen('results');
   }
 
-  renderResults({ run, result, reason = 'death' }) {
+  renderResults({ run, result, reason = 'death', mode = 'arena', chapter = null }) {
     const body = this.dom['results-body'];
     if (!body) return;
+    const isVictory = reason === 'victory';
     const isAbandon = reason === 'abandon';
-    const title = isAbandon ? 'EXPEDIÇÃO ABANDONADA' : 'EXPEDIÇÃO ENCERRADA';
-    const kicker = isAbandon ? 'RETIRADA REGISTRADA' : 'SINAL PERDIDO';
-    const sub = isAbandon
-      ? 'A retirada foi registrada. Suas recompensas parciais já estão no perfil.'
-      : 'O Vale Setentrião ainda precisa de você. Reorganize o arsenal e tente novamente.';
+    const campaignMode = mode === 'campaign' || run.mode === 'campaign';
+    const chInfo = result?.chapter || null;
+    const chapterDef = chapter || (run.chapterId ? getChapter(run.chapterId) : null);
+    const campaignCompleted = Boolean(chInfo?.campaignCompleted);
+    const nextChapter = chapterDef ? CHAPTERS.find((c) => c.index === chapterDef.index + 1) : null;
+    const nextOpen = Boolean(nextChapter && (chInfo?.unlocked || 0) >= nextChapter.index);
+
+    let title;
+    let kicker;
+    let sub;
+    let titleClass;
+    if (isVictory) {
+      title = campaignCompleted ? 'PROTOCOLO ENCERRADO' : 'CAPÍTULO CONCLUÍDO';
+      kicker = campaignCompleted ? 'CAMPANHA AURORA · CONCLUÍDA' : `CAPÍTULO 0${chapterDef?.index || 1} · CONCLUÍDO`;
+      titleClass = 'victory';
+      if (campaignCompleted) {
+        sub = 'A Soberana Nyx foi derrotada e o sinal do Degelo silenciou. O Vale Setentrião respira — e a Aurora-1 segue de prontidão.';
+      } else if (chInfo?.firstClear) {
+        sub = `${chapterDef?.title || 'Capítulo'} foi assegurado. A rota para o próximo capítulo está aberta.`;
+      } else {
+        sub = `${chapterDef?.title || 'Capítulo'} concluído novamente. A recompensa de conclusão já havia sido creditada.`;
+      }
+    } else {
+      title = isAbandon ? 'EXPEDIÇÃO ABANDONADA' : 'EXPEDIÇÃO ENCERRADA';
+      kicker = isAbandon ? 'RETIRADA REGISTRADA' : 'SINAL PERDIDO';
+      titleClass = isAbandon ? 'abandon' : 'death';
+      sub = isAbandon
+        ? 'A retirada foi registrada. Suas recompensas parciais já estão no perfil.'
+        : campaignMode
+          ? `${chapterDef ? `Capítulo ${chapterDef.index} · ${chapterDef.title}` : 'Campanha Aurora'} interrompido. Reorganize o arsenal e tente novamente.`
+          : 'O Vale Setentrião ainda precisa de você. Reorganize o arsenal e tente novamente.';
+    }
+
     const xpAfter = result ? xpProgress(result.afterLevel, result.xpRemaining) : null;
     const levelsTxt = result?.levelsGained > 0 ? `+${result.levelsGained} NÍVEL${result.levelsGained > 1 ? 'IS' : ''}` : 'NÍVEL MANTIDO';
     const unlocks = (result?.newlyUnlocked || [])
@@ -879,18 +1163,71 @@ export class Interface {
       .map(([k, v]) => `<div class="result-stat"><small>${k}</small><b>${v}</b></div>`)
       .join('');
 
+    const chapterBanner = chapterDef
+      ? `<div class="results-chapter" style="--chc:${chapterDef.color}">
+          <span class="rc-index">CAPÍTULO 0${chapterDef.index}</span>
+          <b>${escapeHTML(chapterDef.title)}</b>
+          <em>${escapeHTML(chapterDef.envLabel)} · ${escapeHTML(chapterDef.location)}</em>
+        </div>`
+      : '';
+
+    let campaignBox = '';
+    if (isVictory && chapterDef) {
+      const reward = run.chapterReward;
+      const rewardRow = reward
+        ? `<div class="chapter-reward-row">
+            <small>RECOMPENSA DE CONCLUSÃO</small>
+            <b>+${formatNumber(reward.xp)} XP · +${formatNumber(reward.crystals)} cristais · +${formatNumber(reward.score)} pts</b>
+          </div>`
+        : `<div class="chapter-reward-row muted">
+            <small>RECOMPENSA DE CONCLUSÃO</small>
+            <b>Já creditada em uma conclusão anterior.</b>
+          </div>`;
+      let nextRow = '';
+      if (campaignCompleted) {
+        nextRow = `<div class="chapter-next completed">Protocolo Aurora concluído · 4 de 4 capítulos assegurados.</div>`;
+      } else if (nextChapter && nextOpen) {
+        nextRow = `<div class="chapter-next">Próximo capítulo desbloqueado: <b>0${nextChapter.index} · ${escapeHTML(nextChapter.title)}</b> <span>${escapeHTML(nextChapter.envLabel)}</span></div>`;
+      }
+      campaignBox = `<div class="chapter-reward-box" style="--chc:${chapterDef.color}">${rewardRow}${nextRow}</div>`;
+    }
+
+    const modeAttr = campaignMode ? 'campaign' : 'arena';
+    const chapterAttr = chapterDef ? ` data-chapter="${chapterDef.id}"` : '';
+    let primary = '';
+    if (isVictory && campaignMode) {
+      if (nextChapter && nextOpen) {
+        primary = `<button class="btn btn-primary" data-results="next" data-mode="campaign" data-chapter="${nextChapter.id}"><span class="btn-ico">${iconSvg('play')}</span>PRÓXIMO CAPÍTULO</button>`;
+      } else {
+        primary = `<button class="btn btn-primary" data-results="campaign"><span class="btn-ico">${iconSvg('book')}</span>VER CAPÍTULOS</button>`;
+      }
+    } else if (campaignMode) {
+      primary = `<button class="btn btn-primary" data-results="again" data-mode="campaign"${chapterAttr}><span class="btn-ico">${iconSvg('refresh')}</span>TENTAR NOVAMENTE</button>`;
+    } else {
+      primary = `<button class="btn btn-primary" data-results="again" data-mode="arena"><span class="btn-ico">${iconSvg('play')}</span>JOGAR NOVAMENTE</button>`;
+    }
+    const replayBtn = isVictory && campaignMode && chapterDef && !(nextChapter && nextOpen)
+      ? `<button class="btn btn-ghost" data-results="again" data-mode="campaign"${chapterAttr}><span class="btn-ico">${iconSvg('refresh')}</span>REJOGAR</button>`
+      : isVictory && campaignMode && chapterDef
+        ? `<button class="btn btn-ghost" data-results="again" data-mode="campaign"${chapterAttr}><span class="btn-ico">${iconSvg('refresh')}</span>REJOGAR CAPÍTULO</button>`
+        : '';
+    const campaignBtn = campaignMode
+      ? `<button class="btn btn-ghost" data-results="campaign"><span class="btn-ico">${iconSvg('book')}</span>CAPÍTULOS</button>`
+      : '';
+
     body.innerHTML = `
       <div class="results-head">
         <div>
           <div class="results-kicker">${kicker}</div>
-          <h2 class="${isAbandon ? 'abandon' : 'death'}">${title}</h2>
-          <p class="results-sub">${sub}</p>
+          <h2 class="${titleClass}">${title}</h2>
+          <p class="results-sub">${escapeHTML(sub)}</p>
         </div>
         <div class="results-score">
           <small>PONTUAÇÃO</small>
           <b>${formatNumber(run.score)}</b>
         </div>
       </div>
+      ${chapterBanner}
       <div class="results-grid">${stats}</div>
       <div class="rewards-box">
         <div class="reward-item xp"><small>XP GANHO</small><b>+${formatNumber(result?.xpGain || 0)}</b></div>
@@ -903,10 +1240,13 @@ export class Interface {
           <div class="xp-bar"><i style="width:${xpAfter ? (xpAfter.pct * 100).toFixed(1) : 0}%"></i></div>
         </div>
       </div>
+      ${campaignBox}
       ${unlocks ? `<div class="new-unlocks">${unlocks}</div>` : ''}
       <div class="results-actions">
-        <button class="btn btn-primary" data-results="again"><span class="btn-ico">${iconSvg('play')}</span>JOGAR NOVAMENTE</button>
+        ${primary}
+        ${replayBtn}
         <button class="btn btn-ghost" data-results="shop"><span class="btn-ico">${iconSvg('shop')}</span>LOJA</button>
+        ${campaignBtn}
         <button class="btn btn-ghost" data-results="menu"><span class="btn-ico">${iconSvg('back')}</span>MENU</button>
       </div>`;
   }
@@ -1036,10 +1376,13 @@ export class Interface {
 
     // Onda / estado
     const waveNum = Math.max(director.wave || run.wave || 0, 0);
-    this._setText(this.dom['hud-wave'], `ONDA ${String(Math.max(waveNum, 1)).padStart(2, '0')}`);
+    const campaignTotal = game.mode === 'campaign' && director.campaign ? director.totalWaves : 0;
+    const waveLabel = `ONDA ${String(Math.max(waveNum, 1)).padStart(2, '0')}${campaignTotal ? `/${String(campaignTotal).padStart(2, '0')}` : ''}`;
+    this._setText(this.dom['hud-wave'], waveLabel);
     let waveState = 'PREPARANDO';
     if (director.state === 'combat') waveState = director.bossWave ? 'CHEFE' : 'COMBATE';
     else if (director.state === 'intermission' && waveNum > 0) waveState = `PRÓXIMA EM ${Math.max(0, Math.ceil(director.timer))}s`;
+    else if (director.state === 'complete') waveState = 'CONCLUÍDO';
     this._setText(this.dom['hud-wave-state'], waveState);
     this._setClass(this.dom['hud-wave-state'], 'danger', director.bossWave && director.state === 'combat');
 

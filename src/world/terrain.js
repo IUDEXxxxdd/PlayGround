@@ -14,8 +14,17 @@ const HILLS = [
 
 const CENTER_FLAT_RADIUS = 11;
 
+// Plataformas de campanha (nave, órbita, colmeia) substituem o relevo por um piso plano.
+let groundOverride = null;
+
+/** Define uma função de altura de piso para as fases fora do Vale (null restaura o terreno). */
+export function setGroundOverride(fn) {
+  groundOverride = typeof fn === 'function' ? fn : null;
+}
+
 /** Altura do terreno (função analítica — a mesma usada pela malha e pela física). */
 export function terrainHeight(x, z) {
+  if (groundOverride) return groundOverride(x, z);
   const distCenter = Math.hypot(x, z);
   const centerMask = smoothstep(CENTER_FLAT_RADIUS, CENTER_FLAT_RADIUS + 12, distCenter);
   let h = 0;

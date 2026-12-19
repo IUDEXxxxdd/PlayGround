@@ -1,7 +1,8 @@
 // Construção da arena "Vale Setentrião": relevo, estruturas, cobertura, iluminação e céu.
 import * as THREE from '../../vendor/three.module.min.js';
-import { terrainHeight, createTerrain, scatterFrostDetails, addReactorGroundLines } from './terrain.js';
+import { terrainHeight, createTerrain, scatterFrostDetails, addReactorGroundLines, setGroundOverride } from './terrain.js';
 import { createSky, Snowfall } from './sky.js';
+import { createEnvironments } from './environments.js';
 import { ARENA_RADIUS, QUALITY_PRESETS } from '../config.js';
 import { seededRandom, rand, TAU, clamp } from '../utils.js';
 
@@ -793,13 +794,16 @@ export function createArena(scene, colliders, qualityName = 'alta') {
   ];
   scatterCover(ctx, zones);
 
-  scatterFrostDetails(scene, colliders);
-  addReactorGroundLines(scene);
+  scatterFrostDetails(worldGroup, colliders);
+  addReactorGroundLines(worldGroup);
 
   // Montanhas ao redor
   const mountains = buildMountains(scene, quality.mountains, rng);
 
-  // Cristais congelados decorativos no aro externo (fora da área jogável)
+  // Ambientes adicionais da campanha (hangar, órbita e colmeia)
+  const environments = createEnvironments(scene, colliders, qualityName);
+
+  // Cristais congelados decorativos no aro externo (fora da área jogável) — só no Vale
   for (let i = 0; i < 18; i++) {
     const a = rng() * TAU;
     const r = ARENA_RADIUS + 2 + rng() * 10;
@@ -811,17 +815,32 @@ export function createArena(scene, colliders, qualityName = 'alta') {
     const h = 4 + rng() * 6;
     addMesh(g, new THREE.ConeGeometry(0.7 + rng() * 0.7, h, 5), mat, [0, h / 2, 0], { rot: [(rng() - 0.5) * 0.4, rng() * 3, (rng() - 0.5) * 0.4], cast: false });
     addMesh(g, new THREE.ConeGeometry(0.5 + rng() * 0.4, h * 0.7, 5), mat, [0.9, h * 0.33, 0.2], { rot: [0.2, rng() * 3, -0.35], cast: false });
-    scene.add(g);
+    worldGroup.add(g);
   }
+
+  const ATMOSPHERE = {
+    vale: { vale: true, sky: true, snow: true, horizon: 0x1b4258, zenith: 0x030913, fog: 0x18384c, fogDensity: 0.0047 },
+    ship: { vale: false, sky: false, snow: false, horizon: 0x0b1624, zenith: 0x03070d, fog: 0x0c1722, fogDensity: 0.0068 },
+    orbit: { vale: false, sky: true, snow: false, horizon: 0x141a3e, zenith: 0x01020a, fog: 0x070b18, fogDensity: 0.0016 },
+    hive: { vale: false, sky: true, snow: false, horizon: 0x3a1550, zenith: 0x0a0314, fog: 0x170923, fogDensity: 0.0072 },
+  };
+  const valeZones = zones;
+  let currentEnv = 'vale';
 
   function update(dt, time, cameraPos, wind = 0) {
-    for (let i = 0; i < ctx.animations.length; i++) ctx.animations[i](dt, time);
-    sky.uniforms.uTime.value = time;
-    sky.mesh.position.copy(cameraPos);
-    snow.update(dt, cameraPos, time, wind);
+    if (currentEnv === 'vale') {
+      for (let i = 0; i < ctx.animations.length; i++) ctx.animations[i](dt, time);
+    } else if (environments[currentEnv]) {
+      environments[currentEnv].update(dt, time);
+    }
+    if (sky.mesh.visible) {
+      sky.uniforms.uTime.value = time;
+      sky.mesh.position.copy(cameraPos);
+    }
+    if (snow.group.visible) snow.update(dt, cameraPos, time, wind);
   }
 
-  return {
+  const arena = {
     group: worldGroup,
     terrain,
     sky,
@@ -832,8 +851,35 @@ export function createArena(scene, colliders, qualityName = 'alta') {
     observatory,
     mountains,
     colliders,
-    zones,
+    zones: valeZones,
+    environments,
+    env: 'vale',
     update,
     quality,
+    setEnvironment(name) {
+      const id = ATMOSPHERE[name] ? name : 'vale';
+      const atm = ATMOSPHERE[id];
+      currentEnv = id;
+      const isVale = atm.vale;
+      worldGroup.visible = isVale;
+      terrain.visible = isVale;
+      mountains.visible = isVale;
+      sky.mesh.visible = atm.sky;
+      snow.group.visible = atm.snow;
+      for (const [key, env] of Object.entries(environments)) env.group.visible = key === id;
+      sky.uniforms.uHorizon.value.setHex(atm.horizon);
+      sky.uniforms.uZenith.value.setHex(atm.zenith);
+      if (scene.fog) {
+        scene.fog.color.setHex(atm.fog);
+        scene.fog.density = atm.fogDensity;
+      }
+      setGroundOverride(isVale ? null : () => 0);
+      colliders.setActiveEnv(id);
+      arena.zones = isVale ? valeZones : environments[id]?.zones || [];
+      arena.env = id;
+      arena.snowVisible = Boolean(atm.snow);
+    },
   };
+  arena.setEnvironment('vale');
+  return arena;
 }

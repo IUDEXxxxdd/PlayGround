@@ -1,6 +1,7 @@
 // AURORA ZERO — ponto de entrada e orquestração do jogo.
 import * as THREE from '../vendor/three.module.min.js';
-import { WAVE_LINES } from './config.js';
+import { WAVE_LINES, ENEMIES } from './config.js';
+import { getChapter, getResumeChapterIndex, CHAPTERS } from './campaign.js';
 import { emit } from './utils.js';
 import { SaveStore, getLoadoutStats } from './core/save.js';
 import { Engine } from './core/engine.js';
@@ -72,6 +73,10 @@ export class Game {
     this.spawnPoint = new THREE.Vector3(0, 0, 18);
 
     this.state = 'menu';
+    this.mode = 'arena';
+    this.chapter = null;
+    this.briefing = false;
+    this._playbackActive = false;
     this.time = 0;
     this.menuTime = 0;
     this.stateTime = 0;
@@ -127,16 +132,42 @@ export class Game {
       lastKillTime: -10,
       killsByType: {},
       damageTaken: 0,
+      mode: 'arena',
+      chapterId: null,
+      chapterName: null,
+      waveName: '',
+      victory: false,
+      chapterReward: null,
     };
   }
 
+  _resolveRunSelection(options = {}) {
+    const chapterId = options.chapterId ?? options.chapter ?? null;
+    const mode = options.mode || (chapterId ? 'campaign' : 'arena');
+    if (mode === 'campaign') {
+      const p = this.profile;
+      const unlocked = Math.max(1, Math.min(CHAPTERS.length, p.campaign?.unlocked || 1));
+      let chapter = chapterId ? getChapter(chapterId) : null;
+      if (!chapter) chapter = getChapter(getResumeChapterIndex(p));
+      if (!chapter || chapter.index > unlocked) chapter = getChapter(unlocked) || CHAPTERS[0];
+      return { mode: 'campaign', chapter };
+    }
+    return { mode: 'arena', chapter: null };
+  }
+
   // ---- Fluxo de estados -----------------------------------------------------
-  startRun() {
+  startRun(options = {}) {
+    const selection = this._resolveRunSelection(options);
+    const chapter = selection.chapter;
+    this.mode = selection.mode;
+    this.chapter = chapter;
+
     this.audio.init();
     this.audio.resume();
     this.loadout = getLoadoutStats(this.profile);
     this.player.setSettings(this.profile.settings);
     this.player.setLoadout(this.loadout);
+    this.arena.setEnvironment(chapter ? chapter.env : 'vale');
     this.player.reset(this.spawnPoint);
     this.abilities.loadout = this.loadout;
     this.abilities.reset();
@@ -147,28 +178,59 @@ export class Game {
     this.weapons.reset();
     this.weapons.setVisible(true);
     this.run = this._emptyRun();
+    this.run.mode = this.mode;
+    this.run.chapterId = chapter?.id || null;
+    this.run.chapterName = chapter?.title || null;
     this.lastResult = null;
     this.lastRun = null;
     this.time = 0;
     this.stateTime = 0;
     this._lowHealthCooldown = 0;
     this._lowHealthWarned = false;
+    this.briefing = Boolean(chapter?.intro);
+    this._playbackActive = false;
 
     this.state = 'playing';
+    this.ui.closeDialogue();
     this.ui.showScreen(null);
     this.ui.setHudDim(false);
     this.ui.showHUD(true);
     this.ui.resetHudForRun();
+    this.ui.setEnvironmentLabel(chapter ? chapter.envLabel : 'VALE SETENTRIÃO');
+
+    if (this.briefing) {
+      // O briefing acontece com a cena já montada, mas sem atualizar ondas ou aceitar entrada.
+      this.input.disable();
+      this.audio.setScene('playing', 0);
+      this.ui.showDialogue(chapter.intro, {
+        kind: 'intro',
+        chapter,
+        onComplete: () => this._beginRunPlayback(),
+      });
+    } else {
+      this._beginRunPlayback();
+    }
+    emit('run:start', { profile: this.profile, mode: this.mode, chapter });
+  }
+
+  _beginRunPlayback() {
+    if (this.state !== 'playing' || this._playbackActive) return;
+    this._playbackActive = true;
+    this.briefing = false;
     this.input.enable();
     this.input.requestLock();
     this.audio.setScene('playing', 0);
     this.director.start();
-    this.ui.announce('VALE SETENTRIÃO', WAVE_LINES.start, 'info', 2.7);
-    emit('run:start', { profile: this.profile });
+    const chapter = this.chapter;
+    if (chapter) {
+      this.ui.announce(chapter.envLabel, `${chapter.title} · ${chapter.waves[0]?.name || 'Prepare-se'}`, 'info', 2.8);
+    } else {
+      this.ui.announce('VALE SETENTRIÃO', WAVE_LINES.start, 'info', 2.7);
+    }
   }
 
   pause() {
-    if (this.state !== 'playing') return;
+    if (this.state !== 'playing' || this.briefing || this.ui?.dialogueOpen) return;
     this.state = 'paused';
     this.stateTime = 0;
     this.input.releaseAll();
@@ -203,11 +265,18 @@ export class Game {
     emit('game:resumed', {});
   }
 
-  endRun(reason = 'death') {
-    if (this.state !== 'playing' && this.state !== 'paused') return;
+  _snapshotRun() {
+    const run = { ...this.run, killsByType: { ...this.run.killsByType } };
+    run.time = Math.max(1, Math.round(run.time));
+    return run;
+  }
+
+  _enterEndState() {
     const wasPaused = this.state === 'paused';
     this.state = 'gameover';
     this.stateTime = 0;
+    this.briefing = false;
+    this._playbackActive = false;
     if (wasPaused) this.ui.closeSettings();
     this.input.disable();
     this.audio.setScene('gameover', 0);
@@ -215,15 +284,19 @@ export class Game {
     this.weapons.setVisible(false);
     this.ui.setHudDim(false);
     this.ui.showHUD(false);
+    this.ui.closeDialogue();
 
     // Câmera orbital de encerramento
     this.engine.camera.fov = this.profile.settings.fov || 82;
     this.engine.camera.updateProjectionMatrix();
     this.resultCamera.center.copy(this.player.position);
     this.resultCamera.angle = this.player.yaw;
+  }
 
-    const run = { ...this.run };
-    run.time = Math.max(1, Math.round(run.time));
+  endRun(reason = 'death') {
+    if (this.state !== 'playing' && this.state !== 'paused') return;
+    this._enterEndState();
+    const run = this._snapshotRun();
     const result = this.save.commitRun({
       xpEarned: run.xpEarned,
       crystalsEarned: run.crystalsEarned,
@@ -239,14 +312,73 @@ export class Game {
     if (result.newlyUnlocked.length > 0) this.audio.play('unlock');
     this.lastRun = run;
     this.lastResult = result;
-    this.ui.showResults({ run, result, reason });
-    emit('run:end', { reason, run, result });
+    this.ui.showResults({ run, result, reason, mode: this.mode, chapter: this.chapter });
+    emit('run:end', { reason, run, result, mode: this.mode, chapter: this.chapter });
+  }
+
+  /** Chamado pelo diretor quando a última onda de um capítulo da campanha é limpa. */
+  onCampaignComplete() {
+    if (this.state !== 'playing' || this.mode !== 'campaign' || !this.chapter) return;
+    const chapter = this.chapter;
+    const firstClear = !this.profile.campaign?.cleared?.[chapter.id];
+    const reward = chapter.reward || { xp: 0, crystals: 0, score: 0 };
+    this._enterEndState();
+
+    const run = this._snapshotRun();
+    run.victory = true;
+    run.mode = 'campaign';
+    run.chapterId = chapter.id;
+    run.chapterName = chapter.title;
+    if (firstClear) {
+      run.score += reward.score || 0;
+      run.xpEarned += reward.xp || 0;
+      run.crystalsEarned += reward.crystals || 0;
+      run.chapterReward = { xp: reward.xp || 0, crystals: reward.crystals || 0, score: reward.score || 0 };
+    }
+
+    const result = this.save.commitRun({
+      xpEarned: run.xpEarned,
+      crystalsEarned: run.crystalsEarned,
+      kills: run.kills,
+      bossKills: run.bossKills,
+      wave: run.wave,
+      wavesCleared: run.wavesCleared,
+      score: run.score,
+      time: run.time,
+      headshots: run.headshots,
+    }, { chapterId: chapter.id, victory: true });
+    result.chapterReward = run.chapterReward || null;
+    if (result.levelsGained > 0) this.audio.play('levelUp');
+    if (result.newlyUnlocked.length > 0 || result.chapter?.firstClear) this.audio.play('unlock');
+    this.lastRun = run;
+    this.lastResult = result;
+
+    const payload = { run, result, reason: 'victory', mode: 'campaign', chapter };
+    const showPanel = () => this.ui.showResults(payload);
+    if (chapter.outro) {
+      this.ui.showDialogue(chapter.outro, {
+        kind: 'outro',
+        chapter,
+        result,
+        run,
+        nextLabel: result.chapter?.campaignCompleted ? 'VER DESFECHO' : 'CONTINUAR',
+        onComplete: showPanel,
+      });
+    } else {
+      showPanel();
+    }
+    emit('run:end', { reason: 'victory', ...payload });
+    emit('campaign:chapter-clear', { chapter, firstClear, result });
   }
 
   toMenu() {
     this.state = 'menu';
     this.stateTime = 0;
     this.menuTime = 0;
+    this.mode = 'arena';
+    this.chapter = null;
+    this.briefing = false;
+    this._playbackActive = false;
     this.input.disable();
     this.enemies.reset();
     this.abilities.reset();
@@ -255,12 +387,15 @@ export class Game {
     this.director.reset();
     this.weapons.setVisible(false);
     this.weapons.ads = false;
+    this.arena.setEnvironment('vale');
     this.engine.camera.fov = this.profile.settings.fov || 82;
     this.engine.camera.updateProjectionMatrix();
     this.audio.setScene('menu', 0);
     this.ui.setHudDim(false);
     this.ui.closeSettings();
+    this.ui.closeDialogue();
     this.ui.showHUD(false);
+    this.ui.setEnvironmentLabel('VALE SETENTRIÃO');
     this.ui.showScreen('menu');
     emit('game:menu', {});
   }
@@ -330,13 +465,14 @@ export class Game {
     const px = enemy.position.x;
     const py = enemy.position.y;
     const pz = enemy.position.z;
+    const ai = enemy.ai || def.ai || enemy.type;
     if (def.isBoss) {
       for (let i = 0; i < 3; i++) {
         const a = (i / 3) * Math.PI * 2;
         this.pickups.drop(px + Math.cos(a) * 2.2, py + 1, pz + Math.sin(a) * 2.2, 'health', 28);
       }
     } else {
-      let chance = enemy.type === 'brute' ? 0.5 : enemy.type === 'shaman' ? 0.2 : enemy.type === 'ranger' ? 0.11 : 0.075;
+      let chance = ai === 'brute' ? 0.5 : ai === 'shaman' ? 0.2 : ai === 'ranger' ? 0.11 : 0.075;
       const hpFrac = this.player.hp / Math.max(1, this.player.maxHp);
       chance += Math.max(0, 0.55 - hpFrac) * 0.3;
       if (Math.random() < chance) this.pickups.drop(px, py + 1, pz, 'health', 22);
@@ -356,17 +492,34 @@ export class Game {
     });
   }
 
-  onWaveStart(wave, bossWave) {
+  onWaveStart(wave, bossWave, info = {}) {
     this.run.wave = wave;
+    this.run.waveName = info?.waveDef?.name || '';
     this.audio.setScene('playing', bossWave ? 2 : 1);
-    if (bossWave) {
+    if (info?.campaign) {
+      const total = info.totalWaves || 0;
+      const tag = total
+        ? `ONDA ${String(wave).padStart(2, '0')}/${String(total).padStart(2, '0')}`
+        : `ONDA ${String(wave).padStart(2, '0')}`;
+      const name = info.waveDef?.name || '';
+      const envLabel = info.chapter?.envLabel || '';
+      if (bossWave) {
+        this.audio.play('bossRoar');
+        const bossDef = ENEMIES[info.waveDef?.boss];
+        const sub = bossDef ? `${bossDef.name}${envLabel ? ` · ${envLabel}` : ''}` : WAVE_LINES.boss;
+        this.ui.announce(`${tag} · CHEFE`, sub, 'danger', 4.4);
+      } else {
+        this.audio.play('wave');
+        this.ui.announce(`${tag} · ${String(name).toUpperCase()}`, envLabel ? `${envLabel} · Defenda o setor` : WAVE_LINES.start, 'info', 2.8);
+      }
+    } else if (bossWave) {
       this.audio.play('bossRoar');
       this.ui.announce(`ONDA ${String(wave).padStart(2, '0')} · CHEFE`, WAVE_LINES.boss, 'danger', 4.4);
     } else {
       this.audio.play('wave');
       this.ui.announce(`ONDA ${String(wave).padStart(2, '0')}`, WAVE_LINES.start, 'info', 2.8);
     }
-    emit('wave:start', { wave, bossWave });
+    emit('wave:start', { wave, bossWave, mode: this.mode, chapter: this.chapter });
   }
 
   onWaveClear(wave, bossWave) {
@@ -431,6 +584,14 @@ export class Game {
   }
 
   _updatePlaying(dt) {
+    if (this.briefing) {
+      this.time += dt;
+      this.player.update(dt, false);
+      this.effects.update(dt);
+      this.arena.update(dt, this.time, this.engine.camera.position, this.wind);
+      this.engine.render(dt);
+      return;
+    }
     this.time += dt;
     const run = this.run;
     run.time += dt;
@@ -447,6 +608,7 @@ export class Game {
     if (this.state !== 'playing') return;
     this.pickups.update(dt);
     this.director.update(dt);
+    if (this.state !== 'playing') return;
     this.effects.update(dt);
 
     // Aviso de vida crítica

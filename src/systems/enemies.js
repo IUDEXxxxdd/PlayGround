@@ -301,12 +301,570 @@ function buildBoss(mt) {
   return { group: g, parts: { core, head, crown, armL, armR, chestCore, halo, wings, aura } };
 }
 
+function makeBossAura(g, mt, scaleXZ = 6.4) {
+  const aura = new THREE.Mesh(
+    telegraphRingGeo,
+    new THREE.MeshBasicMaterial({ color: mt.accentBase, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }),
+  );
+  aura.position.y = 0.08;
+  aura.scale.set(scaleXZ, 1, scaleXZ);
+  g.add(aura);
+  return aura;
+}
+
+// ---- Robôs da Aurora-1 ------------------------------------------------------
+function buildDrone(mt) {
+  const g = new THREE.Group();
+  const core = new THREE.Group();
+  g.add(core);
+  // Pernas de manutenção
+  part(core, GEO.box, mt.dark, [-0.3, 0.52, 0], [0.3, 1.02, 0.34], [0.18, 0, 0.12]);
+  part(core, GEO.box, mt.dark, [0.3, 0.52, 0], [0.3, 1.02, 0.34], [0.18, 0, -0.12]);
+  part(core, GEO.box, mt.dark, [-0.3, 0.1, 0.14], [0.48, 0.2, 0.7]);
+  part(core, GEO.box, mt.dark, [0.3, 0.1, 0.14], [0.48, 0.2, 0.7]);
+  // Torso blindado
+  part(core, GEO.box, mt.body, [0, 1.18, 0], [0.96, 0.74, 0.68]);
+  part(core, GEO.box, mt.dark, [0, 1.2, 0.34], [0.52, 0.42, 0.14]);
+  part(core, GEO.octa, mt.accent, [0, 1.23, 0.43], [0.28, 0.28, 0.12]);
+  part(core, GEO.box, mt.body, [0, 1.24, -0.42], [0.64, 0.5, 0.24]);
+  part(core, GEO.cyl, mt.dark, [0.28, 1.68, -0.24], [0.08, 0.62, 0.08]);
+  part(core, GEO.sphere, mt.accent, [0.28, 1.99, -0.24], [0.1, 0.1, 0.1]);
+  const head = new THREE.Group();
+  head.position.set(0, 1.66, 0.12);
+  core.add(head);
+  part(head, GEO.box, mt.body, [0, 0, 0], [0.66, 0.4, 0.52]);
+  part(head, GEO.box, mt.dark, [0, 0.02, 0.2], [0.56, 0.24, 0.2]);
+  part(head, GEO.sphere, mt.core, [0, 0.02, 0.3], [0.34, 0.1, 0.12]);
+  part(head, GEO.box, mt.accent, [0, 0.25, -0.12], [0.14, 0.28, 0.08]);
+  const mkArm = (side) => {
+    const arm = new THREE.Group();
+    arm.position.set(side * 0.62, 1.34, 0.05);
+    core.add(arm);
+    part(arm, GEO.sphere, mt.body, [0, 0, 0], [0.36, 0.36, 0.36]);
+    part(arm, GEO.box, mt.dark, [0, -0.32, 0.08], [0.22, 0.64, 0.26]);
+    part(arm, GEO.box, mt.body, [0, -0.1, 0.34], [0.16, 0.36, 0.1]);
+    part(arm, GEO.cone, mt.accent, [0, -0.68, 0.44], [0.14, 0.88, 0.09], [1.55, 0, side * 0.14]);
+    return arm;
+  };
+  const armL = mkArm(-1);
+  const armR = mkArm(1);
+  return { group: g, parts: { core, head, armL, armR } };
+}
+
+function buildTrooper(mt) {
+  const g = new THREE.Group();
+  const core = new THREE.Group();
+  g.add(core);
+  part(core, GEO.box, mt.dark, [-0.3, 0.5, 0], [0.34, 1.02, 0.4]);
+  part(core, GEO.box, mt.dark, [0.3, 0.5, 0], [0.34, 1.02, 0.4]);
+  part(core, GEO.box, mt.body, [-0.3, 0.12, 0.12], [0.48, 0.24, 0.78]);
+  part(core, GEO.box, mt.body, [0.3, 0.12, 0.12], [0.48, 0.24, 0.78]);
+  part(core, GEO.box, mt.dark, [0, 1.06, 0], [0.86, 0.42, 0.6]);
+  part(core, GEO.box, mt.body, [0, 1.52, 0], [1.14, 0.96, 0.72]);
+  part(core, GEO.box, mt.dark, [0, 1.56, 0.37], [0.7, 0.56, 0.16]);
+  part(core, GEO.octa, mt.accent, [0, 1.56, 0.48], [0.32, 0.36, 0.14]);
+  part(core, GEO.box, mt.body, [-0.68, 1.82, 0], [0.42, 0.42, 0.62]);
+  part(core, GEO.box, mt.body, [0.68, 1.82, 0], [0.42, 0.42, 0.62]);
+  part(core, GEO.cyl, mt.dark, [0, 1.96, -0.18], [0.08, 0.7, 0.08]);
+  part(core, GEO.sphere, mt.accent, [0, 2.32, -0.18], [0.12, 0.12, 0.12]);
+  const head = new THREE.Group();
+  head.position.set(0, 2.3, 0.04);
+  core.add(head);
+  part(head, GEO.box, mt.body, [0, 0, 0], [0.72, 0.46, 0.56]);
+  part(head, GEO.box, mt.dark, [0, 0.02, 0.22], [0.62, 0.26, 0.2]);
+  part(head, GEO.sphere, mt.core, [0, 0.02, 0.32], [0.4, 0.1, 0.12]);
+  part(head, GEO.box, mt.accent, [-0.2, 0.28, 0], [0.14, 0.3, 0.1]);
+  part(head, GEO.box, mt.accent, [0.2, 0.28, 0], [0.14, 0.3, 0.1]);
+  // Braço canhão (direito)
+  const arm = new THREE.Group();
+  arm.position.set(0.7, 1.62, 0.05);
+  core.add(arm);
+  part(arm, GEO.box, mt.body, [0, 0, 0.16], [0.3, 0.34, 0.52]);
+  part(arm, GEO.box, mt.dark, [0, 0, 0.52], [0.38, 0.4, 0.5]);
+  part(arm, GEO.cyl, mt.dark, [0, 0, 0.88], [0.24, 0.56, 0.24], [Math.PI / 2, 0, 0]);
+  part(arm, GEO.torus, mt.accent, [0, 0, 1.12], [0.3, 0.3, 0.3]);
+  const orb = part(arm, GEO.sphere, mt.core, [0, 0, 1.1], [0.22, 0.22, 0.22]);
+  // Braço estabilizador (esquerdo)
+  const staff = new THREE.Group();
+  staff.position.set(-0.7, 1.62, 0.05);
+  core.add(staff);
+  part(staff, GEO.box, mt.body, [0, 0, 0.14], [0.3, 0.34, 0.48]);
+  part(staff, GEO.box, mt.dark, [0, -0.12, 0.48], [0.24, 0.6, 0.24]);
+  part(staff, GEO.box, mt.accent, [0, 0.2, 0.58], [0.3, 0.12, 0.12]);
+  return { group: g, parts: { core, head, arm, staff, orb } };
+}
+
+function buildLancer(mt) {
+  const g = new THREE.Group();
+  const core = new THREE.Group();
+  g.add(core);
+  // Casco flutuante
+  part(core, GEO.cyl, mt.dark, [0, 0.55, 0], [1.35, 0.38, 1.35]);
+  part(core, GEO.cone, mt.body, [0, 1.0, 0], [1.25, 0.85, 1.25]);
+  part(core, GEO.cone, mt.accent, [0, 0.26, 0], [0.7, 0.42, 0.7], [Math.PI, 0, 0]);
+  part(core, GEO.box, mt.body, [0, 1.5, 0], [1.22, 0.72, 0.96]);
+  part(core, GEO.box, mt.dark, [0, 1.52, 0.48], [0.78, 0.46, 0.14]);
+  part(core, GEO.octa, mt.accent, [0, 1.54, 0.58], [0.36, 0.34, 0.12]);
+  part(core, GEO.box, mt.dark, [-0.82, 1.52, 0], [0.34, 0.56, 0.7]);
+  part(core, GEO.box, mt.dark, [0.82, 1.52, 0], [0.34, 0.56, 0.7]);
+  const head = new THREE.Group();
+  head.position.set(0, 2.12, 0.05);
+  core.add(head);
+  part(head, GEO.sphere, mt.body, [0, 0, 0], [0.64, 0.5, 0.64]);
+  part(head, GEO.torus, mt.accent, [0, 0, 0.2], [0.64, 0.64, 0.64], [0, 0, 0]);
+  part(head, GEO.sphere, mt.core, [0, 0, 0.36], [0.24, 0.12, 0.12]);
+  const halo = part(core, GEO.torus, mt.accent, [0, 2.42, -0.05], [1.25, 1.25, 1.25], [Math.PI / 2 - 0.18, 0, 0]);
+  // Lançadores orbitais
+  const orbit = new THREE.Group();
+  orbit.position.set(0, 1.5, 0);
+  core.add(orbit);
+  const stones = [];
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2;
+    const sx = Math.cos(a) * 1.35;
+    const sz = Math.sin(a) * 1.35;
+    const can = part(orbit, GEO.box, mt.body, [sx, 0.08, sz], [0.32, 0.42, 0.58], [0, -a, 0]);
+    part(can, GEO.cone, mt.accent, [0, 0.05, 0.36], [0.16, 0.35, 0.16], [Math.PI / 2, 0, 0]);
+    part(can, GEO.cone, mt.dark, [0, 0.24, 0.2], [0.14, 0.36, 0.14], [Math.PI / 2, 0, 0]);
+    stones.push(can);
+  }
+  return { group: g, parts: { core, head, halo, orbit, stones } };
+}
+
+function buildMecha(mt) {
+  const g = new THREE.Group();
+  const core = new THREE.Group();
+  g.add(core);
+  // Pernas hidráulicas
+  part(core, GEO.box, mt.dark, [-0.5, 0.68, 0], [0.62, 1.36, 0.78]);
+  part(core, GEO.box, mt.dark, [0.5, 0.68, 0], [0.62, 1.36, 0.78]);
+  part(core, GEO.box, mt.body, [-0.5, 0.24, 0.16], [0.78, 0.48, 1.06]);
+  part(core, GEO.box, mt.body, [0.5, 0.24, 0.16], [0.78, 0.48, 1.06]);
+  part(core, GEO.cyl, mt.accent, [-0.5, 1.0, 0.42], [0.12, 0.62, 0.12]);
+  part(core, GEO.cyl, mt.accent, [0.5, 1.0, 0.42], [0.12, 0.62, 0.12]);
+  // Pélvis e tronco blindado
+  part(core, GEO.box, mt.dark, [0, 1.36, 0], [1.32, 0.46, 0.86]);
+  part(core, GEO.box, mt.body, [0, 2.02, 0], [1.86, 1.22, 1.14]);
+  part(core, GEO.box, mt.body, [0, 2.1, 0.58], [1.34, 0.86, 0.3]);
+  part(core, GEO.octa, mt.accent, [0, 2.14, 0.78], [0.42, 0.5, 0.2]);
+  part(core, GEO.box, mt.dark, [-0.96, 2.14, 0], [0.42, 1.0, 0.9]);
+  part(core, GEO.box, mt.dark, [0.96, 2.14, 0], [0.42, 1.0, 0.9]);
+  // Cabeça
+  const head = new THREE.Group();
+  head.position.set(0, 2.94, 0.1);
+  core.add(head);
+  part(head, GEO.box, mt.body, [0, 0, 0], [0.72, 0.56, 0.66]);
+  part(head, GEO.box, mt.dark, [0, 0.02, 0.28], [0.6, 0.3, 0.16]);
+  part(head, GEO.sphere, mt.core, [0, 0.02, 0.38], [0.46, 0.1, 0.1]);
+  part(head, GEO.box, mt.accent, [-0.28, 0.28, 0], [0.12, 0.4, 0.12]);
+  part(head, GEO.box, mt.accent, [0.28, 0.28, 0], [0.12, 0.4, 0.12]);
+  // Braços aríete
+  const armBaseY = 2.5;
+  const mkArm = (side) => {
+    const arm = new THREE.Group();
+    arm.position.set(side * 1.2, armBaseY, 0);
+    core.add(arm);
+    part(arm, GEO.box, mt.body, [side * 0.15, 0.02, 0], [0.78, 0.74, 0.92]);
+    part(arm, GEO.box, mt.body, [side * 0.28, 0.56, 0], [0.9, 0.46, 1.04]);
+    part(arm, GEO.box, mt.dark, [side * 0.2, -0.6, 0.08], [0.56, 1.08, 0.66], [0.08, 0, side * -0.06]);
+    part(arm, GEO.box, mt.body, [side * 0.22, -1.24, 0.16], [0.86, 0.84, 0.9]);
+    part(arm, GEO.box, mt.accent, [side * 0.22, -1.24, 0.64], [0.44, 0.3, 0.14]);
+    part(arm, GEO.cyl, mt.dark, [side * 0.24, 0.1, 0.54], [0.22, 0.56, 0.22], [Math.PI / 2, 0, 0]);
+    return arm;
+  };
+  const armL = mkArm(-1);
+  const armR = mkArm(1);
+  // Escapes dorsais
+  const crystals = new THREE.Group();
+  core.add(crystals);
+  part(crystals, GEO.cone, mt.accent, [-0.52, 2.84, -0.62], [0.36, 1.28, 0.36], [-0.42, 0, 0.22]);
+  part(crystals, GEO.cone, mt.accent, [0.52, 2.84, -0.62], [0.36, 1.28, 0.36], [-0.42, 0, -0.22]);
+  part(crystals, GEO.cone, mt.dark, [0, 2.74, -0.78], [0.44, 1.5, 0.44], [-0.55, 0, 0]);
+  return { group: g, parts: { core, head, armL, armR, crystals, armBaseY } };
+}
+
+function buildOmega(mt) {
+  const g = new THREE.Group();
+  const core = new THREE.Group();
+  g.add(core);
+  // Pernas colossais
+  for (const side of [-1, 1]) {
+    part(core, GEO.box, mt.dark, [side * 0.86, 0.94, 0], [0.92, 1.88, 1.2]);
+    part(core, GEO.box, mt.body, [side * 0.9, 0.34, 0.24], [1.16, 0.7, 1.72]);
+    part(core, GEO.box, mt.accent, [side * 0.9, 0.72, 0.98], [0.62, 0.24, 0.18]);
+    part(core, GEO.box, mt.body, [side * 0.9, 1.4, 0.32], [0.72, 0.42, 0.6]);
+  }
+  // Pélvis e torso
+  part(core, GEO.box, mt.dark, [0, 2.2, 0], [2.1, 0.76, 1.3]);
+  part(core, GEO.box, mt.body, [0, 3.5, 0], [3.0, 2.2, 1.75]);
+  part(core, GEO.box, mt.dark, [0, 3.52, 0.88], [2.0, 1.5, 0.32]);
+  part(core, GEO.octa, mt.accent, [0, 3.58, 1.14], [0.95, 1.15, 0.34]);
+  const chestCore = part(core, GEO.octa, mt.core, [0, 3.58, 1.36], [0.52, 0.68, 0.18]);
+  part(core, GEO.box, mt.body, [-1.76, 3.92, 0], [1.1, 1.42, 1.56]);
+  part(core, GEO.box, mt.body, [1.76, 3.92, 0], [1.1, 1.42, 1.56]);
+  part(core, GEO.box, mt.dark, [-1.82, 4.66, 0], [1.02, 0.42, 1.34]);
+  part(core, GEO.box, mt.dark, [1.82, 4.66, 0], [1.02, 0.42, 1.34]);
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 3; i++) {
+      part(core, GEO.cone, mt.accent, [side * (1.55 + i * 0.26), 4.9 + (i === 1 ? 0.22 : 0), -0.24 + i * 0.2], [0.2, 0.66, 0.2], [0, 0, side * -0.16]);
+    }
+  }
+  // Cabeça com visor
+  const head = new THREE.Group();
+  head.position.set(0, 5.08, 0.3);
+  core.add(head);
+  part(head, GEO.box, mt.body, [0, 0, 0], [0.96, 0.84, 0.92]);
+  part(head, GEO.box, mt.dark, [0, -0.08, 0.42], [0.82, 0.36, 0.2]);
+  part(head, GEO.box, mt.core, [0, -0.06, 0.55], [0.66, 0.11, 0.08]);
+  part(head, GEO.box, mt.accent, [-0.3, 0.26, 0.44], [0.14, 0.12, 0.08]);
+  part(head, GEO.box, mt.accent, [0.3, 0.26, 0.44], [0.14, 0.12, 0.08]);
+  part(head, GEO.box, mt.accent, [0, 0.52, 0], [0.34, 0.42, 0.34]);
+  const crown = new THREE.Group();
+  head.add(crown);
+  for (let i = 0; i < 4; i++) {
+    const t = (i - 1.5) / 1.5;
+    part(crown, GEO.box, mt.accent, [t * 0.38, 0.78 + (1 - Math.abs(t)) * 0.24, -0.05], [0.14, 0.64 + (1 - Math.abs(t)) * 0.32, 0.14], [0, 0, t * -0.22]);
+  }
+  // Braços canhão
+  const mkArm = (side) => {
+    const arm = new THREE.Group();
+    arm.position.set(side * 2.16, 4.02, 0);
+    core.add(arm);
+    part(arm, GEO.box, mt.body, [side * 0.12, -0.02, 0], [0.94, 0.94, 1.08]);
+    part(arm, GEO.box, mt.dark, [side * 0.18, -0.92, 0.06], [0.76, 1.28, 0.86]);
+    part(arm, GEO.box, mt.body, [side * 0.2, -1.72, 0.2], [1.0, 0.86, 1.16]);
+    part(arm, GEO.cyl, mt.dark, [side * 0.2, -1.72, 1.02], [0.46, 0.9, 0.46], [Math.PI / 2, 0, 0]);
+    part(arm, GEO.torus, mt.accent, [side * 0.2, -1.72, 1.48], [0.54, 0.54, 0.54]);
+    part(arm, GEO.sphere, mt.core, [side * 0.2, -1.72, 1.44], [0.24, 0.24, 0.2]);
+    return arm;
+  };
+  const armL = mkArm(-1);
+  const armR = mkArm(1);
+  // Asas dorsais / dissipadores
+  const wings = new THREE.Group();
+  core.add(wings);
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 3; i++) {
+      part(wings, GEO.box, mt.body, [side * (1.4 + i * 0.32), 4.6 - i * 0.48, -0.98], [0.62, 1.6 - i * 0.26, 0.22], [0, 0, side * (0.45 + i * 0.1)]);
+      part(wings, GEO.box, mt.accent, [side * (1.46 + i * 0.32), 4.58 - i * 0.48, -1.12], [0.44, 0.16, 0.1], [0, 0, side * (0.45 + i * 0.1)]);
+    }
+  }
+  const halo = part(core, GEO.torus, mt.accent, [0, 5.78, 0], [2.1, 2.1, 2.1], [Math.PI / 2, 0, 0]);
+  const aura = makeBossAura(g, mt, 6.8);
+  return { group: g, parts: { core, head, crown, armL, armR, chestCore, halo, wings, aura } };
+}
+
+// ---- Alienígenas da Colmeia de Nyx -----------------------------------------
+function buildSkitter(mt) {
+  const g = new THREE.Group();
+  const core = new THREE.Group();
+  g.add(core);
+  // Corpo baixo e quitinoso
+  part(core, GEO.octa, mt.body, [0, 0.78, 0], [1.2, 0.72, 1.42], [0.18, 0, 0]);
+  part(core, GEO.dodeca, mt.dark, [0, 0.98, -0.2], [0.9, 0.6, 0.92]);
+  part(core, GEO.octa, mt.accent, [0, 1.02, 0.34], [0.4, 0.34, 0.24]);
+  // Patas laterais
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 3; i++) {
+      part(core, GEO.cone, mt.dark, [side * (0.56 + i * 0.08), 0.52, 0.42 - i * 0.52], [0.2, 1.05, 0.2], [side * 0.5, 0, side * 0.72]);
+      part(core, GEO.box, mt.dark, [side * 0.86, 0.08, 0.52 - i * 0.52], [0.16, 0.16, 0.42], [0, side * 0.3, 0]);
+    }
+  }
+  part(core, GEO.cone, mt.accent, [0, 0.68, -0.86], [0.28, 0.95, 0.28], [-1.24, 0, 0]);
+  // Cabeça com mandíbulas
+  const head = new THREE.Group();
+  head.position.set(0, 1.0, 0.62);
+  core.add(head);
+  part(head, GEO.sphere, mt.body, [0, 0, 0], [0.6, 0.46, 0.65]);
+  part(head, GEO.cone, mt.accent, [-0.24, -0.03, 0.34], [0.14, 0.62, 0.14], [1.32, 0, 0.28]);
+  part(head, GEO.cone, mt.accent, [0.24, -0.03, 0.34], [0.14, 0.62, 0.14], [1.32, 0, -0.28]);
+  part(head, GEO.sphere, mt.core, [-0.17, 0.1, 0.24], [0.11, 0.11, 0.11]);
+  part(head, GEO.sphere, mt.core, [0.17, 0.1, 0.24], [0.11, 0.11, 0.11]);
+  // Garras em foice
+  const mkArm = (side) => {
+    const arm = new THREE.Group();
+    arm.position.set(side * 0.52, 0.92, 0.26);
+    core.add(arm);
+    part(arm, GEO.sphere, mt.body, [0, 0, 0], [0.3, 0.28, 0.3]);
+    part(arm, GEO.box, mt.dark, [side * 0.1, -0.18, 0.24], [0.16, 0.5, 0.16], [0.62, 0, side * -0.15]);
+    part(arm, GEO.cone, mt.accent, [side * 0.16, -0.42, 0.66], [0.16, 1.0, 0.12], [1.5, 0, side * -0.2]);
+    return arm;
+  };
+  const armL = mkArm(-1);
+  const armR = mkArm(1);
+  return { group: g, parts: { core, head, armL, armR } };
+}
+
+function buildSpitter(mt) {
+  const g = new THREE.Group();
+  const core = new THREE.Group();
+  g.add(core);
+  // Corpo corcunda
+  part(core, GEO.dodeca, mt.body, [0, 1.08, 0], [1.08, 1.02, 1.12]);
+  part(core, GEO.octa, mt.dark, [0, 0.94, -0.32], [0.84, 0.7, 0.9]);
+  part(core, GEO.octa, mt.accent, [0, 1.26, 0.36], [0.34, 0.36, 0.22]);
+  for (const side of [-1, 1]) {
+    part(core, GEO.box, mt.dark, [side * 0.34, 0.42, 0.04], [0.32, 0.82, 0.42], [0.12, 0, side * 0.08]);
+    part(core, GEO.box, mt.dark, [side * 0.34, 0.1, 0.16], [0.52, 0.22, 0.7]);
+  }
+  // Saco de plasma nas costas
+  const orb = part(core, GEO.sphere, mt.core, [0, 1.68, -0.34], [0.46, 0.5, 0.46]);
+  // Cabeça / pescoço
+  const head = new THREE.Group();
+  head.position.set(0, 1.72, 0.24);
+  core.add(head);
+  part(head, GEO.sphere, mt.body, [0, 0, 0.06], [0.62, 0.5, 0.66]);
+  part(head, GEO.cone, mt.dark, [0, 0.06, 0.42], [0.36, 0.52, 0.36], [Math.PI / 2, 0, 0]);
+  part(head, GEO.sphere, mt.accent, [0, 0.07, 0.62], [0.18, 0.14, 0.12]);
+  part(head, GEO.sphere, mt.core, [-0.18, 0.14, 0.28], [0.1, 0.1, 0.1]);
+  part(head, GEO.sphere, mt.core, [0.18, 0.14, 0.28], [0.1, 0.1, 0.1]);
+  part(head, GEO.cone, mt.accent, [-0.2, 0.28, -0.06], [0.12, 0.5, 0.12], [-0.4, 0, 0.35]);
+  part(head, GEO.cone, mt.accent, [0.2, 0.28, -0.06], [0.12, 0.5, 0.12], [-0.4, 0, -0.35]);
+  // Braço expectorante
+  const arm = new THREE.Group();
+  arm.position.set(0.56, 1.38, 0.24);
+  core.add(arm);
+  part(arm, GEO.box, mt.body, [0.06, -0.16, 0.24], [0.24, 0.32, 0.62], [0.35, -0.12, 0]);
+  part(arm, GEO.sphere, mt.accent, [0.1, -0.32, 0.62], [0.26, 0.26, 0.26]);
+  // Cauda / apêndice
+  const staff = new THREE.Group();
+  staff.position.set(-0.46, 1.02, -0.52);
+  core.add(staff);
+  part(staff, GEO.cone, mt.dark, [-0.22, -0.2, -0.28], [0.28, 0.95, 0.28], [1.82, 0, -0.55]);
+  part(staff, GEO.octa, mt.accent, [-0.38, -0.42, -0.62], [0.22, 0.28, 0.22]);
+  return { group: g, parts: { core, head, arm, staff, orb } };
+}
+
+function buildWeaver(mt) {
+  const g = new THREE.Group();
+  const core = new THREE.Group();
+  g.add(core);
+  // Bulbo flutuante
+  part(core, GEO.sphere, mt.body, [0, 1.34, 0], [1.12, 1.16, 1.04]);
+  part(core, GEO.octa, mt.dark, [0, 1.28, -0.18], [1.2, 0.86, 1.0]);
+  part(core, GEO.octa, mt.accent, [0, 1.42, 0.42], [0.38, 0.44, 0.2]);
+  // Tentáculos
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2 + 0.3;
+    part(core, GEO.cone, mt.dark, [Math.cos(a) * 0.62, 0.62, Math.sin(a) * 0.62], [0.26, 1.28, 0.26], [Math.cos(a) * 0.5, 0, -Math.sin(a) * 0.5]);
+    part(core, GEO.sphere, mt.accent, [Math.cos(a) * 0.86, 0.2, Math.sin(a) * 0.86], [0.16, 0.16, 0.16]);
+  }
+  const head = new THREE.Group();
+  head.position.set(0, 2.04, 0.08);
+  core.add(head);
+  part(head, GEO.sphere, mt.body, [0, 0, 0], [0.72, 0.56, 0.7]);
+  part(head, GEO.octa, mt.accent, [0, 0.02, 0.38], [0.34, 0.26, 0.16]);
+  for (const side of [-1, 1]) {
+    part(head, GEO.sphere, mt.core, [side * 0.18, 0.1, 0.32], [0.11, 0.11, 0.11]);
+    part(head, GEO.cone, mt.accent, [side * 0.26, 0.3, -0.04], [0.12, 0.52, 0.12], [0, 0, side * -0.4]);
+  }
+  const halo = part(core, GEO.torus, mt.accent, [0, 2.28, -0.05], [1.35, 1.35, 1.35], [Math.PI / 2 - 0.2, 0, 0]);
+  const orbit = new THREE.Group();
+  orbit.position.set(0, 1.58, 0);
+  core.add(orbit);
+  const stones = [];
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2;
+    const s = part(orbit, GEO.octa, mt.accent, [Math.cos(a) * 1.32, Math.sin(i * 1.7) * 0.3, Math.sin(a) * 1.32], [0.32, 0.44, 0.32], [i, i * 0.5, 0]);
+    part(s, GEO.sphere, mt.core, [0, 0, 0], [0.3, 0.3, 0.3]);
+    stones.push(s);
+  }
+  return { group: g, parts: { core, head, halo, orbit, stones } };
+}
+
+function buildCarapace(mt) {
+  const g = new THREE.Group();
+  const core = new THREE.Group();
+  g.add(core);
+  // Pernas curtas e grossas
+  for (const side of [-1, 1]) {
+    part(core, GEO.box, mt.dark, [side * 0.64, 0.56, 0], [0.66, 1.12, 0.86], [0, 0, side * 0.1]);
+    part(core, GEO.box, mt.body, [side * 0.68, 1.08, 0], [0.82, 0.56, 1.12]);
+    part(core, GEO.sphere, mt.accent, [side * 0.68, 1.46, -0.2], [0.34, 0.34, 0.34]);
+  }
+  // Casco blindado
+  part(core, GEO.dodeca, mt.body, [0, 1.78, -0.12], [2.3, 1.62, 1.9]);
+  part(core, GEO.sphere, mt.dark, [0, 2.1, -0.4], [2.05, 1.12, 1.62]);
+  part(core, GEO.octa, mt.accent, [0, 2.26, 0.42], [0.72, 0.46, 0.34]);
+  part(core, GEO.box, mt.dark, [0, 1.4, 0.64], [1.3, 0.52, 0.42]);
+  part(core, GEO.octa, mt.accent, [0, 1.47, 0.88], [0.42, 0.28, 0.16]);
+  // Cabeça
+  const head = new THREE.Group();
+  head.position.set(0, 1.62, 0.94);
+  core.add(head);
+  part(head, GEO.octa, mt.body, [0, 0, 0], [0.86, 0.62, 0.72]);
+  part(head, GEO.cone, mt.accent, [-0.28, 0.26, 0.1], [0.18, 0.72, 0.18], [0.2, 0, 0.55]);
+  part(head, GEO.cone, mt.accent, [0.28, 0.26, 0.1], [0.18, 0.72, 0.18], [0.2, 0, -0.55]);
+  part(head, GEO.sphere, mt.core, [-0.18, 0, 0.28], [0.12, 0.12, 0.12]);
+  part(head, GEO.sphere, mt.core, [0.18, 0, 0.28], [0.12, 0.12, 0.12]);
+  // Garras pesadas
+  const armBaseY = 1.58;
+  const mkArm = (side) => {
+    const arm = new THREE.Group();
+    arm.position.set(side * 1.18, armBaseY, 0.36);
+    core.add(arm);
+    part(arm, GEO.dodeca, mt.body, [side * 0.14, 0, 0], [0.96, 0.86, 0.96]);
+    part(arm, GEO.box, mt.dark, [side * 0.24, -0.66, 0.16], [0.62, 1.1, 0.7], [0.08, 0, side * -0.08]);
+    part(arm, GEO.dodeca, mt.body, [side * 0.28, -1.26, 0.32], [0.88, 0.82, 0.86]);
+    part(arm, GEO.cone, mt.accent, [side * 0.32, -1.56, 0.78], [0.28, 0.85, 0.2], [1.75, 0, side * 0.1]);
+    part(arm, GEO.cone, mt.accent, [side * 0.48, -1.26, 0.82], [0.22, 0.66, 0.18], [1.65, 0, side * -0.34]);
+    return arm;
+  };
+  const armL = mkArm(-1);
+  const armR = mkArm(1);
+  // Espinhos dorsais
+  const crystals = new THREE.Group();
+  core.add(crystals);
+  for (let i = 0; i < 3; i++) {
+    part(crystals, GEO.cone, mt.accent, [-0.68 + i * 0.68, 2.62 + (i === 1 ? 0.24 : 0), -0.56], [0.34, 1.2 + (i === 1 ? 0.36 : 0), 0.34], [-0.38, 0, (i - 1) * -0.24]);
+  }
+  for (const side of [-1, 1]) {
+    part(crystals, GEO.cone, mt.accent, [side * 1.05, 2.06, -0.66], [0.26, 0.86, 0.26], [-0.5, 0, side * -0.45]);
+  }
+  return { group: g, parts: { core, head, armL, armR, crystals, armBaseY } };
+}
+
+function buildDevourer(mt) {
+  const g = new THREE.Group();
+  const core = new THREE.Group();
+  g.add(core);
+  // Corpo massivo
+  part(core, GEO.dodeca, mt.body, [0, 2.78, 0], [3.35, 2.55, 2.65]);
+  part(core, GEO.sphere, mt.dark, [0, 1.72, -0.2], [2.55, 1.5, 2.15]);
+  // Pernas / tentáculos de sustentação
+  for (const side of [-1, 1]) {
+    part(core, GEO.cone, mt.dark, [side * 1.22, 0.95, 0.1], [1.15, 2.0, 1.15], [0.12, 0, side * 0.16]);
+    part(core, GEO.sphere, mt.body, [side * 1.16, 0.32, 0.26], [1.35, 0.68, 1.7]);
+    part(core, GEO.cone, mt.accent, [side * 1.36, 0.38, 0.56], [0.32, 0.86, 0.32], [1.35, 0, side * 0.2]);
+  }
+  // Peito com maw brilhante
+  part(core, GEO.octa, mt.dark, [0, 3.0, 1.12], [1.65, 1.8, 0.68]);
+  part(core, GEO.octa, mt.accent, [0, 3.0, 1.38], [1.15, 1.32, 0.3]);
+  const chestCore = part(core, GEO.octa, mt.core, [0, 3.0, 1.54], [0.62, 0.78, 0.2]);
+  // Cabeça com mandíbulas
+  const head = new THREE.Group();
+  head.position.set(0, 4.38, 0.52);
+  core.add(head);
+  part(head, GEO.dodeca, mt.body, [0, 0, 0], [1.5, 1.24, 1.46]);
+  part(head, GEO.octa, mt.dark, [0, -0.16, 0.58], [1.06, 0.78, 0.62]);
+  part(head, GEO.octa, mt.core, [0, -0.1, 0.86], [0.56, 0.42, 0.22]);
+  for (const side of [-1, 1]) {
+    part(head, GEO.cone, mt.accent, [side * 0.42, -0.36, 0.82], [0.22, 0.85, 0.22], [1.42, 0, side * -0.32]);
+    part(head, GEO.sphere, mt.core, [side * 0.42, 0.22, 0.62], [0.2, 0.2, 0.2]);
+  }
+  const crown = new THREE.Group();
+  head.add(crown);
+  for (let i = 0; i < 5; i++) {
+    const t = (i - 2) / 2;
+    part(crown, GEO.cone, mt.accent, [t * 0.46, 0.78 + (1 - Math.abs(t)) * 0.3, -0.22], [0.22, 0.84 + (1 - Math.abs(t)) * 0.42, 0.22], [-0.36, 0, t * -0.34]);
+  }
+  // Braços / garras
+  const mkArm = (side) => {
+    const arm = new THREE.Group();
+    arm.position.set(side * 1.86, 3.16, 0.2);
+    core.add(arm);
+    part(arm, GEO.dodeca, mt.body, [side * 0.1, 0, 0], [1.38, 1.2, 1.3]);
+    part(arm, GEO.box, mt.dark, [side * 0.2, -0.96, 0.16], [0.86, 1.52, 0.94], [0.1, 0, side * -0.08]);
+    part(arm, GEO.dodeca, mt.body, [side * 0.26, -1.78, 0.32], [1.18, 1.06, 1.16]);
+    part(arm, GEO.cone, mt.accent, [side * 0.34, -2.32, 0.82], [0.36, 1.15, 0.32], [1.72, 0, side * 0.14]);
+    part(arm, GEO.cone, mt.accent, [side * 0.52, -1.86, 0.94], [0.28, 0.9, 0.24], [1.62, 0, side * -0.28]);
+    return arm;
+  };
+  const armL = mkArm(-1);
+  const armR = mkArm(1);
+  // Asas dorsais
+  const wings = new THREE.Group();
+  core.add(wings);
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 3; i++) {
+      const sc = 1 - i * 0.13;
+      part(wings, GEO.cone, mt.accent, [side * (1.0 + i * 0.1), 4.1 - i * 0.62, -1.1], [0.44 * sc, 1.95 * sc, 0.44 * sc], [-0.65, 0, side * 0.62]);
+    }
+  }
+  const halo = part(core, GEO.torus, mt.accent, [0, 5.16, -0.08], [2.2, 2.2, 2.2], [Math.PI / 2 - 0.12, 0, 0]);
+  const aura = makeBossAura(g, mt, 7.2);
+  return { group: g, parts: { core, head, crown, armL, armR, chestCore, halo, wings, aura } };
+}
+
+function buildNyx(mt) {
+  const g = new THREE.Group();
+  const core = new THREE.Group();
+  g.add(core);
+  // Manto / tentáculos inferiores
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    part(core, GEO.cone, mt.dark, [Math.cos(a) * 0.98, 1.2, Math.sin(a) * 0.98], [0.62, 2.5, 0.62], [Math.cos(a) * 0.22, 0, -Math.sin(a) * 0.22]);
+    part(core, GEO.octa, mt.accent, [Math.cos(a) * 1.24, 0.22, Math.sin(a) * 1.24], [0.34, 0.52, 0.34]);
+  }
+  // Torso esguio e coroa de espinhos
+  part(core, GEO.octa, mt.body, [0, 3.25, 0], [2.15, 2.2, 1.65]);
+  part(core, GEO.dodeca, mt.dark, [0, 2.56, 0], [1.62, 1.16, 1.32]);
+  part(core, GEO.octa, mt.accent, [0, 3.34, 0.72], [1.02, 1.42, 0.38]);
+  const chestCore = part(core, GEO.octa, mt.core, [0, 3.34, 0.96], [0.55, 0.76, 0.2]);
+  part(core, GEO.box, mt.body, [-1.22, 3.94, 0], [0.86, 1.02, 1.16], [0, 0, 0.24]);
+  part(core, GEO.box, mt.body, [1.22, 3.94, 0], [0.86, 1.02, 1.16], [0, 0, -0.24]);
+  // Cabeça
+  const head = new THREE.Group();
+  head.position.set(0, 4.72, 0.16);
+  core.add(head);
+  part(head, GEO.octa, mt.body, [0, 0, 0], [1.08, 1.22, 0.96]);
+  part(head, GEO.octa, mt.dark, [0, -0.06, 0.38], [0.72, 0.76, 0.5]);
+  part(head, GEO.sphere, mt.core, [-0.2, 0.04, 0.62], [0.15, 0.2, 0.12]);
+  part(head, GEO.sphere, mt.core, [0.2, 0.04, 0.62], [0.15, 0.2, 0.12]);
+  const crown = new THREE.Group();
+  head.add(crown);
+  for (let i = 0; i < 7; i++) {
+    const t = (i - 3) / 3;
+    const h = 0.72 + (1 - Math.abs(t)) * 0.86;
+    part(crown, GEO.cone, mt.accent, [t * 0.52, 0.68 + (1 - Math.abs(t)) * 0.34, -0.08], [0.2, h, 0.2], [-0.16, 0, t * -0.42]);
+  }
+  part(crown, GEO.torus, mt.accent, [0, 0.46, -0.04], [1.05, 1.05, 1.05], [Math.PI / 2 - 0.18, 0, 0]);
+  // Braços longos
+  const mkArm = (side) => {
+    const arm = new THREE.Group();
+    arm.position.set(side * 1.5, 3.9, 0.06);
+    core.add(arm);
+    part(arm, GEO.sphere, mt.body, [side * 0.06, 0, 0], [0.88, 0.82, 0.88]);
+    part(arm, GEO.box, mt.dark, [side * 0.14, -0.92, 0.12], [0.52, 1.38, 0.58], [0.06, 0, side * -0.06]);
+    part(arm, GEO.sphere, mt.body, [side * 0.18, -1.7, 0.26], [0.72, 0.66, 0.72]);
+    part(arm, GEO.cone, mt.accent, [side * 0.22, -2.22, 0.76], [0.28, 1.1, 0.24], [1.68, 0, side * 0.1]);
+    part(arm, GEO.cone, mt.accent, [side * 0.4, -1.78, 0.82], [0.24, 0.86, 0.2], [1.58, 0, side * -0.32]);
+    return arm;
+  };
+  const armL = mkArm(-1);
+  const armR = mkArm(1);
+  // Asas / véu de energia
+  const wings = new THREE.Group();
+  core.add(wings);
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 4; i++) {
+      const sc = 1 - i * 0.11;
+      part(wings, GEO.cone, mt.accent, [side * (1.05 + i * 0.26), 4.72 - i * 0.62, -0.86], [0.36 * sc, 2.3 * sc, 0.3 * sc], [-0.72, 0, side * (0.72 + i * 0.08)]);
+      part(wings, GEO.cone, mt.dark, [side * (1.2 + i * 0.26), 4.48 - i * 0.62, -1.02], [0.5 * sc, 2.0 * sc, 0.38 * sc], [-0.7, 0, side * (0.74 + i * 0.08)]);
+    }
+  }
+  const halo = part(core, GEO.torus, mt.accent, [0, 5.84, 0], [2.45, 2.45, 2.45], [Math.PI / 2, 0, 0]);
+  const aura = makeBossAura(g, mt, 7.6);
+  return { group: g, parts: { core, head, crown, armL, armR, chestCore, halo, wings, aura } };
+}
+
 const MODEL_BUILDERS = {
   stalker: buildStalker,
   ranger: buildRanger,
   shaman: buildShaman,
   brute: buildBrute,
   boss: buildBoss,
+  drone: buildDrone,
+  trooper: buildTrooper,
+  lancer: buildLancer,
+  mecha: buildMecha,
+  omega: buildOmega,
+  skitter: buildSkitter,
+  spitter: buildSpitter,
+  weaver: buildWeaver,
+  carapace: buildCarapace,
+  devourer: buildDevourer,
+  nyx: buildNyx,
 };
 
 // ---------------------------------------------------------------------------
@@ -318,6 +876,7 @@ class Enemy {
     this.game = sys.game;
     this.type = type;
     this.def = ENEMIES[type];
+    this.ai = this.def.ai || type;
     this.id = sys.nextId++;
     this.wave = opts.wave || 1;
 
@@ -363,7 +922,7 @@ class Enemy {
     this.strafeDir = Math.random() < 0.5 ? -1 : 1;
     this.strafeTimer = rand(1.1, 2.6);
     this.hoverBase = 0;
-    this.summonedAt = [false, false];
+    this.summonedAt = new Array(this.def.summonAt?.length || 2).fill(false);
     this.slamCd = rand(0.8, 1.8);
     this.fanCd = rand(1.2, 2.4);
     this.summonPending = false;
@@ -384,7 +943,7 @@ class Enemy {
     this.iceShell.visible = false;
     this.group.add(this.iceShell);
 
-    if (type === 'boss') {
+    if (this.def.isBoss) {
       this.bossLight = new THREE.PointLight(this.def.uiColor, 42, 22, 2);
       this.bossLight.position.set(0, 3.8, 1.2);
       this.group.add(this.bossLight);
@@ -406,13 +965,13 @@ class Enemy {
     if (opts.knockback && !this.def.isBoss) {
       const dir = opts.dir || { x: 0, z: 0 };
       const len = Math.hypot(dir.x || 0, dir.z || 0) || 1;
-      const resist = this.type === 'brute' ? 0.22 : this.type === 'shaman' ? 0.6 : 1;
+      const resist = this.ai === 'brute' ? 0.22 : this.ai === 'shaman' ? 0.6 : 1;
       const kb = Math.min(4.5, opts.knockback) * 0.42 * resist;
       this.knockVel.x += ((dir.x || 0) / len) * kb;
       this.knockVel.z += ((dir.z || 0) / len) * kb;
     }
 
-    if (this.type === 'boss') {
+    if (this.def.isBoss) {
       const frac = this.hp / this.maxHp;
       for (let i = 0; i < this.def.summonAt.length; i++) {
         if (!this.summonedAt[i] && frac <= this.def.summonAt[i]) this.summonPending = true;
@@ -534,9 +1093,9 @@ class Enemy {
       }
     }
     if (!best) return;
-    const dmg = (this.type === 'boss' ? 85 : this.type === 'brute' ? 55 : this.type === 'ranger' ? 18 : 24) * this.damageMult;
+    const dmg = (this.def.isBoss ? 85 : this.ai === 'brute' ? 55 : this.ai === 'ranger' ? 18 : 24) * this.damageMult;
     best.takeDamage(dmg);
-    this.wallCooldown = this.type === 'boss' ? 0.85 : 0.62;
+    this.wallCooldown = this.def.isBoss ? 0.85 : 0.62;
     void dt;
     void sys;
   }
@@ -575,7 +1134,7 @@ class Enemy {
     this.position.y = terrainHeight(this.position.x, this.position.z);
 
     const moving = Math.hypot(vx, vz) > 0.25;
-    if (moving) this.stepPhase += dt * (this.type === 'brute' || this.type === 'boss' ? 3.2 : 6.5) * (0.6 + this.moveSpeed * 0.12);
+    if (moving) this.stepPhase += dt * (this.ai === 'brute' || this.ai === 'boss' ? 3.2 : 6.5) * (0.6 + this.moveSpeed * 0.12);
   }
 
   _hasLineOfSight(from, to) {
@@ -658,7 +1217,7 @@ class Enemy {
       this._facePlayer(dt, 5);
       this.windup -= dt;
       const done = this.windup <= 0;
-      switch (this.type) {
+      switch (this.ai) {
         case 'stalker':
           if (done) this._finishStalkerMelee(dist);
           break;
@@ -678,7 +1237,7 @@ class Enemy {
           break;
       }
     } else {
-      switch (this.type) {
+      switch (this.ai) {
         case 'stalker':
           this._updateStalker(dt, dist, dx, dz);
           break;
@@ -1015,7 +1574,7 @@ class Enemy {
 
   _addBossTelegraphsForSummon() {
     this.summonTelegraphs = [];
-    const count = 4;
+    const count = Math.max(4, Math.min(5, this.def.summons?.length || 4));
     const baseR = this.radius + 2.0;
     for (let i = 0; i < count; i++) {
       const a = (i / count) * Math.PI * 2 + this.yaw + 0.6;
@@ -1093,7 +1652,7 @@ class Enemy {
       for (const t of this.mortarTelegraphs) this.sys.cancelTelegraph(t);
       this.mortarTelegraphs = [];
       this.summonTelegraphs = [];
-      const kinds = ['stalker', 'stalker', 'ranger', 'shaman'];
+      const kinds = this.def.summons?.length ? this.def.summons : ['stalker', 'stalker', 'ranger', 'shaman'];
       const tier = Math.floor((this.wave || 1) / 5);
       for (let i = 0; i < spots.length && i < kinds.length; i++) {
         const spot = spots[i];
@@ -1127,9 +1686,9 @@ class Enemy {
 
     // Posição e flutuação
     let hover = 0;
-    if (this.type === 'shaman') hover = 0.6 + Math.sin(t * 1.9) * 0.18;
-    else if (this.type === 'boss') hover = 0.04 + Math.sin(t * 1.2) * 0.04;
-    else if (this.type === 'stalker') hover = frozen ? 0 : Math.abs(Math.sin(this.stepPhase)) * 0.06;
+    if (this.ai === 'shaman') hover = (this.def.hover ?? 0.55) + Math.sin(t * 1.9) * 0.18;
+    else if (this.ai === 'boss') hover = 0.04 + Math.sin(t * 1.2) * 0.04;
+    else if (this.ai === 'stalker') hover = frozen ? 0 : Math.abs(Math.sin(this.stepPhase)) * 0.06;
     if (!this.spawning) this.group.position.set(this.position.x, this.position.y + hover, this.position.z);
     this.group.rotation.y = this.yaw;
     this.group.rotation.x = 0;
@@ -1142,7 +1701,7 @@ class Enemy {
     } else if (!this.spawning) {
       this.group.scale.set(1, 1, 1);
     }
-    this.mats.accent.emissiveIntensity = (this.type === 'boss' && this.enraged ? 3.4 : 2.2) + flash * 3.5 + Math.sin(t * 5) * 0.25;
+    this.mats.accent.emissiveIntensity = (this.def.isBoss && this.enraged ? 3.4 : 2.2) + flash * 3.5 + Math.sin(t * 5) * 0.25;
 
     // Tinta de gelo
     const iceMix = frozen ? 1 : clamp(this.chill, 0, 1) * 0.55;
@@ -1168,7 +1727,8 @@ class Enemy {
     const moveAmt = clamp(this.moveSpeed / 4, 0, 1);
     const stride = Math.sin(this.stepPhase);
 
-    if (this.type === 'stalker') {
+    const ai = this.ai;
+    if (ai === 'stalker') {
       const lunge = wind ? wk * 0.35 : 0;
       parts.core.rotation.x = 0.12 + lunge;
       parts.core.position.y = Math.sin(t * 3.2) * 0.04;
@@ -1177,7 +1737,7 @@ class Enemy {
       parts.armL.rotation.z = 0.08 + wk * 0.5;
       parts.armR.rotation.z = -0.08 - wk * 0.5;
       parts.head.rotation.x = -lunge * 0.4;
-    } else if (this.type === 'ranger') {
+    } else if (ai === 'ranger') {
       parts.core.position.y = Math.abs(stride) * 0.07 * moveAmt;
       parts.core.rotation.z = stride * 0.04 * moveAmt;
       parts.head.rotation.y = Math.sin(t * 1.3) * 0.12;
@@ -1185,14 +1745,14 @@ class Enemy {
       parts.orb.scale.setScalar(0.28 + (wind ? wk * 0.34 : Math.sin(t * 4) * 0.03));
       parts.arm.rotation.x = wind ? -0.12 - wk * 0.28 : 0;
       parts.arm.rotation.z = 0;
-    } else if (this.type === 'shaman') {
+    } else if (ai === 'shaman') {
       parts.core.position.y = Math.sin(t * 1.8) * 0.08;
       parts.core.rotation.y = Math.sin(t * 0.8) * 0.14;
       parts.orbit.rotation.y = t * (wind ? 2.4 : 0.75);
       parts.halo.rotation.z = t * 0.5;
       parts.head.rotation.x = wind ? -wk * 0.35 : Math.sin(t * 1.4) * 0.05;
       for (let i = 0; i < parts.stones.length; i++) parts.stones[i].rotation.y += dt * (1 + i * 0.3);
-    } else if (this.type === 'brute') {
+    } else if (ai === 'brute') {
       parts.core.position.y = Math.abs(stride) * 0.05 * moveAmt;
       parts.core.rotation.z = stride * 0.035 * moveAmt;
       const raise = wind ? Math.sin(Math.min(1, wk) * Math.PI) * 0.9 : 0;
@@ -1201,10 +1761,11 @@ class Enemy {
       parts.armR.rotation.x = wind ? -strike : stride * 0.3 * moveAmt;
       parts.armL.rotation.z = wind ? 0.25 + wk * 0.5 : 0.05;
       parts.armR.rotation.z = wind ? -0.25 - wk * 0.5 : -0.05;
-      parts.armL.position.y = 2.36 + raise * 0.35;
-      parts.armR.position.y = 2.36 + raise * 0.35;
+      const armBaseY = parts.armBaseY ?? 2.36;
+      parts.armL.position.y = armBaseY + raise * 0.35;
+      parts.armR.position.y = armBaseY + raise * 0.35;
       parts.head.rotation.x = wind ? wk * 0.25 : 0;
-    } else if (this.type === 'boss') {
+    } else if (ai === 'boss') {
       const cfgT = this.def.slam.windup;
       const wk2 = wind && this.attackKind === 'slam' ? 1 - clamp(this.windup / cfgT, 0, 1) : 0;
       const fkW = wind && this.attackKind === 'fan' ? wk : 0;

@@ -32,7 +32,7 @@
     <div id="hud" aria-hidden="true">
       <div class="hud-corner hud-tl">
         <div class="hud-wave-card">
-          <div class="hud-kicker">PROTOCOLO SETENTRIÃO</div>
+          <div class="hud-kicker" id="hud-kicker">PROTOCOLO SETENTRIÃO</div>
           <div class="hud-wave-line"><span id="hud-wave">ONDA 01</span><span id="hud-wave-state">PREPARANDO</span></div>
           <div class="hud-stats-line">
             <div><small>PONTOS</small><strong id="hud-score">0</strong></div>
@@ -69,7 +69,7 @@
         </div>
         <div class="hud-minimap-wrap">
           <canvas id="hud-minimap" width="176" height="176"></canvas>
-          <span class="minimap-label">VALE SETENTRIÃO</span>
+          <span class="minimap-label" id="hud-env-label">VALE SETENTRIÃO</span>
         </div>
         <div id="hud-feed" class="hud-feed"></div>
       </div>
@@ -154,7 +154,7 @@
       <section class="screen screen-menu active" id="screen-menu">
         <div class="menu-shade"></div>
         <header class="menu-top">
-          <div class="brand-mini"><span class="brand-diamond"></span> AURORA ZERO <em>// VALE SETENTRIÃO</em></div>
+          <div class="brand-mini"><span class="brand-diamond"></span> AURORA ZERO <em>// PROTOCOLO AURORA</em></div>
           <div class="profile-card" id="menu-profile">
             <div class="profile-rank" id="profile-rank">01</div>
             <div class="profile-main">
@@ -172,14 +172,25 @@
         </header>
 
         <main class="menu-hero">
-          <div class="hero-eyebrow"><span class="pulse-dot"></span> PROTOCOLO SETENTRIÃO · SETOR 07 · ANO 2194</div>
+          <div class="hero-eyebrow"><span class="pulse-dot"></span> PROTOCOLO AURORA · QUATRO CAPÍTULOS · ANO 2194</div>
           <h1 class="hero-title"><span class="hero-aurora">AURORA</span><span class="hero-zero">ZERO</span></h1>
-          <p class="hero-sub">O Degelo avança sobre o Vale Setentrião. Você é a última linha entre o <strong>Reator Aurora</strong> e o silêncio branco. Domine o frio. Não deixe o Titã despertar.</p>
+          <p class="hero-sub">O Degelo avança sobre o Vale Setentrião. Atravesse o <strong>hangar da Aurora-1</strong>, a <strong>órbita de Xanthos</strong> e a <strong>Colmeia de Nyx</strong> para cortar o sinal na origem — ou sobreviva para sempre na Arena Livre.</p>
+          <div class="menu-campaign-line" id="menu-campaign-line"></div>
           <div class="menu-actions">
-            <button id="btn-play" class="btn btn-primary btn-lg" aria-label="Play">
-              <span class="btn-ico" data-icon="play"></span>
-              <span class="btn-stack"><b>JOGAR</b><small>INICIAR EXPEDIÇÃO</small></span>
-            </button>
+            <div class="menu-primary-row">
+              <button id="btn-play" class="btn btn-primary btn-lg" aria-label="Continuar campanha">
+                <span class="btn-ico" data-icon="play"></span>
+                <span class="btn-stack"><b>CAMPANHA</b><small id="btn-play-sub">INICIAR PROTOCOLO AURORA</small></span>
+              </button>
+              <div class="menu-mode-buttons">
+                <button id="btn-campaign-select" class="btn btn-ghost" aria-label="Selecionar capítulo">
+                  <span class="btn-ico" data-icon="book"></span>CAPÍTULOS
+                </button>
+                <button id="btn-arena" class="btn btn-ghost" aria-label="Arena Livre">
+                  <span class="btn-ico" data-icon="target"></span>ARENA LIVRE
+                </button>
+              </div>
+            </div>
             <div class="menu-actions-grid">
               <button class="btn btn-ghost" data-open="loadout"><span class="btn-ico" data-icon="weapon"></span>ARSENAL</button>
               <button class="btn btn-ghost" data-open="shop"><span class="btn-ico" data-icon="shop"></span>LOJA</button>
@@ -200,6 +211,23 @@
             <span><b>WASD</b> MOVER</span><span><b>SHIFT</b> CORRER</span><span><b>ESPAÇO</b> PULAR</span><span><b>C</b> DESLIZAR</span><span><b>E/Q</b> HABILIDADES</span>
           </div>
         </footer>
+      </section>
+
+      <!-- CAMPANHA -->
+      <section class="screen screen-page" id="screen-campaign">
+        <div class="page-inner">
+          <header class="page-head">
+            <div>
+              <div class="page-kicker">CAMPANHA · PROTOCOLO AURORA</div>
+              <h2>Capítulos da Expedição</h2>
+            </div>
+            <div class="page-head-right">
+              <span class="crystal-chip"><i class="gem"></i><b id="campaign-crystals">0</b></span>
+              <button class="btn btn-ghost btn-sm" data-back><span class="btn-ico" data-icon="back"></span>VOLTAR</button>
+            </div>
+          </header>
+          <div class="page-body" id="campaign-body"></div>
+        </div>
       </section>
 
       <!-- ARSENAL -->
@@ -298,6 +326,36 @@
           <div id="results-body"></div>
         </div>
       </section>
+    </div>
+
+    <!-- DIÁLOGO NARRATIVO -->
+    <div class="dialogue-overlay" id="dialogue-overlay" aria-hidden="true">
+      <div class="dialogue-card" role="dialog" aria-modal="true" aria-labelledby="dialogue-speaker">
+        <header class="dialogue-head">
+          <div>
+            <div class="dialogue-kicker" id="dialogue-kicker">TRANSMISSÃO</div>
+            <div class="dialogue-title" id="dialogue-title">—</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="dialogue-skip" type="button">PULAR</button>
+        </header>
+        <div class="dialogue-content">
+          <div class="dialogue-avatar" id="dialogue-avatar" aria-hidden="true">S</div>
+          <div class="dialogue-message">
+            <div class="dialogue-meta">
+              <strong id="dialogue-speaker">—</strong>
+              <span id="dialogue-role">—</span>
+              <em id="dialogue-tag">—</em>
+            </div>
+            <p id="dialogue-text">—</p>
+          </div>
+        </div>
+        <footer class="dialogue-foot">
+          <div class="dialogue-progress" id="dialogue-progress"></div>
+          <button class="btn btn-primary" id="dialogue-next" type="button">
+            <span class="btn-ico" data-icon="play"></span><span id="dialogue-next-label">CONTINUAR</span>
+          </button>
+        </footer>
+      </div>
     </div>
 
     <!-- MODAL DE AJUSTES -->

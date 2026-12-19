@@ -8,11 +8,24 @@ export class WorldColliders {
   constructor() {
     this.list = [];
     this._nextId = 1;
+    this.defaultEnv = 'vale';
+    this.activeEnv = null;
+  }
+
+  /** Ativa apenas os colisores do ambiente atual (também define o ambiente padrão de novos colisores). */
+  setActiveEnv(env) {
+    this.activeEnv = env || null;
+    if (env) this.defaultEnv = env;
+  }
+
+  _forActiveEnv(c) {
+    return !this.activeEnv || !c.env || c.env === this.activeEnv;
   }
 
   addBox(opts) {
     const c = {
       id: this._nextId++,
+      env: opts.env || this.defaultEnv || 'vale',
       shape: 'box',
       x: opts.x,
       z: opts.z,
@@ -37,6 +50,7 @@ export class WorldColliders {
   addCylinder(opts) {
     const c = {
       id: this._nextId++,
+      env: opts.env || this.defaultEnv || 'vale',
       shape: 'cylinder',
       x: opts.x,
       z: opts.z,
@@ -66,7 +80,7 @@ export class WorldColliders {
     let hit = false;
     for (let i = 0; i < this.list.length; i++) {
       const c = this.list[i];
-      if (!c.active) continue;
+      if (!c.active || !this._forActiveEnv(c)) continue;
       if (who === 'player' && !c.blocksPlayer) continue;
       if (who === 'enemy' && !c.blocksEnemies) continue;
       if (who === 'wall' && c.tag === 'wall') continue;
@@ -131,7 +145,7 @@ export class WorldColliders {
     let best = -Infinity;
     for (let i = 0; i < this.list.length; i++) {
       const c = this.list[i];
-      if (!c.active) continue;
+      if (!c.active || !this._forActiveEnv(c)) continue;
       if (who === 'player' && !c.blocksPlayer) continue;
       if (who === 'enemy' && !c.blocksEnemies) continue;
       if (c.top > feetY + stepUp + 0.08) continue;
@@ -164,7 +178,7 @@ export class WorldColliders {
 
     for (let i = 0; i < this.list.length; i++) {
       const c = this.list[i];
-      if (!c.active || !c.blocksShots) continue;
+      if (!c.active || !c.blocksShots || !this._forActiveEnv(c)) continue;
       if (ignoreWalls && c.tag === 'wall') continue;
       if (filter && !filter(c)) continue;
 
@@ -317,7 +331,7 @@ export class WorldColliders {
     // Para performance, usamos uma cópia do teste de sobreposição:
     for (let i = 0; i < this.list.length; i++) {
       const c = this.list[i];
-      if (!c.active) continue;
+      if (!c.active || !this._forActiveEnv(c)) continue;
       if (who === 'player' && !c.blocksPlayer) continue;
       if (who === 'enemy' && !c.blocksEnemies) continue;
       if (c.top - feetY <= stepUp) continue;

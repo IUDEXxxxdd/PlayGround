@@ -30,10 +30,17 @@ export class WaveDirector {
     this.hpMult = 1;
     this.dmgMult = 1;
     this.maxAlive = 8;
+    this.campaign = null;
+    this.totalWaves = 0;
+    this.waveDef = null;
+    this.waveName = '';
   }
 
   start() {
     this.reset();
+    const chapter = this.game.mode === 'campaign' ? this.game.chapter : null;
+    this.campaign = chapter && Array.isArray(chapter.waves) ? chapter : null;
+    this.totalWaves = this.campaign ? this.campaign.waves.length : 0;
     this.state = 'intermission';
     this.timer = 2.4;
     this.game.run.wave = 0;
@@ -82,6 +89,24 @@ export class WaveDirector {
     return shuffle(queue);
   }
 
+  _buildCampaignWave(n) {
+    const def = this.campaign?.waves?.[n - 1];
+    if (!def) return [];
+    const queue = [];
+    if (def.boss && ENEMIES[def.boss]) queue.push(def.boss);
+    const adds = [];
+    for (const [type, count] of Object.entries(def.composition || {})) {
+      if (!ENEMIES[type] || type === def.boss) continue;
+      for (let i = 0; i < Math.max(0, Math.round(count)); i++) adds.push(type);
+    }
+    if (!def.boss && adds.length > 3) {
+      const head = adds.splice(0, 3);
+      shuffle(adds);
+      return [...head, ...adds];
+    }
+    return [...queue, ...shuffle(adds)];
+  }
+
   _findSpawnPos(radius, isBoss) {
     const game = this.game;
     const player = game.player.position;
@@ -116,6 +141,32 @@ export class WaveDirector {
 
   _startWave() {
     this.wave += 1;
+    if (this.campaign) {
+      const def = this.campaign.waves[this.wave - 1];
+      this.waveDef = def || null;
+      this.waveName = def?.name || '';
+      this.bossWave = Boolean(def?.boss);
+      this.queue = this._buildCampaignWave(this.wave);
+      this.state = 'combat';
+      this.waveStartTime = this.time;
+      this.lastEnemyWarned = false;
+      this.spawnTimer = this.bossWave ? 0 : rand(0.35, 0.7);
+      this.hpMult = (this.campaign.hpMult ?? 1) * (def?.hpMult ?? 1) * (1 + (this.wave - 1) * 0.04);
+      this.dmgMult = (this.campaign.dmgMult ?? 1) * (1 + (this.wave - 1) * 0.025);
+      this.maxAlive = Math.min(ENEMY_CAP - 1, def?.maxAlive ?? 8);
+      this.game.run.wave = this.wave;
+      this.game.run.waveName = this.waveName;
+      this.game.onWaveStart(this.wave, this.bossWave, {
+        campaign: true,
+        waveDef: def,
+        totalWaves: this.totalWaves,
+        chapter: this.campaign,
+      });
+      return;
+    }
+
+    this.waveDef = null;
+    this.waveName = '';
     this.bossWave = this.bossWaveNumber(this.wave);
     this.queue = this._buildWave(this.wave);
     this.state = 'combat';
@@ -130,6 +181,12 @@ export class WaveDirector {
   }
 
   _clearWave() {
+    if (this.campaign && this.wave >= this.totalWaves) {
+      this.state = 'complete';
+      this.game.onWaveClear(this.wave, this.bossWave);
+      this.game.onCampaignComplete?.();
+      return;
+    }
     this.state = 'intermission';
     this.timer = this.bossWave ? 8.5 : 5.5;
     this.game.onWaveClear(this.wave, this.bossWave);
@@ -139,6 +196,7 @@ export class WaveDirector {
     const game = this.game;
     if (game.state !== 'playing' || this.state === 'idle') return;
     this.time += dt;
+    if (this.state !== 'intermission' && this.state !== 'combat') return;
 
     if (this.state === 'intermission') {
       this.timer -= dt;
