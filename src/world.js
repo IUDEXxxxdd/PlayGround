@@ -3,33 +3,30 @@ import * as THREE from 'three';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function seeded(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
 function makeGradient(){const data=new Uint8Array([28,39,36,255,86,103,84,255,170,174,135,255,242,224,175,255]);const tex=new THREE.DataTexture(data,1,4,THREE.RGBAFormat);tex.magFilter=THREE.NearestFilter;tex.minFilter=THREE.NearestFilter;tex.generateMipmaps=false;tex.needsUpdate=true;return tex}
-function noiseTexture(base,spots,size=256){const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,size,size);const r=seeded(9128);for(let i=0;i<1800;i++){const radius=1+r()*10;x.globalAlpha=.025+r()*.08;x.fillStyle=spots[Math.floor(r()*spots.length)];x.beginPath();x.arc(r()*size,r()*size,radius,0,Math.PI*2);x.fill()}x.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(7,7);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
 function mat(color,roughness=.88,metalness=0,gradient){return new THREE.MeshToonMaterial({color,gradientMap:gradient,roughness,metalness})}
 
 export function createWorld(scene){
   const gradient=makeGradient();
-  const groundTex=noiseTexture('#58634a',['#8a8760','#373f35','#c2ad79','#647351']);
-  const barkTex=noiseTexture('#54473b',['#302e27','#817154','#a2875b','#3a362d']);
-  const groundMat=new THREE.MeshStandardMaterial({map:groundTex,color:'#a2a27e',roughness:.96,metalness:0});
-  const barkMat=new THREE.MeshToonMaterial({map:barkTex,color:'#a28d67',gradientMap:gradient});
+  const groundMat=new THREE.MeshToonMaterial({color:'#87926d',gradientMap:gradient});
+  const barkMat=new THREE.MeshToonMaterial({color:'#715b45',gradientMap:gradient});
   const leafMats=['#536d53','#728058','#8b8b5a','#435f4e','#9b9662'].map(c=>mat(c,.9,0,gradient));
-  const stoneMat=mat('#a99d78',.9,.02,gradient), darkStone=mat('#555b4b',.92,0,gradient), amberMat=new THREE.MeshStandardMaterial({color:'#e4b85e',emissive:'#ba762b',emissiveIntensity:1.6,roughness:.3,metalness:.28});
+  const stoneMat=mat('#a99d78',.9,.02,gradient), darkStone=mat('#555b4b',.92,0,gradient), amberMat=new THREE.MeshStandardMaterial({color:'#d5a84f',emissive:'#7a5727',emissiveIntensity:.45,roughness:.72,metalness:.08});
   const floorGeo=new THREE.PlaneGeometry(150,150,96,96);floorGeo.rotateX(-Math.PI/2);const pos=floorGeo.attributes.position;for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i);let h=Math.sin(x*.15+Math.cos(z*.13))*0.48+Math.cos(z*.21+x*.06)*.35+Math.sin((x+z)*.34)*.12;const center=Math.exp(-(x*x+z*z)/75);h=h*(1-center)+center*(-.1);pos.setY(i,h)}floorGeo.computeVertexNormals();const floor=new THREE.Mesh(floorGeo,groundMat);floor.receiveShadow=true;scene.add(floor);
   const details=new THREE.Group();scene.add(details);
   const r=seeded(87134);const trunks=[];
   // Layered forest edge; clear center creates a readable combat arena.
-  for(let i=0;i<145;i++){
+  for(let i=0;i<78;i++){
     const angle=r()*Math.PI*2,dist=13+r()*48;let x=Math.cos(angle)*dist,z=Math.sin(angle)*dist;
     if(Math.abs(x)<8&&z>-24&&z<8){x+=Math.sign(x||1)*(8+r()*4)}
     const height=5.5+r()*5.5,rad=.32+r()*.55,baseY=Math.sin(x*.15+Math.cos(z*.13))*.3;
     const trunk=new THREE.Mesh(new THREE.CylinderGeometry(rad*.53,rad,height,7,3),barkMat);trunk.position.set(x,baseY+height/2,z);trunk.rotation.z=(r()-.5)*.11;trunk.castShadow=true;trunk.receiveShadow=true;details.add(trunk);trunks.push(trunk);
     // Tapered, faceted crowns assembled from overlapping sculptural leaf masses.
     const crownY=baseY+height*.7;
-    for(let j=0;j<3;j++){const size=1.6+r()*1.8;const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(size,1),leafMats[Math.floor(r()*leafMats.length)]);crown.position.set(x+(r()-.5)*1.3,crownY+j*.8,z+(r()-.5)*1.2);crown.scale.set(1.05,.82,1);crown.rotation.set(r(),r()*Math.PI,r());crown.castShadow=true;details.add(crown)}
+    for(let j=0;j<2;j++){const size=1.35+r()*1.1;const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(size,0),leafMats[Math.floor(r()*leafMats.length)]);crown.position.set(x+(r()-.5)*1.15,crownY+j*.65,z+(r()-.5)*1.05);crown.scale.set(1.12,.76,1);crown.rotation.set(r()*.2,r()*Math.PI,r()*.2);crown.castShadow=true;details.add(crown)}
     if(i%3===0){const branch=new THREE.Mesh(new THREE.CylinderGeometry(.08,.2,2.1,5),barkMat);branch.position.set(x+rad*.7,crownY-.7,z);branch.rotation.z=-.85;branch.rotation.x=.25;branch.castShadow=true;details.add(branch)}
   }
   // Fern-like ground clusters around the tree line.
-  const fernMat=mat('#728254',.95,0,gradient);for(let i=0;i<100;i++){const a=r()*Math.PI*2,d=8+r()*41,x=Math.cos(a)*d,z=Math.sin(a)*d;if(Math.abs(x)<8&&z>-22&&z<8)continue;const g=new THREE.Group();g.position.set(x,Math.sin(x*.15+Math.cos(z*.13))*.32,z);for(let j=0;j<5;j++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.15,.95,4),fernMat);leaf.position.set((r()-.5)*.55,.28,(r()-.5)*.55);leaf.rotation.z=(r()-.5)*1.5;leaf.rotation.x=(r()-.5)*.7;leaf.castShadow=true;g.add(leaf)}details.add(g)}
+  const fernMat=mat('#728254',.95,0,gradient);for(let i=0;i<36;i++){const a=r()*Math.PI*2,d=10+r()*32,x=Math.cos(a)*d,z=Math.sin(a)*d;if(Math.abs(x)<8&&z>-22&&z<8)continue;const g=new THREE.Group();g.position.set(x,Math.sin(x*.15+Math.cos(z*.13))*.32,z);for(let j=0;j<3;j++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.18,.72,4),fernMat);leaf.position.set((r()-.5)*.45,.26,(r()-.5)*.45);leaf.rotation.z=(r()-.5)*1.1;leaf.rotation.x=(r()-.5)*.5;leaf.castShadow=true;g.add(leaf)}details.add(g)}
   // Old stone path fragments lead toward the ancient threshold.
   for(let i=0;i<24;i++){const z=-3-i*1.35,x=Math.sin(i*1.7)*1.5;const stone=new THREE.Mesh(new THREE.DodecahedronGeometry(.55+r()*.45,0),i%4?stoneMat:darkStone);stone.position.set(x,.05,z);stone.scale.y=.25;stone.rotation.y=r()*3;stone.receiveShadow=true;stone.castShadow=true;details.add(stone)}
   // The Veil Shrine: a broken monolith with floating amber shard.
@@ -38,22 +35,22 @@ export function createWorld(scene){
   for(let i=0;i<5;i++){const pillar=new THREE.Mesh(new THREE.BoxGeometry(.52,3.8+(i%2)*.6,.65),stoneMat);pillar.position.set((i-2)*.88,2.2,-.18*(i%2));pillar.rotation.z=(i%2?-.08:.06);pillar.castShadow=true;pillar.receiveShadow=true;shrine.add(pillar);const cap=new THREE.Mesh(new THREE.BoxGeometry(.72,.22,.85),darkStone);cap.position.set((i-2)*.88,4.14+(i%2)*.6,-.18*(i%2));cap.rotation.z=pillar.rotation.z;shrine.add(cap)}
   const halo=new THREE.Mesh(new THREE.TorusGeometry(2.55,.065,8,64),amberMat);halo.position.y=3.1;halo.rotation.x=Math.PI/2;shrine.add(halo);
   const shard=new THREE.Mesh(new THREE.OctahedronGeometry(.72,1),amberMat);shard.position.set(0,3,-.05);shard.rotation.z=.25;shard.castShadow=true;shrine.add(shard);
-  const aura=new THREE.PointLight('#f0b755',10,13,2);aura.position.set(0,3,0);shrine.add(aura);
-  const glow=new THREE.Mesh(new THREE.SphereGeometry(1.6,16,12),new THREE.MeshBasicMaterial({color:'#d9913f',transparent:true,opacity:.08,depthWrite:false,blending:THREE.AdditiveBlending}));glow.position.copy(shard.position);shrine.add(glow);
+  const aura=new THREE.PointLight('#f0b755',5.5,11,2);aura.position.set(0,3,0);shrine.add(aura);
+
   const ruins=[];for(let i=0;i<8;i++){const a=i*Math.PI/4;const p=new THREE.Mesh(new THREE.BoxGeometry(.75,1.3,.7),darkStone);p.position.set(Math.cos(a)*3.3,.55,Math.sin(a)*3.3);p.rotation.y=a;p.castShadow=true;p.receiveShadow=true;shrine.add(p);ruins.push(p)}
   // Small mushrooms, flowers and fallen logs create texture at human scale.
   const fungi=mat('#b68465',.8,.02,gradient), stem=mat('#d7c291',.9,0,gradient), flowers=mat('#dfc177',.65,0,gradient);
-  for(let i=0;i<65;i++){const a=r()*Math.PI*2,d=5+r()*38,x=Math.cos(a)*d,z=Math.sin(a)*d;if(Math.abs(x)<7&&z>-25&&z<5)continue;const g=new THREE.Group();g.position.set(x,Math.sin(x*.15+Math.cos(z*.13))*.3,z);const s=.16+r()*.25;const st=new THREE.Mesh(new THREE.CylinderGeometry(.045,.07,s,5),stem);st.position.y=s/2;const top=new THREE.Mesh(new THREE.SphereGeometry(s*.5,7,5),i%4?fungi:flowers);top.position.y=s;g.add(st,top);details.add(g)}
+  for(let i=0;i<28;i++){const a=r()*Math.PI*2,d=5+r()*38,x=Math.cos(a)*d,z=Math.sin(a)*d;if(Math.abs(x)<7&&z>-25&&z<5)continue;const g=new THREE.Group();g.position.set(x,Math.sin(x*.15+Math.cos(z*.13))*.3,z);const s=.16+r()*.25;const st=new THREE.Mesh(new THREE.CylinderGeometry(.045,.07,s,5),stem);st.position.y=s/2;const top=new THREE.Mesh(new THREE.SphereGeometry(s*.5,7,5),i%4?fungi:flowers);top.position.y=s;g.add(st,top);details.add(g)}
   // Firefly/dust motes, animated in the frame loop.
-  const moteGeo=new THREE.BufferGeometry(),moteCount=180,motePositions=new Float32Array(moteCount*3),motePhases=new Float32Array(moteCount);for(let i=0;i<moteCount;i++){motePositions[i*3]=(r()-.5)*75;motePositions[i*3+1]=.5+r()*9;motePositions[i*3+2]=(r()-.5)*75;motePhases[i]=r()*Math.PI*2}moteGeo.setAttribute('position',new THREE.BufferAttribute(motePositions,3));const motes=new THREE.Points(moteGeo,new THREE.PointsMaterial({color:'#e8d294',size:.075,transparent:true,opacity:.68,depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:true}));scene.add(motes);
+  const moteGeo=new THREE.BufferGeometry(),moteCount=54,motePositions=new Float32Array(moteCount*3),motePhases=new Float32Array(moteCount);for(let i=0;i<moteCount;i++){motePositions[i*3]=(r()-.5)*75;motePositions[i*3+1]=.5+r()*9;motePositions[i*3+2]=(r()-.5)*75;motePhases[i]=r()*Math.PI*2}moteGeo.setAttribute('position',new THREE.BufferAttribute(motePositions,3));const motes=new THREE.Points(moteGeo,new THREE.PointsMaterial({color:'#e8d294',size:.045,transparent:true,opacity:.42,depthWrite:false,sizeAttenuation:true}));scene.add(motes);
   // Moon haze in the canopy and distant silhouettes.
   const moon=new THREE.Mesh(new THREE.SphereGeometry(2.6,24,16),new THREE.MeshBasicMaterial({color:'#c1d1b3',transparent:true,opacity:.09,depthWrite:false}));moon.position.set(-19,18,-42);scene.add(moon);
-  return {gradient,groundMat,leafMats,amberMat,shrine,shard,aura,glow,motes,motePositions,motePhases,trunks,details,ruins,clock:0};
+  return {gradient,groundMat,leafMats,amberMat,shrine,shard,aura,motes,motePositions,motePhases,trunks,details,ruins,clock:0};
 }
 
 export function createHero(THREE,gradient){
   const root=new THREE.Group();root.name='Wanderer';const body=new THREE.Group();root.add(body);root.userData.body=body;
-  const cloth=new THREE.MeshToonMaterial({color:'#314a43',gradientMap:gradient}),coat=new THREE.MeshToonMaterial({color:'#b98956',gradientMap:gradient}),skin=new THREE.MeshToonMaterial({color:'#e1bc93',gradientMap:gradient}),hair=new THREE.MeshToonMaterial({color:'#292e2b',gradientMap:gradient}),leather=new THREE.MeshToonMaterial({color:'#5a4739',gradientMap:gradient}),gold=new THREE.MeshStandardMaterial({color:'#c99d58',metalness:.66,roughness:.35,emissive:'#553d1a',emissiveIntensity:.3});
+  const cloth=new THREE.MeshToonMaterial({color:'#314a43',gradientMap:gradient}),coat=new THREE.MeshToonMaterial({color:'#b98956',gradientMap:gradient}),skin=new THREE.MeshToonMaterial({color:'#e1bc93',gradientMap:gradient}),hair=new THREE.MeshToonMaterial({color:'#292e2b',gradientMap:gradient}),leather=new THREE.MeshToonMaterial({color:'#5a4739',gradientMap:gradient}),gold=new THREE.MeshStandardMaterial({color:'#c99d58',metalness:.18,roughness:.68,emissive:'#553d1a',emissiveIntensity:.12});
   const shadowMat=new THREE.MeshBasicMaterial({color:'#101914',transparent:true,opacity:.24,depthWrite:false});const shadow=new THREE.Mesh(new THREE.CircleGeometry(.7,24),shadowMat);shadow.rotation.x=-Math.PI/2;shadow.position.y=.025;root.add(shadow);
   const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.39,.72,5,8),cloth);torso.position.y=1.35;torso.castShadow=true;body.add(torso);
   const tunic=new THREE.Mesh(new THREE.ConeGeometry(.57,.85,7),coat);tunic.position.set(0,1.07,0);tunic.rotation.x=Math.PI;tunic.castShadow=true;body.add(tunic);
