@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#101c1b" />
+  <title>VÉU DE ÂMBAR — Crônicas do Outro Lado</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Marcellus&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">
+    {"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}
+  </script>
+</head>
+<body>
+  <div id="game-root"></div>
+  <div class="vignette"></div>
+  <header class="topbar" id="topbar">
+    <a class="brand" href="#" aria-label="Véu de Âmbar"><span class="brand-mark">✦</span><span>VÉU <i>DE</i> ÂMBAR</span></a>
+    <div class="chapter">CAPÍTULO I <span>·</span> A FLORESTA QUE RESPIRA</div>
+    <button class="sound-toggle" id="sound-toggle" aria-label="Ativar ou desativar som">♫ <span>SOM</span></button>
+  </header>
+  <section class="hud" id="hud" aria-label="Status do jogador">
+    <div class="player-card">
+      <div class="avatar">✦</div>
+      <div class="player-meta"><div class="player-name">VIAJANTE <span id="level-label">NV. 01</span></div><div class="bar hp"><i id="hp-fill"></i></div><div class="bar xp"><i id="xp-fill"></i></div><div class="bar-labels"><span>VITALIDADE</span><span id="hp-label">100 / 100</span></div></div>
+    </div>
+    <div class="objective"><span class="objective-dot"></span><div><small>RASTRO DA FENDA</small><strong id="objective-text">Encontre a origem da luz</strong></div></div>
+    <div class="hud-right"><div class="shard-count">◈ <span id="shard-label">0</span></div><button id="menu-button" class="icon-button" title="Menu">Ⅱ</button></div>
+  </section>
+  <div class="skill-hud" id="skill-hud"><span class="skill-key" id="skill-key">Q</span><div><b id="skill-name">—</b><small>ESSÊNCIA EQUIPADA</small></div><span class="skill-cooldown" id="cooldown-text"></span></div>
+  <div class="interaction" id="interaction"><span class="keycap">E</span><span id="interaction-text">Interagir</span></div>
+  <div class="bossbar" id="bossbar"><div class="boss-heading"><span>GUARDIÃO DA MATA</span><span id="boss-phase">FASE I</span></div><div class="boss-track"><i id="boss-fill"></i></div></div>
+  <div class="toast" id="toast"></div>
+  <div class="damage-flash" id="damage-flash"></div>
+  <div class="crosshair"><i></i><i></i><i></i><i></i></div>
+
+  <main class="screen" id="welcome-screen">
+    <div class="screen-art"><div class="art-kicker"><span></span> UMA JORNADA ALÉM DOS MUNDOS</div><h1>Véu de<br><em>Âmbar</em></h1><p>Você caiu em um mundo que não deveria existir.<br>Agora, a floresta escolhe o que você se tornará.</p><div class="welcome-rule"></div><button class="primary-button" id="begin-button"><span>INICIAR JORNADA</span><b>↗</b></button><div class="save-note">✦ &nbsp;UMA AVENTURA DE PROGRESSÃO E ESCOLHAS</div></div>
+    <div class="screen-bottom"><span>DESENVOLVIDO ENTRE RAÍZES E ESTRELAS</span><span>WASD MOVER &nbsp;·&nbsp; MOUSE OLHAR &nbsp;·&nbsp; CLIQUE ATACAR</span></div>
+  </main>
+
+  <section class="modal hidden" id="choice-modal" role="dialog" aria-modal="true">
+    <div class="modal-panel choice-panel"><div class="modal-eyebrow"><span>✦</span> A ESSÊNCIA RECONHECE VOCÊ</div><h2 id="choice-title">Escolha seu legado</h2><p id="choice-copy">Uma força desperta. Escolha um único caminho — o outro se perderá na névoa.</p><div class="choice-cards" id="choice-cards"></div><div class="choice-foot"><span>UMA ESCOLHA. UM DESTINO.</span><span>✧</span></div></div>
+  </section>
+
+  <section class="modal hidden" id="pause-modal" role="dialog" aria-modal="true">
+    <div class="modal-panel pause-panel"><div class="modal-eyebrow"><span>✦</span> VÉU DE ÂMBAR</div><h2>A jornada espera.</h2><p>Respire. A floresta não vai a lugar algum.</p><button class="primary-button" id="resume-button"><span>CONTINUAR</span><b>↗</b></button><div class="pause-controls">WASD mover <i>·</i> Espaço esquivar <i>·</i> Clique atacar <i>·</i> Q essência</div></div>
+  </section>
+  <div class="levelup hidden" id="levelup"><span>✦</span><b>NÍVEL ALCANÇADO</b><strong id="levelup-label">NV. 02</strong></div>
+  <div class="mobile-controls" id="mobile-controls"><div class="mobile-pad"><button data-move="forward">▲</button><div><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div></div><div class="mobile-actions"><button id="mobile-dash">✧</button><button id="mobile-attack">⚔</button><button id="mobile-skill">Q</button></div></div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
